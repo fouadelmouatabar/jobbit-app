@@ -39,7 +39,11 @@ import {
   UserCheck,
   UserX,
   TrendingUp,
-  FileText
+  FileText,
+  CheckCircle,
+  XCircle,
+  ToggleLeft,
+  ToggleRight
 } from "lucide-react";
 import { formatSalary, formatRelativeTime } from "@/lib/constants";
 
@@ -129,6 +133,26 @@ export default function EmployerDashboard() {
       toast({
         title: "Failed to update application",
         description: error.message || "An error occurred while updating the application.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const toggleJobStatusMutation = useMutation({
+    mutationFn: async ({ jobId, isActive }: { jobId: number; isActive: boolean }) => {
+      await apiRequest("PUT", `/api/jobs/${jobId}`, { isActive });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/employer/jobs"] });
+      toast({
+        title: "Job status updated",
+        description: "The job posting status has been updated.",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Failed to update job status",
+        description: error.message || "An error occurred while updating the job status.",
         variant: "destructive",
       });
     },
@@ -354,6 +378,28 @@ export default function EmployerDashboard() {
                                 >
                                   <Users className="w-4 h-4 mr-1" />
                                   View Applications ({jobApplications.length})
+                                </Button>
+
+                                <Button
+                                  variant={job.isActive ? "default" : "outline"}
+                                  size="sm"
+                                  onClick={() => toggleJobStatusMutation.mutate({ 
+                                    jobId: job.id, 
+                                    isActive: !job.isActive 
+                                  })}
+                                  disabled={toggleJobStatusMutation.isPending}
+                                >
+                                  {job.isActive ? (
+                                    <>
+                                      <ToggleRight className="w-4 h-4 mr-1" />
+                                      Active
+                                    </>
+                                  ) : (
+                                    <>
+                                      <ToggleLeft className="w-4 h-4 mr-1" />
+                                      Inactive
+                                    </>
+                                  )}
                                 </Button>
                               </div>
 
