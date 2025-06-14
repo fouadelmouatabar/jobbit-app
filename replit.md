@@ -141,6 +141,7 @@ Preferred communication style: Simple, everyday language.
 - June 14, 2025: Removed separator line above action buttons and positioned them on the left side for cleaner appearance
 - June 14, 2025: Fixed job details navigation so employers return to their dashboard instead of general jobs page when clicking back
 - June 14, 2025: Corrected dashboard route path from /employer-dashboard to /employer/dashboard to fix 404 navigation error
+- June 14, 2025: Updated header dropdown to change "Employer Dashboard" to "Dashboard" for cleaner interface consistency
 
 ## Changelog
 
