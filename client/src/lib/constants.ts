@@ -45,9 +45,9 @@ export const APPLICATION_STATUS = {
   REJECTED: "rejected",
 } as const;
 
-export const formatSalary = (min?: number, max?: number) => {
-  if (!min || !max) return "Salary not specified";
-  return `${min.toLocaleString()} - ${max.toLocaleString()} MAD/month`;
+export const formatSalary = (averageSalary?: number | null) => {
+  if (!averageSalary) return "Salary not specified";
+  return `${averageSalary.toLocaleString()} MAD/month`;
 };
 
 export const formatDate = (date: Date | string) => {

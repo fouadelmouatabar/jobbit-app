@@ -293,38 +293,20 @@ export default function PostJob() {
                 )}
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <Label htmlFor="salaryMin">Minimum Salary (MAD/month) *</Label>
-                  <Input
-                    id="salaryMin"
-                    type="number"
-                    {...form.register("salaryMin", { valueAsNumber: true })}
-                    className="mt-1"
-                    placeholder="5000"
-                  />
-                  {form.formState.errors.salaryMin && (
-                    <p className="text-sm text-red-600 mt-1">
-                      {form.formState.errors.salaryMin.message}
-                    </p>
-                  )}
-                </div>
-
-                <div>
-                  <Label htmlFor="salaryMax">Maximum Salary (MAD/month) *</Label>
-                  <Input
-                    id="salaryMax"
-                    type="number"
-                    {...form.register("salaryMax", { valueAsNumber: true })}
-                    className="mt-1"
-                    placeholder="15000"
-                  />
-                  {form.formState.errors.salaryMax && (
-                    <p className="text-sm text-red-600 mt-1">
-                      {form.formState.errors.salaryMax.message}
-                    </p>
-                  )}
-                </div>
+              <div>
+                <Label htmlFor="averageSalary">Average Salary (MAD/month) *</Label>
+                <Input
+                  id="averageSalary"
+                  type="number"
+                  {...form.register("averageSalary", { valueAsNumber: true })}
+                  className="mt-1"
+                  placeholder="10000"
+                />
+                {form.formState.errors.averageSalary && (
+                  <p className="text-sm text-red-600 mt-1">
+                    {form.formState.errors.averageSalary.message}
+                  </p>
+                )}
               </div>
 
               <div>

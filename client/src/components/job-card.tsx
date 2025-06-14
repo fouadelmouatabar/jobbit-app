@@ -83,7 +83,7 @@ export function JobCard({ job, onBookmark, isBookmarked = false }: JobCardProps)
 
         <div className="flex items-center justify-between mb-4">
           <div className="text-lg font-semibold moroccan-red">
-            {formatSalary(job.salaryMin, job.salaryMax)}
+            {formatSalary(job.averageSalary)}
           </div>
           <Link href={`/jobs/${job.id}`}>
             <Button className="bg-primary text-white hover:bg-blue-700">

@@ -92,7 +92,7 @@ export default function JobDetails() {
                     </div>
                     <div className="flex items-center space-x-4 mb-4">
                       <span className="text-2xl font-bold moroccan-red">
-                        {formatSalary(job.salaryMin, job.salaryMax)}
+                        {formatSalary(job.averageSalary)}
                       </span>
                       <Badge variant="secondary" className="bg-green-100 text-green-800">
                         {job.isActive ? "Active" : "Closed"}
