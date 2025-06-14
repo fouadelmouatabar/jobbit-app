@@ -70,7 +70,7 @@ export function Navigation() {
           <div className="flex items-center space-x-4">
             {isAuthenticated && user ? (
               <>
-                {user.role === "employer" && (
+                {user.role === "employer" && !location.startsWith("/employer/dashboard") && (
                   <Link href="/employer/post-job">
                     <Button size="sm" className="bg-primary text-white hover:bg-blue-700">
                       <Plus className="w-3 h-3 mr-1" />
