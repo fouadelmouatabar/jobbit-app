@@ -1,0 +1,290 @@
+import React from "react";
+import { useLocation } from "wouter";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useAuth } from "@/components/auth-provider";
+import { apiRequest } from "@/lib/queryClient";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { useToast } from "@/hooks/use-toast";
+import { ArrowLeft, Save, User, Building, MapPin } from "lucide-react";
+import { MOROCCAN_CITIES, JOB_CATEGORIES } from "@/lib/constants";
+
+const profileSchema = z.object({
+  name: z.string().min(2, "Name must be at least 2 characters"),
+  email: z.string().email("Invalid email address"),
+  phone: z.string().optional(),
+  location: z.string().optional(),
+  bio: z.string().optional(),
+  skills: z.array(z.string()).optional(),
+  experience: z.string().optional(),
+  company: z.string().optional(),
+  companyDescription: z.string().optional(),
+});
+
+type ProfileForm = z.infer<typeof profileSchema>;
+
+export default function Profile() {
+  const [, setLocation] = useLocation();
+  const { user, isAuthenticated } = useAuth();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  const form = useForm<ProfileForm>({
+    resolver: zodResolver(profileSchema),
+    defaultValues: {
+      name: user?.name || "",
+      email: user?.email || "",
+      phone: user?.phone || "",
+      location: user?.location || "",
+      bio: user?.bio || "",
+      skills: user?.skills || [],
+      experience: user?.experience || "",
+      company: user?.company || "",
+      companyDescription: user?.companyDescription || "",
+    },
+  });
+
+  // Redirect if not authenticated
+  React.useEffect(() => {
+    if (!isAuthenticated) {
+      setLocation("/login");
+    }
+  }, [isAuthenticated, setLocation]);
+
+  if (!isAuthenticated || !user) {
+    return null;
+  }
+
+  const profileMutation = useMutation({
+    mutationFn: async (data: ProfileForm) => {
+      const response = await apiRequest("PUT", "/api/users/profile", data);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
+      toast({
+        title: "Profile updated successfully!",
+        description: "Your profile information has been saved.",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Failed to update profile",
+        description: error.message || "An error occurred while updating your profile.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const onSubmit = (data: ProfileForm) => {
+    profileMutation.mutate(data);
+  };
+
+  const goBack = () => {
+    const dashboardRoute = user.role === "employer" ? "/employer/dashboard" : "/dashboard";
+    setLocation(dashboardRoute);
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="mb-6">
+          <Button variant="ghost" onClick={goBack} className="mb-4">
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Back to Dashboard
+          </Button>
+        </div>
+
+        <Card className="shadow-lg">
+          <CardHeader className="text-center">
+            <div className="w-16 h-16 bg-primary rounded-full flex items-center justify-center mx-auto mb-4">
+              <User className="w-8 h-8 text-white" />
+            </div>
+            <CardTitle className="text-3xl font-bold text-gray-900 mb-2">
+              My Profile
+            </CardTitle>
+            <p className="text-gray-600">
+              Update your personal information and preferences
+            </p>
+          </CardHeader>
+
+          <CardContent className="p-8">
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+              {/* Basic Information */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <Label htmlFor="name">Full Name *</Label>
+                  <Input
+                    id="name"
+                    {...form.register("name")}
+                    className="mt-1"
+                    placeholder="Enter your full name"
+                  />
+                  {form.formState.errors.name && (
+                    <p className="text-sm text-red-600 mt-1">
+                      {form.formState.errors.name.message}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <Label htmlFor="email">Email Address *</Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    {...form.register("email")}
+                    className="mt-1"
+                    placeholder="Enter your email"
+                    disabled
+                  />
+                  <p className="text-xs text-gray-500 mt-1">
+                    Email cannot be changed after registration
+                  </p>
+                  {form.formState.errors.email && (
+                    <p className="text-sm text-red-600 mt-1">
+                      {form.formState.errors.email.message}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <Label htmlFor="phone">Phone Number</Label>
+                  <Input
+                    id="phone"
+                    {...form.register("phone")}
+                    className="mt-1"
+                    placeholder="Enter your phone number"
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="location">Location</Label>
+                  <Select onValueChange={(value) => form.setValue("location", value)}>
+                    <SelectTrigger>
+                      <SelectValue placeholder={form.watch("location") || "Select location"} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {MOROCCAN_CITIES.map((city) => (
+                        <SelectItem key={city} value={city}>
+                          {city}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <div>
+                <Label htmlFor="bio">Bio</Label>
+                <Textarea
+                  id="bio"
+                  {...form.register("bio")}
+                  className="mt-1"
+                  rows={4}
+                  placeholder="Tell us about yourself..."
+                />
+              </div>
+
+              {/* Job Seeker Specific Fields */}
+              {user.role === "job_seeker" && (
+                <>
+                  <div>
+                    <Label htmlFor="experience">Work Experience</Label>
+                    <Textarea
+                      id="experience"
+                      {...form.register("experience")}
+                      className="mt-1"
+                      rows={4}
+                      placeholder="Describe your work experience, achievements, and career highlights..."
+                    />
+                  </div>
+
+                  <div>
+                    <Label>Skills</Label>
+                    <div className="mt-2">
+                      <p className="text-sm text-gray-600 mb-2">
+                        Current skills: {form.watch("skills")?.join(", ") || "None"}
+                      </p>
+                      <p className="text-xs text-gray-500">
+                        Skills are updated when you apply for jobs or can be managed through your applications.
+                      </p>
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {/* Employer Specific Fields */}
+              {user.role === "employer" && (
+                <>
+                  <div>
+                    <Label htmlFor="company">Company Name</Label>
+                    <Input
+                      id="company"
+                      {...form.register("company")}
+                      className="mt-1"
+                      placeholder="Enter your company name"
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="companyDescription">Company Description</Label>
+                    <Textarea
+                      id="companyDescription"
+                      {...form.register("companyDescription")}
+                      className="mt-1"
+                      rows={4}
+                      placeholder="Describe your company, its mission, values, and what makes it a great place to work..."
+                    />
+                  </div>
+                </>
+              )}
+
+              {profileMutation.error && (
+                <Alert variant="destructive">
+                  <AlertDescription>
+                    {profileMutation.error.message || "Failed to update profile"}
+                  </AlertDescription>
+                </Alert>
+              )}
+
+              <div className="flex space-x-4">
+                <Button
+                  type="submit"
+                  className="flex-1 bg-primary text-white hover:bg-blue-700"
+                  disabled={profileMutation.isPending}
+                >
+                  <Save className="w-4 h-4 mr-2" />
+                  {profileMutation.isPending ? "Saving..." : "Save Changes"}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="px-6"
+                  onClick={goBack}
+                >
+                  Cancel
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}
