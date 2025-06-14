@@ -380,27 +380,7 @@ export default function EmployerDashboard() {
                                   View Applications ({jobApplications.length})
                                 </Button>
 
-                                <Button
-                                  variant={job.isActive ? "default" : "outline"}
-                                  size="sm"
-                                  onClick={() => toggleJobStatusMutation.mutate({ 
-                                    jobId: job.id, 
-                                    isActive: !job.isActive 
-                                  })}
-                                  disabled={toggleJobStatusMutation.isPending}
-                                >
-                                  {job.isActive ? (
-                                    <>
-                                      <ToggleRight className="w-4 h-4 mr-1" />
-                                      Active
-                                    </>
-                                  ) : (
-                                    <>
-                                      <ToggleLeft className="w-4 h-4 mr-1" />
-                                      Inactive
-                                    </>
-                                  )}
-                                </Button>
+
                               </div>
 
                               {/* Recent Applications */}
@@ -482,6 +462,22 @@ export default function EmployerDashboard() {
                                 {formatSalary(job.salaryMin, job.salaryMax)}
                               </div>
                               <div className="flex items-center space-x-2">
+                                <Button
+                                  variant={job.isActive ? "default" : "outline"}
+                                  size="sm"
+                                  onClick={() => toggleJobStatusMutation.mutate({ 
+                                    jobId: job.id, 
+                                    isActive: !job.isActive 
+                                  })}
+                                  disabled={toggleJobStatusMutation.isPending}
+                                  className={job.isActive ? "bg-green-600 hover:bg-green-700" : "text-gray-600 hover:text-gray-700"}
+                                >
+                                  {job.isActive ? (
+                                    <ToggleRight className="w-4 h-4" />
+                                  ) : (
+                                    <ToggleLeft className="w-4 h-4" />
+                                  )}
+                                </Button>
                                 <Button 
                                   variant="outline" 
                                   size="sm"

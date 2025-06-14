@@ -132,6 +132,7 @@ Preferred communication style: Simple, everyday language.
 - June 14, 2025: Increased Express server payload limit to 10MB to handle larger avatar uploads without errors
 - June 14, 2025: Added comprehensive CV upload functionality to job applications with PDF/Word support and 5MB file size limit
 - June 14, 2025: Implemented CV download/viewing feature for employers in dashboard with direct file access for reviewing applicants
+- June 14, 2025: Positioned active/inactive toggle button alongside edit and delete buttons in employer job management interface
 
 ## Changelog
 
