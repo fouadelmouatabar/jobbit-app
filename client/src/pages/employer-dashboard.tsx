@@ -458,41 +458,52 @@ export default function EmployerDashboard() {
                             </div>
                             
                             <div className="ml-6 text-right">
-                              <div className="text-lg font-semibold moroccan-red mb-2">
-                                {formatSalary(job.salaryMin, job.salaryMax)}
-                              </div>
-                              <div className="flex items-center space-x-2">
-                                <Button
-                                  variant={job.isActive ? "default" : "outline"}
-                                  size="sm"
-                                  onClick={() => toggleJobStatusMutation.mutate({ 
-                                    jobId: job.id, 
-                                    isActive: !job.isActive 
-                                  })}
-                                  disabled={toggleJobStatusMutation.isPending}
-                                  className={job.isActive ? "bg-green-600 hover:bg-green-700" : "text-gray-600 hover:text-gray-700"}
-                                >
-                                  {job.isActive ? (
-                                    <ToggleRight className="w-4 h-4" />
-                                  ) : (
-                                    <ToggleLeft className="w-4 h-4" />
-                                  )}
-                                </Button>
-                                <Button 
-                                  variant="outline" 
-                                  size="sm"
-                                  onClick={() => setLocation(`/employer/edit-job/${job.id}`)}
-                                >
-                                  <Edit className="w-4 h-4" />
-                                </Button>
-                                <Button 
-                                  variant="outline" 
-                                  size="sm"
-                                  onClick={() => handleDeleteJob(job)}
-                                  className="text-red-600 hover:text-red-700"
-                                >
-                                  <Trash2 className="w-4 h-4" />
-                                </Button>
+                              <div className="flex items-center justify-end space-x-3">
+                                <div className="text-lg font-semibold moroccan-red">
+                                  {formatSalary(job.salaryMin, job.salaryMax)}
+                                </div>
+                                <DropdownMenu>
+                                  <DropdownMenuTrigger asChild>
+                                    <Button variant="outline" size="sm">
+                                      <MoreVertical className="w-4 h-4" />
+                                    </Button>
+                                  </DropdownMenuTrigger>
+                                  <DropdownMenuContent align="end">
+                                    <DropdownMenuItem
+                                      onClick={() => setLocation(`/employer/edit-job/${job.id}`)}
+                                    >
+                                      <Edit className="w-4 h-4 mr-2" />
+                                      Edit Job
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem
+                                      onClick={() => toggleJobStatusMutation.mutate({ 
+                                        jobId: job.id, 
+                                        isActive: !job.isActive 
+                                      })}
+                                      disabled={toggleJobStatusMutation.isPending}
+                                    >
+                                      {job.isActive ? (
+                                        <>
+                                          <XCircle className="w-4 h-4 mr-2" />
+                                          Mark as Inactive
+                                        </>
+                                      ) : (
+                                        <>
+                                          <CheckCircle className="w-4 h-4 mr-2" />
+                                          Mark as Active
+                                        </>
+                                      )}
+                                    </DropdownMenuItem>
+                                    <DropdownMenuSeparator />
+                                    <DropdownMenuItem
+                                      onClick={() => handleDeleteJob(job)}
+                                      className="text-red-600 focus:text-red-600"
+                                    >
+                                      <Trash2 className="w-4 h-4 mr-2" />
+                                      Delete Job
+                                    </DropdownMenuItem>
+                                  </DropdownMenuContent>
+                                </DropdownMenu>
                               </div>
                             </div>
                           </div>
