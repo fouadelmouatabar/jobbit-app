@@ -145,6 +145,7 @@ Preferred communication style: Simple, everyday language.
 - June 14, 2025: Reordered header navigation to show Dashboard first, then Find Jobs for better user flow prioritization
 - June 14, 2025: Repositioned Dashboard above Profile in header dropdown menu for improved navigation hierarchy
 - June 14, 2025: Removed Edit Profile button from job seeker dashboard header and added edit icon in profile card top-right corner
+- June 14, 2025: Added comprehensive About Us and Contact pages with company information, mission/vision, contact forms, and navigation integration
 
 ## Changelog
 
