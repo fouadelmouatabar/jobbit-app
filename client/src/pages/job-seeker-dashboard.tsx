@@ -1,0 +1,263 @@
+import { useQuery } from "@tanstack/react-query";
+import { useAuth } from "@/components/auth-provider";
+import { Link, useLocation } from "wouter";
+import { Application, Job } from "@shared/schema";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { 
+  Send, 
+  Eye, 
+  Heart, 
+  MapPin, 
+  Mail, 
+  Briefcase, 
+  UserPen,
+  Building,
+  Clock
+} from "lucide-react";
+import { formatRelativeTime } from "@/lib/constants";
+
+interface ApplicationWithJob extends Application {
+  job?: Job;
+}
+
+export default function JobSeekerDashboard() {
+  const { user } = useAuth();
+  const [, setLocation] = useLocation();
+
+  // Redirect if not authenticated or not a job seeker
+  if (!user || user.role !== "job_seeker") {
+    setLocation("/login");
+    return null;
+  }
+
+  const { data: applications = [], isLoading: applicationsLoading } = useQuery<ApplicationWithJob[]>({
+    queryKey: ["/api/applications/user"],
+    select: async (applications) => {
+      // Fetch job details for each application
+      const applicationsWithJobs = await Promise.all(
+        applications.map(async (app) => {
+          try {
+            const response = await fetch(`/api/jobs/${app.jobId}`);
+            if (response.ok) {
+              const job = await response.json();
+              return { ...app, job };
+            }
+          } catch (error) {
+            console.error("Failed to fetch job details:", error);
+          }
+          return app;
+        })
+      );
+      return applicationsWithJobs;
+    },
+  });
+
+  const getInitials = (name: string) => {
+    return name.split(" ").map(n => n[0]).join("").toUpperCase();
+  };
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case "pending":
+        return "bg-yellow-100 text-yellow-800";
+      case "reviewed":
+        return "bg-blue-100 text-blue-800";
+      case "accepted":
+        return "bg-green-100 text-green-800";
+      case "rejected":
+        return "bg-red-100 text-red-800";
+      default:
+        return "bg-gray-100 text-gray-800";
+    }
+  };
+
+  const getStatusText = (status: string) => {
+    switch (status) {
+      case "pending":
+        return "Under Review";
+      case "reviewed":
+        return "Reviewed";
+      case "accepted":
+        return "Accepted";
+      case "rejected":
+        return "Rejected";
+      default:
+        return status;
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900">
+              Welcome back, {user.name}!
+            </h1>
+            <p className="text-gray-600">Track your applications and discover new opportunities</p>
+          </div>
+          <Button className="bg-moroccan-red text-white hover:bg-red-700">
+            <UserPen className="w-4 h-4 mr-2" />
+            Edit Profile
+          </Button>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* Profile Summary */}
+          <div className="lg:col-span-1">
+            <Card className="shadow-lg border">
+              <CardContent className="p-6">
+                <div className="text-center mb-6">
+                  <Avatar className="w-20 h-20 mx-auto mb-4">
+                    <AvatarFallback className="bg-primary text-white text-2xl">
+                      {getInitials(user.name)}
+                    </AvatarFallback>
+                  </Avatar>
+                  <h3 className="text-xl font-semibold text-gray-900">{user.name}</h3>
+                  <p className="text-gray-600">{user.bio || "Job Seeker"}</p>
+                </div>
+                
+                <div className="space-y-4">
+                  <div className="flex items-center text-sm text-gray-600">
+                    <MapPin className="w-4 h-4 mr-3 text-gray-400" />
+                    <span>{user.location || "Location not specified"}</span>
+                  </div>
+                  <div className="flex items-center text-sm text-gray-600">
+                    <Mail className="w-4 h-4 mr-3 text-gray-400" />
+                    <span>{user.email}</span>
+                  </div>
+                  <div className="flex items-center text-sm text-gray-600">
+                    <Briefcase className="w-4 h-4 mr-3 text-gray-400" />
+                    <span>{user.experience || "Experience not specified"}</span>
+                  </div>
+                </div>
+                
+                {user.skills && user.skills.length > 0 && (
+                  <div className="mt-6">
+                    <h4 className="text-sm font-semibold text-gray-900 mb-3">Top Skills</h4>
+                    <div className="flex flex-wrap gap-2">
+                      {user.skills.slice(0, 6).map((skill) => (
+                        <Badge key={skill} variant="secondary" className="bg-blue-100 text-blue-800 text-xs">
+                          {skill}
+                        </Badge>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Dashboard Content */}
+          <div className="lg:col-span-2 space-y-6">
+            {/* Stats Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <Card className="bg-blue-50">
+                <CardContent className="p-6">
+                  <div className="flex items-center">
+                    <div className="p-3 bg-blue-100 rounded-full">
+                      <Send className="w-6 h-6 text-blue-600" />
+                    </div>
+                    <div className="ml-4">
+                      <p className="text-sm text-gray-600">Applications</p>
+                      <p className="text-2xl font-bold text-blue-600">{applications.length}</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+              
+              <Card className="bg-green-50">
+                <CardContent className="p-6">
+                  <div className="flex items-center">
+                    <div className="p-3 bg-green-100 rounded-full">
+                      <Eye className="w-6 h-6 text-green-600" />
+                    </div>
+                    <div className="ml-4">
+                      <p className="text-sm text-gray-600">Profile Views</p>
+                      <p className="text-2xl font-bold text-green-600">0</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+              
+              <Card className="bg-purple-50">
+                <CardContent className="p-6">
+                  <div className="flex items-center">
+                    <div className="p-3 bg-purple-100 rounded-full">
+                      <Heart className="w-6 h-6 text-purple-600" />
+                    </div>
+                    <div className="ml-4">
+                      <p className="text-sm text-gray-600">Saved Jobs</p>
+                      <p className="text-2xl font-bold text-purple-600">0</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Recent Applications */}
+            <Card className="shadow-lg border">
+              <CardHeader>
+                <CardTitle className="text-lg font-semibold">Recent Applications</CardTitle>
+              </CardHeader>
+              <CardContent>
+                {applicationsLoading ? (
+                  <div className="space-y-4">
+                    {[...Array(3)].map((_, i) => (
+                      <div key={i} className="animate-pulse p-4 bg-gray-50 rounded-lg">
+                        <div className="h-4 bg-gray-200 rounded w-3/4 mb-2"></div>
+                        <div className="h-3 bg-gray-200 rounded w-1/2"></div>
+                      </div>
+                    ))}
+                  </div>
+                ) : applications.length > 0 ? (
+                  <div className="space-y-4">
+                    {applications.map((application) => (
+                      <div key={application.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                        <div className="flex items-center space-x-4">
+                          <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
+                            <Building className="w-5 h-5 text-white" />
+                          </div>
+                          <div>
+                            <h4 className="font-semibold text-gray-900">
+                              {application.job?.title || "Job Title Not Available"}
+                            </h4>
+                            <p className="text-sm text-gray-600">
+                              {application.job?.company || "Company Not Available"}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <Badge className={getStatusColor(application.status!)}>
+                            {getStatusText(application.status!)}
+                          </Badge>
+                          <p className="text-sm text-gray-500 mt-1">
+                            {formatRelativeTime(application.createdAt!)}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-8">
+                    <Send className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                    <h3 className="text-lg font-medium text-gray-900 mb-2">No applications yet</h3>
+                    <p className="text-gray-600 mb-4">Start applying to jobs to see them here.</p>
+                    <Link href="/jobs">
+                      <Button className="bg-primary text-white hover:bg-blue-700">
+                        Browse Jobs
+                      </Button>
+                    </Link>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

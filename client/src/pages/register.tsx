@@ -1,0 +1,255 @@
+import { useState } from "react";
+import { Link, useLocation } from "wouter";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { useAuth } from "@/components/auth-provider";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { useToast } from "@/hooks/use-toast";
+import { User, Building } from "lucide-react";
+
+const registerSchema = z.object({
+  name: z.string().min(2, "Name must be at least 2 characters"),
+  email: z.string().email("Invalid email address"),
+  password: z.string().min(6, "Password must be at least 6 characters"),
+  role: z.enum(["job_seeker", "employer"]),
+  phone: z.string().optional(),
+  location: z.string().optional(),
+  bio: z.string().optional(),
+  company: z.string().optional(),
+  companyDescription: z.string().optional(),
+});
+
+type RegisterForm = z.infer<typeof registerSchema>;
+
+export default function Register() {
+  const [, setLocation] = useLocation();
+  const { register: registerUser, isAuthenticated, user } = useAuth();
+  const { toast } = useToast();
+  const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [selectedRole, setSelectedRole] = useState<"job_seeker" | "employer">("job_seeker");
+
+  const form = useForm<RegisterForm>({
+    resolver: zodResolver(registerSchema),
+    defaultValues: {
+      name: "",
+      email: "",
+      password: "",
+      role: selectedRole,
+      phone: "",
+      location: "",
+      bio: "",
+      company: "",
+      companyDescription: "",
+    },
+  });
+
+  // Redirect if already authenticated
+  if (isAuthenticated && user) {
+    const redirectTo = user.role === "employer" ? "/employer/dashboard" : "/dashboard";
+    setLocation(redirectTo);
+    return null;
+  }
+
+  const handleRoleChange = (role: "job_seeker" | "employer") => {
+    setSelectedRole(role);
+    form.setValue("role", role);
+  };
+
+  const onSubmit = async (data: RegisterForm) => {
+    try {
+      setIsLoading(true);
+      setError("");
+      await registerUser(data);
+      
+      toast({
+        title: "Account created successfully!",
+        description: "Welcome to JobConnect. Your account has been created.",
+      });
+      
+      // Redirect based on user role will happen automatically via AuthProvider
+    } catch (err: any) {
+      setError(err.message || "Registration failed");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+      <Card className="w-full max-w-2xl">
+        <CardHeader className="text-center">
+          <CardTitle className="text-2xl font-bold text-gray-900">Join JobConnect</CardTitle>
+          <p className="text-gray-600 mt-2">Create your account to get started</p>
+        </CardHeader>
+        
+        <CardContent className="space-y-6">
+          {error && (
+            <Alert variant="destructive">
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          )}
+          
+          {/* User Type Selection */}
+          <div className="space-y-3">
+            <Label>I am a:</Label>
+            <div className="flex space-x-4">
+              <Button
+                type="button"
+                variant={selectedRole === "job_seeker" ? "default" : "outline"}
+                className="flex-1 py-6"
+                onClick={() => handleRoleChange("job_seeker")}
+              >
+                <User className="w-5 h-5 mr-2" />
+                Job Seeker
+              </Button>
+              <Button
+                type="button"
+                variant={selectedRole === "employer" ? "default" : "outline"}
+                className="flex-1 py-6"
+                onClick={() => handleRoleChange("employer")}
+              >
+                <Building className="w-5 h-5 mr-2" />
+                Employer
+              </Button>
+            </div>
+          </div>
+          
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="name">
+                  {selectedRole === "employer" ? "Contact Name" : "Full Name"}
+                </Label>
+                <Input
+                  id="name"
+                  {...form.register("name")}
+                  className="mt-1"
+                  placeholder="Enter your name"
+                />
+                {form.formState.errors.name && (
+                  <p className="text-sm text-red-600 mt-1">
+                    {form.formState.errors.name.message}
+                  </p>
+                )}
+              </div>
+              
+              <div>
+                <Label htmlFor="email">Email</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  {...form.register("email")}
+                  className="mt-1"
+                  placeholder="Enter your email"
+                />
+                {form.formState.errors.email && (
+                  <p className="text-sm text-red-600 mt-1">
+                    {form.formState.errors.email.message}
+                  </p>
+                )}
+              </div>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="password">Password</Label>
+                <Input
+                  id="password"
+                  type="password"
+                  {...form.register("password")}
+                  className="mt-1"
+                  placeholder="Enter your password"
+                />
+                {form.formState.errors.password && (
+                  <p className="text-sm text-red-600 mt-1">
+                    {form.formState.errors.password.message}
+                  </p>
+                )}
+              </div>
+              
+              <div>
+                <Label htmlFor="phone">Phone (Optional)</Label>
+                <Input
+                  id="phone"
+                  {...form.register("phone")}
+                  className="mt-1"
+                  placeholder="Enter your phone number"
+                />
+              </div>
+            </div>
+            
+            <div>
+              <Label htmlFor="location">Location (Optional)</Label>
+              <Input
+                id="location"
+                {...form.register("location")}
+                className="mt-1"
+                placeholder="Enter your location"
+              />
+            </div>
+            
+            {selectedRole === "employer" && (
+              <>
+                <div>
+                  <Label htmlFor="company">Company Name</Label>
+                  <Input
+                    id="company"
+                    {...form.register("company")}
+                    className="mt-1"
+                    placeholder="Enter your company name"
+                  />
+                </div>
+                
+                <div>
+                  <Label htmlFor="companyDescription">Company Description (Optional)</Label>
+                  <Textarea
+                    id="companyDescription"
+                    {...form.register("companyDescription")}
+                    className="mt-1"
+                    placeholder="Tell us about your company..."
+                    rows={3}
+                  />
+                </div>
+              </>
+            )}
+            
+            {selectedRole === "job_seeker" && (
+              <div>
+                <Label htmlFor="bio">Bio (Optional)</Label>
+                <Textarea
+                  id="bio"
+                  {...form.register("bio")}
+                  className="mt-1"
+                  placeholder="Tell us about yourself..."
+                  rows={3}
+                />
+              </div>
+            )}
+            
+            <Button
+              type="submit"
+              className="w-full bg-primary text-white hover:bg-blue-700"
+              disabled={isLoading}
+            >
+              {isLoading ? "Creating Account..." : "Create Account"}
+            </Button>
+          </form>
+          
+          <p className="text-center text-sm text-gray-600">
+            Already have an account?{" "}
+            <Link href="/login">
+              <a className="text-primary hover:underline font-medium">Sign in</a>
+            </Link>
+          </p>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

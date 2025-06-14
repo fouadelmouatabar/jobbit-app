@@ -1,0 +1,286 @@
+import { useParams, useLocation } from "wouter";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { Job } from "@shared/schema";
+import { useAuth } from "@/components/auth-provider";
+import { apiRequest } from "@/lib/queryClient";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { useToast } from "@/hooks/use-toast";
+import { ArrowLeft, Send, Save } from "lucide-react";
+
+const applicationSchema = z.object({
+  firstName: z.string().min(2, "First name must be at least 2 characters"),
+  lastName: z.string().min(2, "Last name must be at least 2 characters"),
+  email: z.string().email("Invalid email address"),
+  phone: z.string().min(10, "Phone number must be at least 10 characters"),
+  coverLetter: z.string().optional(),
+  portfolioUrl: z.string().url("Invalid URL").optional().or(z.literal("")),
+  agreeToTerms: z.boolean().refine(val => val === true, "You must agree to the terms"),
+});
+
+type ApplicationForm = z.infer<typeof applicationSchema>;
+
+export default function ApplyJob() {
+  const { id } = useParams();
+  const [, setLocation] = useLocation();
+  const { user, isAuthenticated } = useAuth();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  const { data: job, isLoading: jobLoading } = useQuery<Job>({
+    queryKey: [`/api/jobs/${id}`],
+    enabled: !!id,
+  });
+
+  const form = useForm<ApplicationForm>({
+    resolver: zodResolver(applicationSchema),
+    defaultValues: {
+      firstName: "",
+      lastName: "",
+      email: user?.email || "",
+      phone: user?.phone || "",
+      coverLetter: "",
+      portfolioUrl: "",
+      agreeToTerms: false,
+    },
+  });
+
+  const applicationMutation = useMutation({
+    mutationFn: async (data: ApplicationForm) => {
+      const response = await apiRequest("POST", "/api/applications", {
+        ...data,
+        jobId: parseInt(id!),
+      });
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/applications/user"] });
+      toast({
+        title: "Application submitted!",
+        description: "Your application has been successfully submitted.",
+      });
+      setLocation("/dashboard");
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Application failed",
+        description: error.message || "Failed to submit application",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Redirect if not authenticated or not a job seeker
+  if (!isAuthenticated || user?.role !== "job_seeker") {
+    setLocation("/login");
+    return null;
+  }
+
+  if (jobLoading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
+
+  if (!job) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <Card className="w-full max-w-md mx-4">
+          <CardContent className="pt-6 text-center">
+            <h1 className="text-2xl font-bold text-gray-900 mb-4">Job Not Found</h1>
+            <p className="text-gray-600 mb-4">The job you're trying to apply for doesn't exist.</p>
+            <Button onClick={() => setLocation("/jobs")}>Browse Jobs</Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  const onSubmit = (data: ApplicationForm) => {
+    applicationMutation.mutate(data);
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="mb-6">
+          <Button 
+            variant="ghost" 
+            onClick={() => setLocation(`/jobs/${id}`)}
+            className="mb-4"
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Back to Job Details
+          </Button>
+        </div>
+
+        <Card className="shadow-lg">
+          <CardHeader className="text-center">
+            <CardTitle className="text-3xl font-bold text-gray-900 mb-2">
+              Apply for Position
+            </CardTitle>
+            <p className="text-gray-600">
+              {job.title} at {job.company}
+            </p>
+          </CardHeader>
+
+          <CardContent className="p-8">
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <Label htmlFor="firstName">First Name *</Label>
+                  <Input
+                    id="firstName"
+                    {...form.register("firstName")}
+                    className="mt-1"
+                    placeholder="Enter your first name"
+                  />
+                  {form.formState.errors.firstName && (
+                    <p className="text-sm text-red-600 mt-1">
+                      {form.formState.errors.firstName.message}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <Label htmlFor="lastName">Last Name *</Label>
+                  <Input
+                    id="lastName"
+                    {...form.register("lastName")}
+                    className="mt-1"
+                    placeholder="Enter your last name"
+                  />
+                  {form.formState.errors.lastName && (
+                    <p className="text-sm text-red-600 mt-1">
+                      {form.formState.errors.lastName.message}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <Label htmlFor="email">Email *</Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    {...form.register("email")}
+                    className="mt-1"
+                    placeholder="Enter your email"
+                  />
+                  {form.formState.errors.email && (
+                    <p className="text-sm text-red-600 mt-1">
+                      {form.formState.errors.email.message}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <Label htmlFor="phone">Phone *</Label>
+                  <Input
+                    id="phone"
+                    type="tel"
+                    {...form.register("phone")}
+                    className="mt-1"
+                    placeholder="Enter your phone number"
+                  />
+                  {form.formState.errors.phone && (
+                    <p className="text-sm text-red-600 mt-1">
+                      {form.formState.errors.phone.message}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div>
+                <Label htmlFor="coverLetter">Cover Letter</Label>
+                <Textarea
+                  id="coverLetter"
+                  {...form.register("coverLetter")}
+                  className="mt-1"
+                  rows={6}
+                  placeholder="Tell us why you're interested in this position and how your skills match our requirements..."
+                />
+                <p className="text-sm text-gray-500 mt-1">
+                  Optional: Explain why you're the perfect fit for this role
+                </p>
+              </div>
+
+              <div>
+                <Label htmlFor="portfolioUrl">Portfolio/LinkedIn URL</Label>
+                <Input
+                  id="portfolioUrl"
+                  type="url"
+                  {...form.register("portfolioUrl")}
+                  className="mt-1"
+                  placeholder="https://..."
+                />
+                {form.formState.errors.portfolioUrl && (
+                  <p className="text-sm text-red-600 mt-1">
+                    {form.formState.errors.portfolioUrl.message}
+                  </p>
+                )}
+                <p className="text-sm text-gray-500 mt-1">
+                  Optional: Share your portfolio, LinkedIn profile, or personal website
+                </p>
+              </div>
+
+              <div className="flex items-center space-x-2">
+                <Checkbox
+                  id="agreeToTerms"
+                  checked={form.watch("agreeToTerms")}
+                  onCheckedChange={(checked) => form.setValue("agreeToTerms", !!checked)}
+                />
+                <Label htmlFor="agreeToTerms" className="text-sm">
+                  I agree to the Terms of Service and Privacy Policy *
+                </Label>
+              </div>
+              {form.formState.errors.agreeToTerms && (
+                <p className="text-sm text-red-600">
+                  {form.formState.errors.agreeToTerms.message}
+                </p>
+              )}
+
+              {applicationMutation.error && (
+                <Alert variant="destructive">
+                  <AlertDescription>
+                    {applicationMutation.error.message || "Failed to submit application"}
+                  </AlertDescription>
+                </Alert>
+              )}
+
+              <div className="flex space-x-4">
+                <Button
+                  type="submit"
+                  className="flex-1 bg-primary text-white hover:bg-blue-700"
+                  disabled={applicationMutation.isPending}
+                >
+                  <Send className="w-4 h-4 mr-2" />
+                  {applicationMutation.isPending ? "Submitting..." : "Submit Application"}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="px-6"
+                  onClick={() => setLocation(`/jobs/${id}`)}
+                >
+                  Cancel
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}

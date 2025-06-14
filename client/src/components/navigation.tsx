@@ -1,0 +1,140 @@
+import { Link, useLocation } from "wouter";
+import { useAuth } from "@/components/auth-provider";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { User, LogOut, Settings, Briefcase } from "lucide-react";
+
+export function Navigation() {
+  const [location] = useLocation();
+  const { user, logout, isAuthenticated } = useAuth();
+
+  const handleLogout = () => {
+    logout();
+  };
+
+  const getInitials = (name: string) => {
+    return name.split(" ").map(n => n[0]).join("").toUpperCase();
+  };
+
+  return (
+    <nav className="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex justify-between items-center h-16">
+          <div className="flex items-center">
+            <Link href="/" className="flex-shrink-0">
+              <h1 className="text-2xl font-bold text-primary">JobConnect</h1>
+            </Link>
+            <div className="hidden md:block ml-10">
+              <div className="flex items-baseline space-x-8">
+                <Link href="/jobs">
+                  <a className={`px-3 py-2 text-sm font-medium transition-colors ${
+                    location === "/jobs" 
+                      ? "text-primary" 
+                      : "text-gray-600 hover:text-primary"
+                  }`}>
+                    Find Jobs
+                  </a>
+                </Link>
+                {isAuthenticated && user?.role === "employer" && (
+                  <Link href="/employer/dashboard">
+                    <a className={`px-3 py-2 text-sm font-medium transition-colors ${
+                      location.startsWith("/employer") 
+                        ? "text-primary" 
+                        : "text-gray-600 hover:text-primary"
+                    }`}>
+                      Dashboard
+                    </a>
+                  </Link>
+                )}
+                {isAuthenticated && user?.role === "job_seeker" && (
+                  <Link href="/dashboard">
+                    <a className={`px-3 py-2 text-sm font-medium transition-colors ${
+                      location === "/dashboard" 
+                        ? "text-primary" 
+                        : "text-gray-600 hover:text-primary"
+                    }`}>
+                      Dashboard
+                    </a>
+                  </Link>
+                )}
+              </div>
+            </div>
+          </div>
+          
+          <div className="flex items-center space-x-4">
+            {isAuthenticated && user ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="relative h-8 w-8 rounded-full">
+                    <Avatar className="h-8 w-8">
+                      <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
+                    </Avatar>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-56" align="end" forceMount>
+                  <div className="flex items-center justify-start gap-2 p-2">
+                    <div className="flex flex-col space-y-1 leading-none">
+                      <p className="font-medium">{user.name}</p>
+                      <p className="w-[200px] truncate text-sm text-muted-foreground">
+                        {user.email}
+                      </p>
+                    </div>
+                  </div>
+                  <DropdownMenuItem asChild>
+                    <Link href="/profile">
+                      <a className="flex items-center">
+                        <User className="mr-2 h-4 w-4" />
+                        Profile
+                      </a>
+                    </Link>
+                  </DropdownMenuItem>
+                  {user.role === "job_seeker" && (
+                    <DropdownMenuItem asChild>
+                      <Link href="/dashboard">
+                        <a className="flex items-center">
+                          <Briefcase className="mr-2 h-4 w-4" />
+                          Dashboard
+                        </a>
+                      </Link>
+                    </DropdownMenuItem>
+                  )}
+                  {user.role === "employer" && (
+                    <DropdownMenuItem asChild>
+                      <Link href="/employer/dashboard">
+                        <a className="flex items-center">
+                          <Settings className="mr-2 h-4 w-4" />
+                          Employer Dashboard
+                        </a>
+                      </Link>
+                    </DropdownMenuItem>
+                  )}
+                  <DropdownMenuItem onClick={handleLogout}>
+                    <LogOut className="mr-2 h-4 w-4" />
+                    Log out
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
+              <>
+                <Link href="/login">
+                  <Button variant="ghost">Sign In</Button>
+                </Link>
+                <Link href="/register">
+                  <Button className="bg-primary text-white hover:bg-blue-700">
+                    Sign Up
+                  </Button>
+                </Link>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    </nav>
+  );
+}

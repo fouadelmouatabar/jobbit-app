@@ -1,0 +1,122 @@
+# JobConnect - Moroccan Job Portal
+
+## Overview
+
+JobConnect is a full-stack web application designed to connect job seekers with employers in Morocco. Built with a modern tech stack, it provides a comprehensive platform for job posting, searching, and application management with role-based access control.
+
+## System Architecture
+
+### Frontend Architecture
+- **Framework**: React 18 with TypeScript
+- **Routing**: Wouter for client-side navigation
+- **State Management**: TanStack Query for server state management
+- **UI Components**: shadcn/ui component library built on Radix UI primitives
+- **Styling**: Tailwind CSS with custom Moroccan-themed design system
+- **Form Handling**: React Hook Form with Zod validation
+- **Build Tool**: Vite for fast development and optimized builds
+
+### Backend Architecture
+- **Runtime**: Node.js with Express.js framework
+- **Language**: TypeScript with ES modules
+- **Authentication**: JWT-based authentication with bcrypt password hashing
+- **API Design**: RESTful API with role-based access control
+- **Development**: Hot-reloading with tsx for TypeScript execution
+
+### Database Layer
+- **ORM**: Drizzle ORM for type-safe database operations
+- **Database**: PostgreSQL (configured for Neon serverless)
+- **Schema Management**: Drizzle Kit for migrations and schema management
+- **Connection**: @neondatabase/serverless for optimized serverless connections
+
+## Key Components
+
+### Authentication System
+- JWT token-based authentication with secure storage
+- Role-based authorization (job_seeker vs employer)
+- Password hashing with bcrypt
+- Protected routes and middleware
+
+### User Management
+- Dual user types: Job Seekers and Employers
+- Profile management with role-specific fields
+- Skills array storage for job seekers
+- Company information for employers
+
+### Job Management
+- CRUD operations for job postings
+- Advanced filtering (location, category, salary range, search)
+- Skills-based matching
+- Job status management (active/inactive)
+
+### Application System
+- Job application workflow
+- Application status tracking (pending, reviewed, accepted, rejected)
+- File upload support for portfolios
+- Cover letter submission
+
+### UI/UX Features
+- Responsive design optimized for all devices
+- Dark/light theme support
+- Toast notifications for user feedback
+- Loading states and error handling
+- Moroccan cultural design elements (colors, styling)
+
+## Data Flow
+
+1. **User Registration/Login**: Credentials validated → JWT token issued → User state managed
+2. **Job Search**: Filters applied → API query → Results rendered with pagination
+3. **Job Application**: Form submission → Validation → Database storage → Email notifications
+4. **Employer Dashboard**: Job management → Application review → Status updates
+5. **Real-time Updates**: TanStack Query handles cache invalidation and refetching
+
+## External Dependencies
+
+### Frontend Dependencies
+- React ecosystem (React, React DOM, React Hook Form)
+- UI components (@radix-ui/* packages for primitives)
+- Styling (Tailwind CSS, class-variance-authority, clsx)
+- State management (@tanstack/react-query)
+- Form validation (zod, @hookform/resolvers)
+- Utilities (date-fns, lucide-react icons)
+
+### Backend Dependencies
+- Server framework (express, cors, helmet for security)
+- Authentication (jsonwebtoken, bcryptjs)
+- Database (drizzle-orm, @neondatabase/serverless)
+- Development tools (tsx, nodemon equivalent)
+- Session management (connect-pg-simple for PostgreSQL sessions)
+
+### Development Tools
+- TypeScript for type safety
+- ESLint and Prettier for code quality
+- Vite plugins for enhanced development experience
+- Drizzle Kit for database schema management
+
+## Deployment Strategy
+
+### Development Environment
+- Vite dev server for frontend with HMR
+- tsx for backend TypeScript execution
+- Concurrent development with hot-reloading
+- Local PostgreSQL or Neon database connection
+
+### Production Build
+- Frontend: Vite build → optimized static assets
+- Backend: esbuild → bundled Node.js application
+- Database: Drizzle migrations applied automatically
+- Environment variables for configuration
+
+### Hosting Configuration
+- Designed for deployment on platforms like Replit, Vercel, or Railway
+- Static file serving through Express
+- Database migrations run automatically on deployment
+- Environment-based configuration for different stages
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## Changelog
+
+Changelog:
+- June 14, 2025. Initial setup

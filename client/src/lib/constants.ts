@@ -1,0 +1,72 @@
+export const MOROCCAN_CITIES = [
+  "Casablanca",
+  "Rabat",
+  "Marrakech",
+  "Fez",
+  "Tangier",
+  "Agadir",
+  "Meknes",
+  "Oujda",
+  "Kenitra",
+  "Tetouan",
+];
+
+export const JOB_CATEGORIES = [
+  "Technology",
+  "Marketing",
+  "Finance",
+  "Healthcare",
+  "Education",
+  "Engineering",
+  "Sales",
+  "Human Resources",
+  "Design",
+  "Customer Service",
+];
+
+export const JOB_TYPES = [
+  "Full-time",
+  "Part-time",
+  "Contract",
+  "Internship",
+];
+
+export const SALARY_RANGES = [
+  "5,000 - 10,000 MAD",
+  "10,000 - 15,000 MAD",
+  "15,000 - 20,000 MAD",
+  "20,000+ MAD",
+];
+
+export const APPLICATION_STATUS = {
+  PENDING: "pending",
+  REVIEWED: "reviewed",
+  ACCEPTED: "accepted",
+  REJECTED: "rejected",
+} as const;
+
+export const formatSalary = (min?: number, max?: number) => {
+  if (!min || !max) return "Salary not specified";
+  return `${min.toLocaleString()} - ${max.toLocaleString()} MAD/month`;
+};
+
+export const formatDate = (date: Date | string) => {
+  return new Date(date).toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
+};
+
+export const formatRelativeTime = (date: Date | string) => {
+  const now = new Date();
+  const past = new Date(date);
+  const diffInMs = now.getTime() - past.getTime();
+  const diffInDays = Math.floor(diffInMs / (1000 * 60 * 60 * 24));
+  
+  if (diffInDays === 0) return "Today";
+  if (diffInDays === 1) return "1 day ago";
+  if (diffInDays < 7) return `${diffInDays} days ago`;
+  if (diffInDays < 30) return `${Math.floor(diffInDays / 7)} weeks ago`;
+  return formatDate(date);
+};
