@@ -301,6 +301,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Bookmark routes
+  app.get("/api/bookmarks", authenticateToken, async (req: AuthRequest, res) => {
+    try {
+      const bookmarkedJobIds = await storage.getBookmarksByUser(req.user!.id);
+      res.json(bookmarkedJobIds);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/bookmarks", authenticateToken, async (req: AuthRequest, res) => {
+    try {
+      const { jobId } = req.body;
+      const isAlreadyBookmarked = await storage.isBookmarked(req.user!.id, jobId);
+      
+      if (isAlreadyBookmarked) {
+        await storage.removeBookmark(req.user!.id, jobId);
+        res.json({ bookmarked: false });
+      } else {
+        await storage.addBookmark({ userId: req.user!.id, jobId });
+        res.json({ bookmarked: true });
+      }
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

@@ -1,12 +1,16 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Job } from "@shared/schema";
 import { JobCard } from "@/components/job-card";
 import { JobFilters } from "@/components/job-filters";
 import { Card, CardContent } from "@/components/ui/card";
 import { Building } from "lucide-react";
+import { useAuth } from "@/components/auth-provider";
+import { apiRequest } from "@/lib/queryClient";
 
 export default function Jobs() {
+  const { user, isAuthenticated } = useAuth();
+  const queryClient = useQueryClient();
   const [filters, setFilters] = useState({
     search: "",
     location: "All Cities",
@@ -27,6 +31,23 @@ export default function Jobs() {
       const response = await fetch(`/api/jobs?${params.toString()}`);
       if (!response.ok) throw new Error("Failed to fetch jobs");
       return response.json();
+    },
+  });
+
+  // Fetch user bookmarks
+  const { data: bookmarkedJobIds = [] } = useQuery<number[]>({
+    queryKey: ["/api/bookmarks"],
+    enabled: isAuthenticated,
+  });
+
+  // Bookmark mutation
+  const bookmarkMutation = useMutation({
+    mutationFn: async (jobId: number) => {
+      const response = await apiRequest("POST", "/api/bookmarks", { jobId });
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/bookmarks"] });
     },
   });
 

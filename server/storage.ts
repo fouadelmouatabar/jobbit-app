@@ -1,4 +1,4 @@
-import { users, jobs, applications, type User, type InsertUser, type Job, type InsertJob, type Application, type InsertApplication } from "@shared/schema";
+import { users, jobs, applications, bookmarks, type User, type InsertUser, type Job, type InsertJob, type Application, type InsertApplication, type Bookmark, type InsertBookmark } from "@shared/schema";
 import { db } from "./db";
 import { eq, like, and, gte, lte } from "drizzle-orm";
 
@@ -28,6 +28,12 @@ export interface IStorage {
   getApplicationsByUser(userId: number): Promise<Application[]>;
   createApplication(application: InsertApplication): Promise<Application>;
   updateApplication(id: number, updates: Partial<Application>): Promise<Application | undefined>;
+
+  // Bookmark methods
+  getBookmarksByUser(userId: number): Promise<number[]>;
+  isBookmarked(userId: number, jobId: number): Promise<boolean>;
+  addBookmark(bookmark: InsertBookmark): Promise<Bookmark>;
+  removeBookmark(userId: number, jobId: number): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
@@ -324,6 +330,37 @@ export class DatabaseStorage implements IStorage {
       .where(eq(applications.id, id))
       .returning();
     return application || undefined;
+  }
+
+  async getBookmarksByUser(userId: number): Promise<number[]> {
+    const userBookmarks = await db
+      .select({ jobId: bookmarks.jobId })
+      .from(bookmarks)
+      .where(eq(bookmarks.userId, userId));
+    return userBookmarks.map(bookmark => bookmark.jobId);
+  }
+
+  async isBookmarked(userId: number, jobId: number): Promise<boolean> {
+    const [bookmark] = await db
+      .select()
+      .from(bookmarks)
+      .where(and(eq(bookmarks.userId, userId), eq(bookmarks.jobId, jobId)));
+    return !!bookmark;
+  }
+
+  async addBookmark(insertBookmark: InsertBookmark): Promise<Bookmark> {
+    const [bookmark] = await db
+      .insert(bookmarks)
+      .values(insertBookmark)
+      .returning();
+    return bookmark;
+  }
+
+  async removeBookmark(userId: number, jobId: number): Promise<boolean> {
+    const result = await db
+      .delete(bookmarks)
+      .where(and(eq(bookmarks.userId, userId), eq(bookmarks.jobId, jobId)));
+    return (result.rowCount || 0) > 0;
   }
 }
 
