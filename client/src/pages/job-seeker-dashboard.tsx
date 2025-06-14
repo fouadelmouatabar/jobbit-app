@@ -128,26 +128,27 @@ export default function JobSeekerDashboard() {
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="flex items-center justify-between mb-8">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900">
-              Welcome back, {user.firstName}!
-            </h1>
-            <p className="text-gray-600">Track your applications and discover new opportunities</p>
-          </div>
-          <Link href="/profile">
-            <Button className="bg-moroccan-red text-white hover:bg-red-700">
-              <UserPen className="w-4 h-4 mr-2" />
-              Edit Profile
-            </Button>
-          </Link>
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-gray-900">
+            Welcome back, {user.firstName}!
+          </h1>
+          <p className="text-gray-600">Track your applications and discover new opportunities</p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Profile Summary */}
           <div className="lg:col-span-1">
             <Card className="shadow-lg border">
-              <CardContent className="p-6">
+              <CardContent className="p-6 relative">
+                <Link href="/profile">
+                  <Button 
+                    variant="ghost" 
+                    size="sm"
+                    className="absolute top-4 right-4 h-8 w-8 p-0 hover:bg-gray-100"
+                  >
+                    <UserPen className="w-4 h-4" />
+                  </Button>
+                </Link>
                 <div className="text-center mb-6">
                   <Avatar className="w-20 h-20 mx-auto mb-4">
                     <AvatarFallback className="bg-primary text-white text-2xl">

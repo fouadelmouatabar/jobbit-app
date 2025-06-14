@@ -144,6 +144,7 @@ Preferred communication style: Simple, everyday language.
 - June 14, 2025: Updated header dropdown to change "Employer Dashboard" to "Dashboard" for cleaner interface consistency
 - June 14, 2025: Reordered header navigation to show Dashboard first, then Find Jobs for better user flow prioritization
 - June 14, 2025: Repositioned Dashboard above Profile in header dropdown menu for improved navigation hierarchy
+- June 14, 2025: Removed Edit Profile button from job seeker dashboard header and added edit icon in profile card top-right corner
 
 ## Changelog
 
