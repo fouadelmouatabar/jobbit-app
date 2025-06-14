@@ -261,8 +261,8 @@ export class DatabaseStorage implements IStorage {
     }
     if (filters?.salaryRange) {
       const [min, max] = this.parseSalaryRange(filters.salaryRange);
-      if (min > 0) conditions.push(gte(jobs.salaryMin, min));
-      if (max > 0) conditions.push(lte(jobs.salaryMax, max));
+      if (min > 0) conditions.push(gte(jobs.averageSalary, min));
+      if (max < Infinity) conditions.push(lte(jobs.averageSalary, max));
     }
 
     if (conditions.length > 0) {
@@ -273,11 +273,13 @@ export class DatabaseStorage implements IStorage {
   }
 
   private parseSalaryRange(range: string): [number, number] {
-    const matches = range.match(/(\d+)(?:-(\d+))?/);
-    if (!matches) return [0, 0];
-    const min = parseInt(matches[1]) * 1000;
-    const max = matches[2] ? parseInt(matches[2]) * 1000 : min;
-    return [min, max];
+    switch (range) {
+      case "5,000 - 10,000 MAD": return [5000, 10000];
+      case "10,000 - 15,000 MAD": return [10000, 15000];
+      case "15,000 - 20,000 MAD": return [15000, 20000];
+      case "20,000+ MAD": return [20000, Infinity];
+      default: return [0, Infinity];
+    }
   }
 
   async createJob(insertJob: InsertJob): Promise<Job> {
@@ -299,7 +301,7 @@ export class DatabaseStorage implements IStorage {
 
   async deleteJob(id: number): Promise<boolean> {
     const result = await db.delete(jobs).where(eq(jobs.id, id));
-    return result.rowCount > 0;
+    return (result.rowCount || 0) > 0;
   }
 
   async getApplication(id: number): Promise<Application | undefined> {

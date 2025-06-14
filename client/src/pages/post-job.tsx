@@ -31,13 +31,9 @@ const jobSchema = z.object({
   location: z.string().min(1, "Location is required"),
   category: z.string().min(1, "Category is required"),
   type: z.string().min(1, "Job type is required"),
-  salaryMin: z.number().min(1000, "Minimum salary must be at least 1,000 MAD"),
-  salaryMax: z.number().min(1000, "Maximum salary must be at least 1,000 MAD"),
+  averageSalary: z.number().min(1000, "Average salary must be at least 1,000 MAD"),
   skills: z.array(z.string()).min(1, "At least one skill is required"),
   isActive: z.boolean().default(true),
-}).refine((data) => data.salaryMax >= data.salaryMin, {
-  message: "Maximum salary must be greater than or equal to minimum salary",
-  path: ["salaryMax"],
 });
 
 type JobForm = z.infer<typeof jobSchema>;
@@ -61,8 +57,7 @@ export default function PostJob() {
       location: "",
       category: "",
       type: "",
-      salaryMin: 5000,
-      salaryMax: 15000,
+      averageSalary: 10000,
       skills: [],
       isActive: true,
     },
@@ -85,8 +80,7 @@ export default function PostJob() {
         location: job.location || "",
         category: job.category || "",
         type: job.type || "",
-        salaryMin: job.salaryMin || 5000,
-        salaryMax: job.salaryMax || 15000,
+        averageSalary: job.averageSalary || 10000,
         skills: job.skills || [],
         isActive: job.isActive ?? true,
       });
