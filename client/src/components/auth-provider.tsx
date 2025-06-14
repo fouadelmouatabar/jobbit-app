@@ -65,8 +65,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const logout = () => {
-    setAuthState({ user: null, token: null, isAuthenticated: false });
     clearStoredAuth();
+    setAuthState({ user: null, token: null, isAuthenticated: false });
+    // Force a page reload to ensure clean state
+    window.location.href = '/';
   };
 
   const value: AuthContextType = {
