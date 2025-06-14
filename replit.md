@@ -135,6 +135,7 @@ Preferred communication style: Simple, everyday language.
 - June 14, 2025: Positioned active/inactive toggle button alongside edit and delete buttons in employer job management interface
 - June 14, 2025: Reorganized job actions into clean dropdown menu beside monthly salary with Edit Job, Mark as Active/Inactive, and Delete Job options
 - June 14, 2025: Fixed "Add first job" button logic to only appear when employer has no jobs at all, not when viewing empty active/inactive tabs
+- June 14, 2025: Hidden "Apply for this Job" section when employers view their own job postings to prevent confusion
 
 ## Changelog
 

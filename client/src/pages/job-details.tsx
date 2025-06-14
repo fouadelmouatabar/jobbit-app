@@ -52,6 +52,7 @@ export default function JobDetails() {
   }
 
   const canApply = isAuthenticated && user?.role === "job_seeker";
+  const isJobOwner = isAuthenticated && user?.id === job.employerId;
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -167,45 +168,47 @@ export default function JobDetails() {
 
           {/* Sidebar */}
           <div className="space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Apply for this Job</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {canApply ? (
-                  <>
-                    <p className="text-sm text-gray-600">
-                      Ready to take the next step in your career?
-                    </p>
-                    <Link href={`/jobs/${job.id}/apply`}>
-                      <Button className="w-full bg-primary text-white hover:bg-blue-700">
-                        Apply Now
+            {!isJobOwner && (
+              <Card>
+                <CardHeader>
+                  <CardTitle>Apply for this Job</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  {canApply ? (
+                    <>
+                      <p className="text-sm text-gray-600">
+                        Ready to take the next step in your career?
+                      </p>
+                      <Link href={`/jobs/${job.id}/apply`}>
+                        <Button className="w-full bg-primary text-white hover:bg-blue-700">
+                          Apply Now
+                        </Button>
+                      </Link>
+                    </>
+                  ) : !isAuthenticated ? (
+                    <>
+                      <p className="text-sm text-gray-600">
+                        Please sign in to apply for this job.
+                      </p>
+                      <Link href="/login">
+                        <Button className="w-full bg-primary text-white hover:bg-blue-700">
+                          Sign In to Apply
+                        </Button>
+                      </Link>
+                    </>
+                  ) : (
+                    <>
+                      <p className="text-sm text-gray-600">
+                        Only job seekers can apply for jobs.
+                      </p>
+                      <Button disabled className="w-full">
+                        Cannot Apply
                       </Button>
-                    </Link>
-                  </>
-                ) : !isAuthenticated ? (
-                  <>
-                    <p className="text-sm text-gray-600">
-                      Please sign in to apply for this job.
-                    </p>
-                    <Link href="/login">
-                      <Button className="w-full bg-primary text-white hover:bg-blue-700">
-                        Sign In to Apply
-                      </Button>
-                    </Link>
-                  </>
-                ) : (
-                  <>
-                    <p className="text-sm text-gray-600">
-                      Only job seekers can apply for jobs.
-                    </p>
-                    <Button disabled className="w-full">
-                      Cannot Apply
-                    </Button>
-                  </>
-                )}
-              </CardContent>
-            </Card>
+                    </>
+                  )}
+                </CardContent>
+              </Card>
+            )}
 
             <Card>
               <CardHeader>
