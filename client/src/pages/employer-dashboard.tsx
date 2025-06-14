@@ -731,13 +731,11 @@ export default function EmployerDashboard() {
                                         <DropdownMenuItem
                                           onClick={() => handleUpdateApplicationStatus(application.id, "accepted")}
                                         >
-                                          <CheckCircle className="w-4 h-4 mr-2" />
                                           Accept Application
                                         </DropdownMenuItem>
                                         <DropdownMenuItem
                                           onClick={() => handleUpdateApplicationStatus(application.id, "rejected")}
                                         >
-                                          <XCircle className="w-4 h-4 mr-2" />
                                           Reject Application
                                         </DropdownMenuItem>
                                       </DropdownMenuContent>
@@ -771,8 +769,10 @@ export default function EmployerDashboard() {
             </DialogFooter>
           </DialogContent>
         </Dialog>
+      )}
 
-        {/* Delete Confirmation Dialog */}
+      {/* Delete Confirmation Dialog */}
+      {jobToDelete && (
         <Dialog open={!!jobToDelete} onOpenChange={() => setJobToDelete(null)}>
           <DialogContent>
             <DialogHeader>
@@ -998,6 +998,7 @@ export default function EmployerDashboard() {
           </DialogContent>
         </Dialog>
       )}
+      </div>
     </div>
   );
 }
