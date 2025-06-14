@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/select";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowLeft, Save, User, Building, MapPin } from "lucide-react";
+import { ArrowLeft, Save, User, Building, MapPin, Camera, Upload } from "lucide-react";
 import { MOROCCAN_CITIES, JOB_CATEGORIES } from "@/lib/constants";
 
 const profileSchema = z.object({
@@ -33,6 +33,7 @@ const profileSchema = z.object({
   experience: z.string().optional(),
   company: z.string().optional(),
   companyDescription: z.string().optional(),
+  avatar: z.string().optional(),
 });
 
 type ProfileForm = z.infer<typeof profileSchema>;
@@ -42,6 +43,7 @@ export default function Profile() {
   const { user, isAuthenticated } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [avatarPreview, setAvatarPreview] = React.useState<string | null>(user?.avatar || null);
 
   const form = useForm<ProfileForm>({
     resolver: zodResolver(profileSchema),
@@ -55,6 +57,7 @@ export default function Profile() {
       experience: user?.experience || "",
       company: user?.company || "",
       companyDescription: user?.companyDescription || "",
+      avatar: user?.avatar || "",
     },
   });
 
@@ -89,6 +92,28 @@ export default function Profile() {
       });
     },
   });
+
+  const handleAvatarChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      if (file.size > 5 * 1024 * 1024) { // 5MB limit
+        toast({
+          title: "File too large",
+          description: "Please select an image smaller than 5MB.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const base64String = e.target?.result as string;
+        setAvatarPreview(base64String);
+        form.setValue("avatar", base64String);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
 
   const onSubmit = (data: ProfileForm) => {
     profileMutation.mutate(data);

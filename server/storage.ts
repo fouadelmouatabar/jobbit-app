@@ -61,6 +61,7 @@ export class MemStorage implements IStorage {
       id, 
       createdAt: new Date(),
       skills: insertUser.skills || [],
+      avatar: insertUser.avatar || null,
     };
     this.users.set(id, user);
     return user;
