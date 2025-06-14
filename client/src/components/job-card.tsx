@@ -3,7 +3,7 @@ import { Job } from "@shared/schema";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { MapPin, Clock, Heart, Building, Laptop } from "lucide-react";
+import { MapPin, Clock, Bookmark, Building, Laptop } from "lucide-react";
 import { formatSalary, formatRelativeTime } from "@/lib/constants";
 
 interface JobCardProps {
@@ -64,7 +64,7 @@ export function JobCard({ job, onBookmark, isBookmarked = false }: JobCardProps)
               isBookmarked ? "text-moroccan-red" : ""
             }`}
           >
-            <Heart className={`w-5 h-5 ${isBookmarked ? "fill-current" : ""}`} />
+            <Bookmark className={`w-5 h-5 ${isBookmarked ? "fill-current" : ""}`} />
           </Button>
         </div>
 
