@@ -99,10 +99,12 @@ export default function JobSeekerDashboard() {
             </h1>
             <p className="text-gray-600">Track your applications and discover new opportunities</p>
           </div>
-          <Button className="bg-moroccan-red text-white hover:bg-red-700">
-            <UserPen className="w-4 h-4 mr-2" />
-            Edit Profile
-          </Button>
+          <Link href="/profile">
+            <Button className="bg-moroccan-red text-white hover:bg-red-700">
+              <UserPen className="w-4 h-4 mr-2" />
+              Edit Profile
+            </Button>
+          </Link>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
