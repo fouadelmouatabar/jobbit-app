@@ -111,7 +111,12 @@ export default function Jobs() {
             ) : sortedJobs.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {sortedJobs.map((job) => (
-                  <JobCard key={job.id} job={job} />
+                  <JobCard 
+                    key={job.id} 
+                    job={job} 
+                    onBookmark={(jobId) => bookmarkMutation.mutate(jobId)}
+                    isBookmarked={bookmarkedJobIds.includes(job.id)}
+                  />
                 ))}
               </div>
             ) : (
