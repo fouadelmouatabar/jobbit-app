@@ -126,6 +126,7 @@ Preferred communication style: Simple, everyday language.
 - June 14, 2025: Added avatar upload functionality with base64 image handling, 5MB file size limit, and real-time preview in profile page
 - June 14, 2025: Integrated avatar display in navigation header with fallback to user initials when no avatar is set
 - June 14, 2025: Extended user schema and storage layer to support avatar field with proper null handling
+- June 14, 2025: Updated registration form layout to organize fields in rows: email/password together, phone/location together for better user experience
 
 ## Changelog
 

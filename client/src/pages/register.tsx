@@ -10,8 +10,10 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { User, Building } from "lucide-react";
+import { MOROCCAN_CITIES } from "@/lib/constants";
 
 const registerSchema = z.object({
   firstName: z.string().min(2, "First name must be at least 2 characters"),
@@ -156,6 +158,9 @@ export default function Register() {
                 )}
               </div>
               
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <Label htmlFor="email">Email</Label>
                 <Input
@@ -171,9 +176,7 @@ export default function Register() {
                   </p>
                 )}
               </div>
-            </div>
-            
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              
               <div>
                 <Label htmlFor="password">Password</Label>
                 <Input
@@ -189,7 +192,9 @@ export default function Register() {
                   </p>
                 )}
               </div>
-              
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <Label htmlFor="phone">Phone (Optional)</Label>
                 <Input
@@ -199,16 +204,25 @@ export default function Register() {
                   placeholder="Enter your phone number"
                 />
               </div>
-            </div>
-            
-            <div>
-              <Label htmlFor="location">Location (Optional)</Label>
-              <Input
-                id="location"
-                {...form.register("location")}
-                className="mt-1"
-                placeholder="Enter your location"
-              />
+              
+              <div>
+                <Label htmlFor="location">Location (Optional)</Label>
+                <Select 
+                  onValueChange={(value) => form.setValue("location", value)}
+                  value={form.watch("location") || ""}
+                >
+                  <SelectTrigger className="mt-1">
+                    <SelectValue placeholder="Select your location" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {MOROCCAN_CITIES.map((city) => (
+                      <SelectItem key={city} value={city}>
+                        {city}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
             
             {selectedRole === "employer" && (

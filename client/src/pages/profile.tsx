@@ -242,9 +242,12 @@ export default function Profile() {
 
                 <div>
                   <Label htmlFor="location">Location</Label>
-                  <Select onValueChange={(value) => form.setValue("location", value)}>
-                    <SelectTrigger>
-                      <SelectValue placeholder={form.watch("location") || "Select location"} />
+                  <Select 
+                    onValueChange={(value) => form.setValue("location", value)}
+                    value={form.watch("location") || ""}
+                  >
+                    <SelectTrigger className="mt-1">
+                      <SelectValue placeholder="Select your location" />
                     </SelectTrigger>
                     <SelectContent>
                       {MOROCCAN_CITIES.map((city) => (
