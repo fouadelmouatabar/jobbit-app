@@ -140,6 +140,7 @@ Preferred communication style: Simple, everyday language.
 - June 14, 2025: Repositioned Download CV and Change Status buttons to bottom of application cards for improved layout and user experience
 - June 14, 2025: Removed separator line above action buttons and positioned them on the left side for cleaner appearance
 - June 14, 2025: Fixed job details navigation so employers return to their dashboard instead of general jobs page when clicking back
+- June 14, 2025: Corrected dashboard route path from /employer-dashboard to /employer/dashboard to fix 404 navigation error
 
 ## Changelog
 
