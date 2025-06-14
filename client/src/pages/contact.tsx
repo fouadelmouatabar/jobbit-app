@@ -16,6 +16,7 @@ import {
   FormMessage 
 } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
+import { Footer } from "@/components/footer";
 import { 
   MapPin, 
   Mail, 
@@ -379,6 +380,7 @@ export default function Contact() {
           </Card>
         </div>
       </div>
+      <Footer />
     </div>
   );
 }

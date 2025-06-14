@@ -1,5 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Footer } from "@/components/footer";
 import { 
   Users, 
   Target, 
@@ -213,6 +214,7 @@ export default function About() {
           </CardContent>
         </Card>
       </div>
+      <Footer />
     </div>
   );
 }
