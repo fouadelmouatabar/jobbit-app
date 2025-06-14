@@ -147,6 +147,7 @@ Preferred communication style: Simple, everyday language.
 - June 14, 2025: Removed Edit Profile button from job seeker dashboard header and added edit icon in profile card top-right corner
 - June 14, 2025: Added comprehensive About Us and Contact pages with company information, mission/vision, contact forms, and navigation integration
 - June 14, 2025: Created reusable footer component with company info, quick links, social media, and copyright - integrated into About, Contact, and Home pages
+- June 14, 2025: Streamlined contact page by removing FAQ and map sections for cleaner, more focused user experience
 
 ## Changelog
 

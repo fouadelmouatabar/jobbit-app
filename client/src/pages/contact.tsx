@@ -334,50 +334,7 @@ export default function Contact() {
               </CardContent>
             </Card>
 
-            {/* FAQ Section */}
-            <Card className="shadow-lg">
-              <CardHeader>
-                <CardTitle className="text-xl">Frequently Asked Questions</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  <div>
-                    <h4 className="font-semibold text-gray-900 mb-1">How do I create an account?</h4>
-                    <p className="text-sm text-gray-600">
-                      Click on "Register" and choose whether you're a job seeker or employer.
-                    </p>
-                  </div>
-                  <div>
-                    <h4 className="font-semibold text-gray-900 mb-1">Is JobConnect free to use?</h4>
-                    <p className="text-sm text-gray-600">
-                      Yes, job seekers can use JobConnect completely free. Employers have both free and premium options.
-                    </p>
-                  </div>
-                  <div>
-                    <h4 className="font-semibold text-gray-900 mb-1">How do I reset my password?</h4>
-                    <p className="text-sm text-gray-600">
-                      Click "Forgot Password" on the login page and follow the instructions sent to your email.
-                    </p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
           </div>
-        </div>
-
-        {/* Map Section */}
-        <div className="mt-16">
-          <Card className="shadow-lg">
-            <CardContent className="p-0">
-              <div className="bg-gray-200 h-64 rounded-lg flex items-center justify-center">
-                <div className="text-center">
-                  <MapPin className="w-12 h-12 text-gray-400 mx-auto mb-2" />
-                  <p className="text-gray-600">Interactive map would be integrated here</p>
-                  <p className="text-sm text-gray-500">123 Hassan II Boulevard, Casablanca, Morocco</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
         </div>
       </div>
       <Footer />
