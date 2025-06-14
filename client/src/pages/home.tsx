@@ -12,7 +12,8 @@ export default function Home() {
     queryKey: ["/api/jobs"],
   });
 
-  const featuredJobs = jobs.slice(0, 6);
+  const activeJobs = jobs.filter(job => job.isActive);
+  const featuredJobs = activeJobs.slice(0, 6);
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -53,7 +54,7 @@ export default function Home() {
             
             <div className="flex justify-center space-x-8 text-white">
               <div className="text-center">
-                <div className="text-3xl font-bold">{jobs.length}</div>
+                <div className="text-3xl font-bold">{activeJobs.length}</div>
                 <div className="text-blue-200">Active Jobs</div>
               </div>
               <div className="text-center">
