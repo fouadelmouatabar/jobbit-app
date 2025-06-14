@@ -50,12 +50,13 @@ export default function Register() {
     },
   });
 
-  // Redirect if already authenticated
-  if (isAuthenticated && user) {
-    const redirectTo = user.role === "employer" ? "/employer/dashboard" : "/dashboard";
-    setLocation(redirectTo);
-    return null;
-  }
+  // Use effect to redirect if already authenticated to avoid setState warning
+  React.useEffect(() => {
+    if (isAuthenticated && user) {
+      const redirectTo = user.role === "employer" ? "/employer/dashboard" : "/dashboard";
+      setLocation(redirectTo);
+    }
+  }, [isAuthenticated, user, setLocation]);
 
   const handleRoleChange = (role: "job_seeker" | "employer") => {
     setSelectedRole(role);

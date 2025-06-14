@@ -33,34 +33,34 @@ export function Navigation() {
             <div className="hidden md:block ml-10">
               <div className="flex items-baseline space-x-8">
                 <Link href="/jobs">
-                  <a className={`px-3 py-2 text-sm font-medium transition-colors ${
+                  <span className={`px-3 py-2 text-sm font-medium transition-colors cursor-pointer ${
                     location === "/jobs" 
                       ? "text-primary" 
                       : "text-gray-600 hover:text-primary"
                   }`}>
                     Find Jobs
-                  </a>
+                  </span>
                 </Link>
                 {isAuthenticated && user?.role === "employer" && (
                   <Link href="/employer/dashboard">
-                    <a className={`px-3 py-2 text-sm font-medium transition-colors ${
+                    <span className={`px-3 py-2 text-sm font-medium transition-colors cursor-pointer ${
                       location.startsWith("/employer") 
                         ? "text-primary" 
                         : "text-gray-600 hover:text-primary"
                     }`}>
                       Dashboard
-                    </a>
+                    </span>
                   </Link>
                 )}
                 {isAuthenticated && user?.role === "job_seeker" && (
                   <Link href="/dashboard">
-                    <a className={`px-3 py-2 text-sm font-medium transition-colors ${
+                    <span className={`px-3 py-2 text-sm font-medium transition-colors cursor-pointer ${
                       location === "/dashboard" 
                         ? "text-primary" 
                         : "text-gray-600 hover:text-primary"
                     }`}>
                       Dashboard
-                    </a>
+                    </span>
                   </Link>
                 )}
               </div>
@@ -88,29 +88,29 @@ export function Navigation() {
                   </div>
                   <DropdownMenuItem asChild>
                     <Link href="/profile">
-                      <a className="flex items-center">
+                      <span className="flex items-center">
                         <User className="mr-2 h-4 w-4" />
                         Profile
-                      </a>
+                      </span>
                     </Link>
                   </DropdownMenuItem>
                   {user.role === "job_seeker" && (
                     <DropdownMenuItem asChild>
                       <Link href="/dashboard">
-                        <a className="flex items-center">
+                        <span className="flex items-center">
                           <Briefcase className="mr-2 h-4 w-4" />
                           Dashboard
-                        </a>
+                        </span>
                       </Link>
                     </DropdownMenuItem>
                   )}
                   {user.role === "employer" && (
                     <DropdownMenuItem asChild>
                       <Link href="/employer/dashboard">
-                        <a className="flex items-center">
+                        <span className="flex items-center">
                           <Settings className="mr-2 h-4 w-4" />
                           Employer Dashboard
-                        </a>
+                        </span>
                       </Link>
                     </DropdownMenuItem>
                   )}

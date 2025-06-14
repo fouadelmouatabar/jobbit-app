@@ -15,6 +15,7 @@ import JobDetails from "@/pages/job-details";
 import ApplyJob from "@/pages/apply-job";
 import JobSeekerDashboard from "@/pages/job-seeker-dashboard";
 import EmployerDashboard from "@/pages/employer-dashboard";
+import PostJob from "@/pages/post-job";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -30,6 +31,7 @@ function Router() {
         <Route path="/jobs/:id/apply" component={ApplyJob} />
         <Route path="/dashboard" component={JobSeekerDashboard} />
         <Route path="/employer/dashboard" component={EmployerDashboard} />
+        <Route path="/employer/post-job" component={PostJob} />
         <Route component={NotFound} />
       </Switch>
     </div>

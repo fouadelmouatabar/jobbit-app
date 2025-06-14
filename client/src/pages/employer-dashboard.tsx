@@ -186,10 +186,12 @@ export default function EmployerDashboard() {
             <h1 className="text-3xl font-bold text-gray-900">Employer Dashboard</h1>
             <p className="text-gray-600">Manage your job postings and applications</p>
           </div>
-          <Button className="bg-primary text-white hover:bg-blue-700">
-            <Plus className="w-4 h-4 mr-2" />
-            Post New Job
-          </Button>
+          <Link href="/employer/post-job">
+            <Button className="bg-primary text-white hover:bg-blue-700">
+              <Plus className="w-4 h-4 mr-2" />
+              Post New Job
+            </Button>
+          </Link>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
