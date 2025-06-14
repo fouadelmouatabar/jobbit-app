@@ -515,18 +515,22 @@ export default function EmployerDashboard() {
                 ) : (
                   <div className="text-center py-12">
                     <Building className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                    <h3 className="text-lg font-medium text-gray-900 mb-2">No job postings</h3>
+                    <h3 className="text-lg font-medium text-gray-900 mb-2">
+                      {selectedTab === "all" ? "No job postings" : `No ${selectedTab} jobs`}
+                    </h3>
                     <p className="text-gray-600 mb-4">
                       {selectedTab === "all" 
                         ? "You haven't posted any jobs yet. Create your first job posting to start hiring." 
-                        : `No ${selectedTab} jobs found.`}
+                        : `You don't have any ${selectedTab} jobs at the moment.`}
                     </p>
-                    <Link href="/employer/post-job">
-                      <Button className="bg-primary text-white hover:bg-blue-700">
-                        <Plus className="w-4 h-4 mr-2" />
-                        Post Your First Job
-                      </Button>
-                    </Link>
+                    {selectedTab === "all" && (
+                      <Link href="/employer/post-job">
+                        <Button className="bg-primary text-white hover:bg-blue-700">
+                          <Plus className="w-4 h-4 mr-2" />
+                          Post Your First Job
+                        </Button>
+                      </Link>
+                    )}
                   </div>
                 )}
               </CardContent>
