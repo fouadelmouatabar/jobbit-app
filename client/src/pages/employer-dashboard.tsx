@@ -607,8 +607,8 @@ export default function EmployerDashboard() {
                               </div>
                             </div>
                             
-                            {/* Action buttons at the bottom */}
-                            <div className="flex justify-end space-x-2 pt-4 border-t border-gray-200">
+                            {/* Action buttons at the bottom left */}
+                            <div className="flex justify-start space-x-2 pt-4">
                               {application.cvUrl && (
                                 <Button
                                   variant="outline"
@@ -632,7 +632,7 @@ export default function EmployerDashboard() {
                                     <MoreVertical className="w-4 h-4 ml-1" />
                                   </Button>
                                 </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end">
+                                <DropdownMenuContent align="start">
                                   {application.status !== "pending" && (
                                     <DropdownMenuItem
                                       onClick={() => handleUpdateApplicationStatus(application.id, "pending")}
