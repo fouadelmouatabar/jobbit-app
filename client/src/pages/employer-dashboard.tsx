@@ -25,6 +25,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
@@ -35,6 +36,7 @@ import {
   Clock, 
   MapPin, 
   Eye,
+  EyeOff,
   Edit,
   Trash2,
   MoreVertical,
@@ -597,20 +599,28 @@ export default function EmployerDashboard() {
                                   </Button>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent align="end">
-                                  <DropdownMenuItem onClick={() => setSelectedJobForEdit(job)}>
+                                  <DropdownMenuItem onClick={() => setEditingJob(job)}>
                                     <Edit className="w-4 h-4 mr-2" />
                                     Edit Job
                                   </DropdownMenuItem>
-                                  <DropdownMenuItem onClick={() => handleDeleteJob(job)}>
+                                  <DropdownMenuItem onClick={() => deleteJobMutation.mutate(job.id)}>
                                     <Trash2 className="w-4 h-4 mr-2" />
                                     Delete Job
                                   </DropdownMenuItem>
                                   <DropdownMenuSeparator />
-                                  <DropdownMenuItem onClick={() => job.id && handleViewApplications(job.id)}>
+                                  <DropdownMenuItem onClick={() => {
+                                    setSelectedJobForApplications(job);
+                                    setShowApplicationsModal(true);
+                                  }}>
                                     <Users className="w-4 h-4 mr-2" />
-                                    View Applications ({job.applicationCount || 0})
+                                    View Applications
                                   </DropdownMenuItem>
-                                  <DropdownMenuItem onClick={() => handleToggleJobStatus(job)}>
+                                  <DropdownMenuItem onClick={() => 
+                                    toggleJobStatusMutation.mutate({ 
+                                      jobId: job.id, 
+                                      isActive: !job.isActive 
+                                    })
+                                  }>
                                     {job.isActive ? (
                                       <>
                                         <EyeOff className="w-4 h-4 mr-2" />
