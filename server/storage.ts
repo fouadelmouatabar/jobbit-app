@@ -108,6 +108,7 @@ export class MemStorage implements IStorage {
         location: "Marrakech",
         skills: ["UI/UX Design", "Figma", "Adobe XD", "Prototyping"],
         bio: "Creative UI/UX designer with expertise in user-centered design and modern interfaces.",
+        experience: null,
         avatar: null,
         company: null,
         companySize: null,
@@ -125,6 +126,7 @@ export class MemStorage implements IStorage {
         location: "Casablanca",
         skills: null,
         bio: "Leading tech company in Morocco specializing in innovative software solutions.",
+        experience: null,
         avatar: null,
         company: "TechMaroc Solutions",
         companySize: "50-100",
@@ -141,6 +143,7 @@ export class MemStorage implements IStorage {
         location: "Rabat",
         skills: null,
         bio: "Digital transformation consultancy helping businesses modernize their operations.",
+        experience: null,
         avatar: null,
         company: "Atlas Development",
         companySize: "10-50",
@@ -156,11 +159,16 @@ export class MemStorage implements IStorage {
         ...userData,
         id,
         createdAt: new Date(Date.now() - Math.random() * 90 * 24 * 60 * 60 * 1000), // Random date within last 90 days
+        phone: userData.phone || null,
+        location: userData.location || null,
+        bio: userData.bio || null,
         skills: userData.skills || null,
+        experience: userData.experience || null,
         company: userData.company || null,
         companySize: userData.companySize || null,
         companyDescription: userData.companyDescription || null,
-        website: userData.website || null
+        website: userData.website || null,
+        avatar: userData.avatar || null
       };
       this.users.set(id, user);
     });
@@ -242,9 +250,9 @@ export class MemStorage implements IStorage {
         id,
         createdAt: new Date(Date.now() - Math.random() * 60 * 24 * 60 * 60 * 1000), // Random date within last 60 days
         skills: jobData.skills || null,
-        salaryMin: jobData.salaryMin || null,
-        salaryMax: jobData.salaryMax || null,
-        isActive: jobData.isActive || null
+        salaryMin: jobData.salaryMin ?? null,
+        salaryMax: jobData.salaryMax ?? null,
+        isActive: jobData.isActive ?? null
       };
       this.jobs.set(id, job);
     });
@@ -308,10 +316,10 @@ export class MemStorage implements IStorage {
         ...appData,
         id,
         createdAt: new Date(Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000), // Random date within last 30 days
-        status: appData.status || null,
-        coverLetter: appData.coverLetter || null,
-        portfolioUrl: appData.portfolioUrl || null,
-        cvUrl: appData.cvUrl || null
+        status: appData.status ?? null,
+        coverLetter: appData.coverLetter ?? null,
+        portfolioUrl: appData.portfolioUrl ?? null,
+        cvUrl: appData.cvUrl ?? null
       };
       this.applications.set(id, application);
     });
