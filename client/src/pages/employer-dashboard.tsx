@@ -586,7 +586,7 @@ export default function EmployerDashboard() {
                             
                             <div className="ml-6 text-right">
                               <div className="text-lg font-semibold moroccan-red mb-2">
-                                {formatSalary(job.salaryMin, job.salaryMax)}
+                                {formatSalary(job.salaryMin ?? undefined, job.salaryMax ?? undefined)}
                               </div>
                               <div className="flex items-center space-x-2">
                                 <Button 
@@ -650,7 +650,7 @@ export default function EmployerDashboard() {
                   {allApplications
                     .filter(app => app.jobId === selectedJobForApplications.id)
                     .map((application) => (
-                        <Card key={application.id} className="border">
+                      <Card key={application.id} className="border">
                           <CardContent className="p-6">
                             <div className="flex items-start justify-between">
                               <div className="flex-1">
