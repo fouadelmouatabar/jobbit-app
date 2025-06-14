@@ -425,53 +425,7 @@ export default function EmployerDashboard() {
                                   </Badge>
                                 </div>
                                 
-                                {/* Job Actions Dropdown */}
-                                <DropdownMenu>
-                                  <DropdownMenuTrigger asChild>
-                                    <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-                                      <MoreVertical className="h-4 w-4" />
-                                    </Button>
-                                  </DropdownMenuTrigger>
-                                  <DropdownMenuContent align="end">
-                                    <DropdownMenuItem
-                                      onClick={() => {
-                                        toggleJobStatusMutation.mutate({
-                                          jobId: job.id,
-                                          isActive: !job.isActive
-                                        });
-                                      }}
-                                      disabled={toggleJobStatusMutation.isPending}
-                                    >
-                                      {job.isActive ? (
-                                        <>
-                                          <PowerOff className="w-4 h-4 mr-2" />
-                                          Mark as Inactive
-                                        </>
-                                      ) : (
-                                        <>
-                                          <Power className="w-4 h-4 mr-2" />
-                                          Mark as Active
-                                        </>
-                                      )}
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem
-                                      onClick={() => {
-                                        setEditingJob(job);
-                                        setShowEditModal(true);
-                                      }}
-                                    >
-                                      <Edit className="w-4 h-4 mr-2" />
-                                      Edit Job
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem
-                                      onClick={() => setJobToDelete(job)}
-                                      className="text-red-600 focus:text-red-600"
-                                    >
-                                      <Trash2 className="w-4 h-4 mr-2" />
-                                      Delete Job
-                                    </DropdownMenuItem>
-                                  </DropdownMenuContent>
-                                </DropdownMenu>
+
                               </div>
                               
                               <div className="flex items-center space-x-6 text-sm text-gray-600 mb-3">
