@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { useState } from "react";
 import { Job } from "@shared/schema";
 import { useAuth } from "@/components/auth-provider";
 import { apiRequest } from "@/lib/queryClient";
@@ -14,7 +15,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowLeft, Send, Save } from "lucide-react";
+import { ArrowLeft, Send, Save, Upload, FileText } from "lucide-react";
 
 const applicationSchema = z.object({
   firstName: z.string().min(2, "First name must be at least 2 characters"),
@@ -23,6 +24,7 @@ const applicationSchema = z.object({
   phone: z.string().min(10, "Phone number must be at least 10 characters"),
   coverLetter: z.string().optional(),
   portfolioUrl: z.string().url("Invalid URL").optional().or(z.literal("")),
+  cvUrl: z.string().optional(),
   agreeToTerms: z.boolean().refine(val => val === true, "You must agree to the terms"),
 });
 
@@ -34,6 +36,8 @@ export default function ApplyJob() {
   const { user, isAuthenticated } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [cvFile, setCvFile] = useState<File | null>(null);
+  const [cvPreview, setCvPreview] = useState<string>("");
 
   const { data: job, isLoading: jobLoading } = useQuery<Job>({
     queryKey: [`/api/jobs/${id}`],
@@ -49,9 +53,47 @@ export default function ApplyJob() {
       phone: user?.phone || "",
       coverLetter: "",
       portfolioUrl: "",
+      cvUrl: "",
       agreeToTerms: false,
     },
   });
+
+  const handleCvUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      // Check file type
+      const allowedTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+      if (!allowedTypes.includes(file.type)) {
+        toast({
+          title: "Invalid file type",
+          description: "Please upload a PDF or Word document",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      // Check file size (5MB limit)
+      if (file.size > 5 * 1024 * 1024) {
+        toast({
+          title: "File too large",
+          description: "Please upload a file smaller than 5MB",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      setCvFile(file);
+      setCvPreview(file.name);
+
+      // Convert to base64
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const base64 = e.target?.result as string;
+        form.setValue("cvUrl", base64);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
 
   const applicationMutation = useMutation({
     mutationFn: async (data: ApplicationForm) => {
