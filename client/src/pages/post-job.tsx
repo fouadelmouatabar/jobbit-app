@@ -1,9 +1,9 @@
-import { useState } from "react";
-import { useLocation } from "wouter";
+import { useState, useEffect } from "react";
+import { useLocation, useParams } from "wouter";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/components/auth-provider";
 import { apiRequest } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
@@ -44,6 +44,9 @@ type JobForm = z.infer<typeof jobSchema>;
 
 export default function PostJob() {
   const [, setLocation] = useLocation();
+  const params = useParams();
+  const jobId = params.id ? parseInt(params.id) : null;
+  const isEditing = !!jobId;
   const { user, isAuthenticated } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -65,6 +68,30 @@ export default function PostJob() {
     },
   });
 
+  // Fetch existing job data if editing
+  const { data: existingJob } = useQuery({
+    queryKey: ["/api/jobs", jobId],
+    enabled: isEditing && !!jobId,
+  });
+
+  // Populate form with existing job data when editing
+  useEffect(() => {
+    if (existingJob && isEditing) {
+      form.reset({
+        title: existingJob.title || "",
+        description: existingJob.description || "",
+        company: existingJob.company || "",
+        location: existingJob.location || "",
+        category: existingJob.category || "",
+        type: existingJob.type || "",
+        salaryMin: existingJob.salaryMin || 5000,
+        salaryMax: existingJob.salaryMax || 15000,
+        skills: existingJob.skills || [],
+        isActive: existingJob.isActive ?? true,
+      });
+    }
+  }, [existingJob, isEditing, form]);
+
   // Redirect if not authenticated or not an employer
   if (!isAuthenticated || user?.role !== "employer") {
     setLocation("/login");
@@ -73,22 +100,29 @@ export default function PostJob() {
 
   const jobMutation = useMutation({
     mutationFn: async (data: JobForm) => {
-      const response = await apiRequest("POST", "/api/jobs", data);
+      const method = isEditing ? "PUT" : "POST";
+      const url = isEditing ? `/api/jobs/${jobId}` : "/api/jobs";
+      const response = await apiRequest(method, url, data);
       return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/employer/jobs"] });
       queryClient.invalidateQueries({ queryKey: ["/api/jobs"] });
+      if (isEditing) {
+        queryClient.invalidateQueries({ queryKey: ["/api/jobs", jobId] });
+      }
       toast({
-        title: "Job posted successfully!",
-        description: "Your job posting is now live and visible to job seekers.",
+        title: isEditing ? "Job updated successfully!" : "Job posted successfully!",
+        description: isEditing 
+          ? "Your job posting has been updated."
+          : "Your job posting is now live and visible to job seekers.",
       });
       setLocation("/employer/dashboard");
     },
     onError: (error: any) => {
       toast({
-        title: "Failed to post job",
-        description: error.message || "An error occurred while posting the job.",
+        title: isEditing ? "Failed to update job" : "Failed to post job",
+        description: error.message || `An error occurred while ${isEditing ? "updating" : "posting"} the job.`,
         variant: "destructive",
       });
     },
@@ -131,10 +165,12 @@ export default function PostJob() {
               <Briefcase className="w-8 h-8 text-white" />
             </div>
             <CardTitle className="text-3xl font-bold text-gray-900 mb-2">
-              Post a New Job
+              {isEditing ? "Edit Job Posting" : "Post a New Job"}
             </CardTitle>
             <p className="text-gray-600">
-              Create a compelling job posting to attract the best candidates
+              {isEditing 
+                ? "Update your job posting details" 
+                : "Create a compelling job posting to attract the best candidates"}
             </p>
           </CardHeader>
 

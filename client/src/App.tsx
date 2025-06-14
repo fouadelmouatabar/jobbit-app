@@ -33,6 +33,7 @@ function Router() {
         <Route path="/dashboard" component={JobSeekerDashboard} />
         <Route path="/employer/dashboard" component={EmployerDashboard} />
         <Route path="/employer/post-job" component={PostJob} />
+        <Route path="/employer/edit-job/:id" component={PostJob} />
         <Route path="/profile" component={Profile} />
         <Route component={NotFound} />
       </Switch>
