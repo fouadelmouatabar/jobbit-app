@@ -128,6 +128,8 @@ Preferred communication style: Simple, everyday language.
 - June 14, 2025: Extended user schema and storage layer to support avatar field with proper null handling
 - June 14, 2025: Updated registration form layout to organize fields in rows: email/password together, phone/location together for better user experience
 - June 14, 2025: Implemented searchable location dropdowns in registration and profile pages using Command component with real-time filtering
+- June 14, 2025: Added auto-fill functionality for firstName/lastName fields in Apply for Position page using user profile data
+- June 14, 2025: Increased Express server payload limit to 10MB to handle larger avatar uploads without errors
 
 ## Changelog
 
