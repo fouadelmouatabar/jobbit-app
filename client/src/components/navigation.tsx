@@ -98,14 +98,6 @@ export function Navigation() {
                       </p>
                     </div>
                   </div>
-                  <DropdownMenuItem asChild>
-                    <Link href="/profile">
-                      <span className="flex items-center">
-                        <User className="mr-2 h-4 w-4" />
-                        Profile
-                      </span>
-                    </Link>
-                  </DropdownMenuItem>
                   {user.role === "job_seeker" && (
                     <DropdownMenuItem asChild>
                       <Link href="/dashboard">
@@ -126,6 +118,14 @@ export function Navigation() {
                       </Link>
                     </DropdownMenuItem>
                   )}
+                  <DropdownMenuItem asChild>
+                    <Link href="/profile">
+                      <span className="flex items-center">
+                        <User className="mr-2 h-4 w-4" />
+                        Profile
+                      </span>
+                    </Link>
+                  </DropdownMenuItem>
                   <DropdownMenuItem onClick={handleLogout}>
                     <LogOut className="mr-2 h-4 w-4" />
                     Log out
