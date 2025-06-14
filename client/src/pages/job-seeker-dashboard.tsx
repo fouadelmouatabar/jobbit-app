@@ -33,10 +33,16 @@ export default function JobSeekerDashboard() {
     return null;
   }
 
-  const { data: applications = [], isLoading: applicationsLoading } = useQuery<ApplicationWithJob[]>({
+  const { data: applications = [], isLoading: applicationsLoading } = useQuery<Application[]>({
     queryKey: ["/api/applications/user"],
-    select: async (applications) => {
-      // Fetch job details for each application
+  });
+
+  // Fetch job details for applications
+  const applicationsWithJobs = useQuery<ApplicationWithJob[]>({
+    queryKey: ["/api/applications/user/jobs", applications],
+    queryFn: async () => {
+      if (!applications.length) return [];
+      
       const applicationsWithJobs = await Promise.all(
         applications.map(async (app) => {
           try {
@@ -53,6 +59,36 @@ export default function JobSeekerDashboard() {
       );
       return applicationsWithJobs;
     },
+    enabled: applications.length > 0,
+  });
+
+  // Fetch saved jobs count
+  const { data: savedJobIds = [] } = useQuery<number[]>({
+    queryKey: ["/api/bookmarks"],
+  });
+
+  // Fetch saved jobs details
+  const savedJobsQuery = useQuery<Job[]>({
+    queryKey: ["/api/saved-jobs", savedJobIds],
+    queryFn: async () => {
+      if (!savedJobIds.length) return [];
+      
+      const savedJobs = await Promise.all(
+        savedJobIds.map(async (jobId) => {
+          try {
+            const response = await fetch(`/api/jobs/${jobId}`);
+            if (response.ok) {
+              return await response.json();
+            }
+          } catch (error) {
+            console.error("Failed to fetch saved job details:", error);
+          }
+          return null;
+        })
+      );
+      return savedJobs.filter(job => job !== null);
+    },
+    enabled: savedJobIds.length > 0,
   });
 
   const getInitials = (name: string) => {
@@ -179,7 +215,7 @@ export default function JobSeekerDashboard() {
                     </div>
                     <div className="ml-4">
                       <p className="text-sm text-gray-600">Profile Views</p>
-                      <p className="text-2xl font-bold text-green-600">0</p>
+                      <p className="text-2xl font-bold text-green-600">-</p>
                     </div>
                   </div>
                 </CardContent>
@@ -193,7 +229,7 @@ export default function JobSeekerDashboard() {
                     </div>
                     <div className="ml-4">
                       <p className="text-sm text-gray-600">Saved Jobs</p>
-                      <p className="text-2xl font-bold text-purple-600">0</p>
+                      <p className="text-2xl font-bold text-purple-600">{savedJobIds.length}</p>
                     </div>
                   </div>
                 </CardContent>
@@ -206,7 +242,7 @@ export default function JobSeekerDashboard() {
                 <CardTitle className="text-lg font-semibold">Recent Applications</CardTitle>
               </CardHeader>
               <CardContent>
-                {applicationsLoading ? (
+                {applicationsLoading || applicationsWithJobs.isLoading ? (
                   <div className="space-y-4">
                     {[...Array(3)].map((_, i) => (
                       <div key={i} className="animate-pulse p-4 bg-gray-50 rounded-lg">
@@ -215,9 +251,9 @@ export default function JobSeekerDashboard() {
                       </div>
                     ))}
                   </div>
-                ) : applications.length > 0 ? (
+                ) : applicationsWithJobs.data && applicationsWithJobs.data.length > 0 ? (
                   <div className="space-y-4">
-                    {applications.map((application) => (
+                    {applicationsWithJobs.data.map((application) => (
                       <div key={application.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
                         <div className="flex items-center space-x-4">
                           <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
@@ -233,11 +269,11 @@ export default function JobSeekerDashboard() {
                           </div>
                         </div>
                         <div className="text-right">
-                          <Badge className={getStatusColor(application.status!)}>
-                            {getStatusText(application.status!)}
+                          <Badge className={getStatusColor(application.status || "pending")}>
+                            {getStatusText(application.status || "pending")}
                           </Badge>
                           <p className="text-sm text-gray-500 mt-1">
-                            {formatRelativeTime(application.createdAt!)}
+                            {application.createdAt ? formatRelativeTime(application.createdAt) : "Unknown"}
                           </p>
                         </div>
                       </div>
@@ -248,6 +284,69 @@ export default function JobSeekerDashboard() {
                     <Send className="w-12 h-12 text-gray-400 mx-auto mb-4" />
                     <h3 className="text-lg font-medium text-gray-900 mb-2">No applications yet</h3>
                     <p className="text-gray-600 mb-4">Start applying to jobs to see them here.</p>
+                    <Link href="/jobs">
+                      <Button className="bg-primary text-white hover:bg-blue-700">
+                        Browse Jobs
+                      </Button>
+                    </Link>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Saved Jobs Section */}
+            <Card className="shadow-lg border">
+              <CardHeader>
+                <CardTitle className="text-lg font-semibold flex items-center">
+                  <Heart className="w-5 h-5 mr-2" />
+                  Saved Jobs
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {savedJobsQuery.isLoading ? (
+                  <div className="space-y-4">
+                    {[...Array(3)].map((_, i) => (
+                      <div key={i} className="animate-pulse p-4 bg-gray-50 rounded-lg">
+                        <div className="h-4 bg-gray-200 rounded w-3/4 mb-2"></div>
+                        <div className="h-3 bg-gray-200 rounded w-1/2"></div>
+                      </div>
+                    ))}
+                  </div>
+                ) : savedJobsQuery.data && savedJobsQuery.data.length > 0 ? (
+                  <div className="space-y-4">
+                    {savedJobsQuery.data.map((job) => (
+                      <div key={job.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                        <div className="flex items-center space-x-4">
+                          <div className="w-10 h-10 bg-purple-500 rounded-lg flex items-center justify-center">
+                            <Building className="w-5 h-5 text-white" />
+                          </div>
+                          <div>
+                            <h4 className="font-semibold text-gray-900">
+                              {job.title}
+                            </h4>
+                            <p className="text-sm text-gray-600">
+                              {job.company} • {job.location}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <Link href={`/jobs/${job.id}`}>
+                            <Button variant="outline" size="sm">
+                              View Job
+                            </Button>
+                          </Link>
+                          <p className="text-sm text-gray-500 mt-1">
+                            {job.createdAt ? formatRelativeTime(job.createdAt) : "Unknown"}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-8">
+                    <Heart className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                    <h3 className="text-lg font-medium text-gray-900 mb-2">No saved jobs yet</h3>
+                    <p className="text-gray-600 mb-4">Start saving jobs you're interested in to see them here.</p>
                     <Link href="/jobs">
                       <Button className="bg-primary text-white hover:bg-blue-700">
                         Browse Jobs
