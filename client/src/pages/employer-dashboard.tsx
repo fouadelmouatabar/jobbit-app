@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/components/auth-provider";
 import { Link, useLocation } from "wouter";
@@ -633,7 +633,8 @@ export default function EmployerDashboard() {
           </div>
         </div>
 
-        {/* Applications Details Modal */}
+      {/* Applications Details Modal */}
+      {selectedJobForApplications && (
         <Dialog open={showApplicationsModal} onOpenChange={setShowApplicationsModal}>
           <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
             <DialogHeader>
@@ -643,13 +644,12 @@ export default function EmployerDashboard() {
               </DialogDescription>
             </DialogHeader>
             
-            {selectedJobForApplications && (
-              <div className="space-y-4">
-                {allApplications.filter(app => app.jobId === selectedJobForApplications.id).length > 0 ? (
-                  <div className="space-y-4">
-                    {allApplications
-                      .filter(app => app.jobId === selectedJobForApplications.id)
-                      .map((application) => (
+            <div className="space-y-4">
+              {allApplications.filter(app => app.jobId === selectedJobForApplications.id).length > 0 ? (
+                <div className="space-y-4">
+                  {allApplications
+                    .filter(app => app.jobId === selectedJobForApplications.id)
+                    .map((application) => (
                         <Card key={application.id} className="border">
                           <CardContent className="p-6">
                             <div className="flex items-start justify-between">
@@ -760,7 +760,6 @@ export default function EmployerDashboard() {
                   </div>
                 )}
               </div>
-            )}
             
             <DialogFooter>
               <Button variant="outline" onClick={() => setShowApplicationsModal(false)}>
