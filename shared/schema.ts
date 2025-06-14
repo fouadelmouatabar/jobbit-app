@@ -15,9 +15,7 @@ export const users = pgTable("users", {
   skills: text("skills").array(),
   experience: text("experience"),
   company: text("company"),
-  companySize: text("company_size"),
   companyDescription: text("company_description"),
-  website: text("website"),
   avatar: text("avatar"), // URL or base64 encoded image
   createdAt: timestamp("created_at").defaultNow(),
 });

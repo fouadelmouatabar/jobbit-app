@@ -199,7 +199,7 @@ export default function About() {
         {/* Call to Action */}
         <Card className="bg-moroccan-red text-white shadow-xl">
           <CardContent className="p-8 text-center">
-            <h2 className="text-3xl font-bold mb-4">Ready to Start Your Journey?</h2>
+            <h2 className="text-3xl font-bold mb-4">Our Impact</h2>
             <p className="text-xl mb-6 opacity-90">
               Join thousands of professionals who have found their dream jobs through JobConnect.
             </p>

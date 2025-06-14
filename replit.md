@@ -148,7 +148,7 @@ Preferred communication style: Simple, everyday language.
 - June 14, 2025: Added comprehensive About Us and Contact pages with company information, mission/vision, contact forms, and navigation integration
 - June 14, 2025: Created reusable footer component with company info, quick links, social media, and copyright - integrated into About, Contact, and Home pages
 - June 14, 2025: Streamlined contact page by removing FAQ and map sections for cleaner, more focused user experience
-- June 14, 2025: Created comprehensive dummy data for testing with 5 users (3 job seekers, 2 employers), 5 diverse job postings, and 4 sample applications with realistic Moroccan content
+- June 14, 2025: Updated About page section heading from "Ready to Start Your Journey?" to "Our Impact" for better content alignment
 
 ## Changelog
 
