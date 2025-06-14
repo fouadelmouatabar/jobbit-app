@@ -18,10 +18,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowLeft, Save, User, Building, MapPin, Camera, Upload } from "lucide-react";
+import { ArrowLeft, Save, User, Building, MapPin, Camera, Upload, Check, ChevronsUpDown } from "lucide-react";
 import { MOROCCAN_CITIES, JOB_CATEGORIES } from "@/lib/constants";
+import { cn } from "@/lib/utils";
 
 const profileSchema = z.object({
   firstName: z.string().min(2, "First name must be at least 2 characters"),
@@ -45,6 +48,7 @@ export default function Profile() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [avatarPreview, setAvatarPreview] = React.useState<string | null>(user?.avatar || null);
+  const [openLocation, setOpenLocation] = React.useState(false);
 
   const form = useForm<ProfileForm>({
     resolver: zodResolver(profileSchema),
@@ -242,21 +246,47 @@ export default function Profile() {
 
                 <div>
                   <Label htmlFor="location">Location</Label>
-                  <Select 
-                    onValueChange={(value) => form.setValue("location", value)}
-                    value={form.watch("location") || ""}
-                  >
-                    <SelectTrigger className="mt-1">
-                      <SelectValue placeholder="Select your location" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {MOROCCAN_CITIES.map((city) => (
-                        <SelectItem key={city} value={city}>
-                          {city}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <Popover open={openLocation} onOpenChange={setOpenLocation}>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        role="combobox"
+                        aria-expanded={openLocation}
+                        className="w-full justify-between mt-1"
+                      >
+                        {form.watch("location") || "Select your location"}
+                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-full p-0">
+                      <Command>
+                        <CommandInput placeholder="Search location..." />
+                        <CommandEmpty>No location found.</CommandEmpty>
+                        <CommandList>
+                          <CommandGroup>
+                            {MOROCCAN_CITIES.map((city) => (
+                              <CommandItem
+                                key={city}
+                                value={city}
+                                onSelect={(currentValue) => {
+                                  form.setValue("location", currentValue === form.watch("location") ? "" : currentValue);
+                                  setOpenLocation(false);
+                                }}
+                              >
+                                <Check
+                                  className={cn(
+                                    "mr-2 h-4 w-4",
+                                    form.watch("location") === city ? "opacity-100" : "opacity-0"
+                                  )}
+                                />
+                                {city}
+                              </CommandItem>
+                            ))}
+                          </CommandGroup>
+                        </CommandList>
+                      </Command>
+                    </PopoverContent>
+                  </Popover>
                 </div>
               </div>
 

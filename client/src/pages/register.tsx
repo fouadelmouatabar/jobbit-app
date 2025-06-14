@@ -11,9 +11,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useToast } from "@/hooks/use-toast";
-import { User, Building } from "lucide-react";
+import { User, Building, Check, ChevronsUpDown } from "lucide-react";
 import { MOROCCAN_CITIES } from "@/lib/constants";
+import { cn } from "@/lib/utils";
 
 const registerSchema = z.object({
   firstName: z.string().min(2, "First name must be at least 2 characters"),
@@ -37,6 +40,7 @@ export default function Register() {
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [selectedRole, setSelectedRole] = useState<"job_seeker" | "employer">("job_seeker");
+  const [openLocation, setOpenLocation] = useState(false);
 
   const form = useForm<RegisterForm>({
     resolver: zodResolver(registerSchema),
@@ -207,21 +211,47 @@ export default function Register() {
               
               <div>
                 <Label htmlFor="location">Location (Optional)</Label>
-                <Select 
-                  onValueChange={(value) => form.setValue("location", value)}
-                  value={form.watch("location") || ""}
-                >
-                  <SelectTrigger className="mt-1">
-                    <SelectValue placeholder="Select your location" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {MOROCCAN_CITIES.map((city) => (
-                      <SelectItem key={city} value={city}>
-                        {city}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <Popover open={openLocation} onOpenChange={setOpenLocation}>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant="outline"
+                      role="combobox"
+                      aria-expanded={openLocation}
+                      className="w-full justify-between mt-1"
+                    >
+                      {form.watch("location") || "Select your location"}
+                      <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-full p-0">
+                    <Command>
+                      <CommandInput placeholder="Search location..." />
+                      <CommandEmpty>No location found.</CommandEmpty>
+                      <CommandList>
+                        <CommandGroup>
+                          {MOROCCAN_CITIES.map((city) => (
+                            <CommandItem
+                              key={city}
+                              value={city}
+                              onSelect={(currentValue) => {
+                                form.setValue("location", currentValue === form.watch("location") ? "" : currentValue);
+                                setOpenLocation(false);
+                              }}
+                            >
+                              <Check
+                                className={cn(
+                                  "mr-2 h-4 w-4",
+                                  form.watch("location") === city ? "opacity-100" : "opacity-0"
+                                )}
+                              />
+                              {city}
+                            </CommandItem>
+                          ))}
+                        </CommandGroup>
+                      </CommandList>
+                    </Command>
+                  </PopoverContent>
+                </Popover>
               </div>
             </div>
             
