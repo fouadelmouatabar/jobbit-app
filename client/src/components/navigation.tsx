@@ -72,8 +72,8 @@ export function Navigation() {
               <>
                 {user.role === "employer" && (
                   <Link href="/employer/post-job">
-                    <Button className="bg-primary text-white hover:bg-blue-700">
-                      <Plus className="w-4 h-4 mr-2" />
+                    <Button size="sm" className="bg-primary text-white hover:bg-blue-700">
+                      <Plus className="w-3 h-3 mr-1" />
                       Post Job
                     </Button>
                   </Link>
