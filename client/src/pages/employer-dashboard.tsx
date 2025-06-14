@@ -525,7 +525,10 @@ export default function EmployerDashboard() {
                                   </Button>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent align="end">
-                                  <DropdownMenuItem onClick={() => setEditingJob(job)}>
+                                  <DropdownMenuItem onClick={() => {
+                                    setEditingJob(job);
+                                    setShowEditModal(true);
+                                  }}>
                                     <Edit className="w-4 h-4 mr-2" />
                                     Edit Job
                                   </DropdownMenuItem>
