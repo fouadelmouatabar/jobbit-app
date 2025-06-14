@@ -60,6 +60,8 @@ interface ApplicationWithJob extends Application {
   job?: Job;
 }
 
+type EditJobForm = z.infer<typeof insertJobSchema>;
+
 export default function EmployerDashboard() {
   const { user } = useAuth();
   const [, setLocation] = useLocation();
@@ -171,6 +173,69 @@ export default function EmployerDashboard() {
       });
     },
   });
+
+  // Edit job form setup
+  const editForm = useForm<EditJobForm>({
+    resolver: zodResolver(insertJobSchema),
+    defaultValues: {
+      title: "",
+      description: "",
+      company: "",
+      location: "",
+      category: "",
+      type: "",
+      salaryMin: null,
+      salaryMax: null,
+      skills: [],
+    },
+  });
+
+  // Reset form when editing job changes
+  React.useEffect(() => {
+    if (editingJob) {
+      editForm.reset({
+        title: editingJob.title,
+        description: editingJob.description,
+        company: editingJob.company,
+        location: editingJob.location,
+        category: editingJob.category,
+        type: editingJob.type,
+        salaryMin: editingJob.salaryMin,
+        salaryMax: editingJob.salaryMax,
+        skills: editingJob.skills || [],
+      });
+    }
+  }, [editingJob, editForm]);
+
+  // Edit job mutation
+  const editJobMutation = useMutation({
+    mutationFn: async (data: EditJobForm) => {
+      if (!editingJob) throw new Error("No job selected for editing");
+      const response = await apiRequest("PUT", `/api/jobs/${editingJob.id}`, data);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/employer/jobs"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/jobs"] });
+      setEditingJob(null);
+      setShowEditModal(false);
+      toast({
+        title: "Job updated successfully",
+        description: "The job has been updated with the new information.",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Failed to update job",
+        description: error.message || "An error occurred while updating the job.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const onEditSubmit = (data: EditJobForm) => {
+    editJobMutation.mutate(data);
+  };
 
   const filteredJobs = jobs.filter(job => {
     switch (selectedTab) {
@@ -730,7 +795,209 @@ export default function EmployerDashboard() {
             </DialogFooter>
           </DialogContent>
         </Dialog>
-      </div>
+      )}
+
+      {/* Edit Job Modal */}
+      {editingJob && (
+        <Dialog open={showEditModal} onOpenChange={setShowEditModal}>
+          <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Edit Job: {editingJob.title}</DialogTitle>
+              <DialogDescription>
+                Update the job details below to modify the job posting.
+              </DialogDescription>
+            </DialogHeader>
+            
+            <Form {...editForm}>
+              <form onSubmit={editForm.handleSubmit(onEditSubmit)} className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField
+                    control={editForm.control}
+                    name="title"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Job Title</FormLabel>
+                        <FormControl>
+                          <Input placeholder="e.g. Senior Frontend Developer" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormField
+                    control={editForm.control}
+                    name="company"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Company</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Company name" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <FormField
+                  control={editForm.control}
+                  name="description"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Job Description</FormLabel>
+                      <FormControl>
+                        <Textarea 
+                          placeholder="Describe the role, responsibilities, and requirements..."
+                          className="min-h-[120px]"
+                          {...field} 
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField
+                    control={editForm.control}
+                    name="location"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Location</FormLabel>
+                        <Select onValueChange={field.onChange} value={field.value}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select location" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {MOROCCAN_CITIES.map((city) => (
+                              <SelectItem key={city} value={city}>
+                                {city}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={editForm.control}
+                    name="category"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Category</FormLabel>
+                        <Select onValueChange={field.onChange} value={field.value}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select category" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {JOB_CATEGORIES.map((category) => (
+                              <SelectItem key={category} value={category}>
+                                {category}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <div className="grid grid-cols-3 gap-4">
+                  <FormField
+                    control={editForm.control}
+                    name="type"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Job Type</FormLabel>
+                        <Select onValueChange={field.onChange} value={field.value}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select type" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {JOB_TYPES.map((type) => (
+                              <SelectItem key={type} value={type}>
+                                {type}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={editForm.control}
+                    name="salaryMin"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Min Salary (MAD)</FormLabel>
+                        <FormControl>
+                          <Input 
+                            type="number" 
+                            placeholder="8000"
+                            value={field.value || ""}
+                            onChange={(e) => field.onChange(e.target.value ? Number(e.target.value) : null)}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={editForm.control}
+                    name="salaryMax"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Max Salary (MAD)</FormLabel>
+                        <FormControl>
+                          <Input 
+                            type="number" 
+                            placeholder="15000"
+                            value={field.value || ""}
+                            onChange={(e) => field.onChange(e.target.value ? Number(e.target.value) : null)}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <DialogFooter>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                      setShowEditModal(false);
+                      setEditingJob(null);
+                    }}
+                  >
+                    Cancel
+                  </Button>
+                  <Button 
+                    type="submit"
+                    disabled={editJobMutation.isPending}
+                  >
+                    {editJobMutation.isPending ? "Updating..." : "Update Job"}
+                  </Button>
+                </DialogFooter>
+              </form>
+            </Form>
+          </DialogContent>
+        </Dialog>
+      )}
     </div>
   );
 }
