@@ -14,7 +14,8 @@ import { useToast } from "@/hooks/use-toast";
 import { User, Building } from "lucide-react";
 
 const registerSchema = z.object({
-  name: z.string().min(2, "Name must be at least 2 characters"),
+  firstName: z.string().min(2, "First name must be at least 2 characters"),
+  lastName: z.string().min(2, "Last name must be at least 2 characters"),
   email: z.string().email("Invalid email address"),
   password: z.string().min(6, "Password must be at least 6 characters"),
   role: z.enum(["job_seeker", "employer"]),
@@ -38,7 +39,8 @@ export default function Register() {
   const form = useForm<RegisterForm>({
     resolver: zodResolver(registerSchema),
     defaultValues: {
-      name: "",
+      firstName: "",
+      lastName: "",
       email: "",
       password: "",
       role: selectedRole,
@@ -125,18 +127,31 @@ export default function Register() {
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <Label htmlFor="name">
-                  {selectedRole === "employer" ? "Contact Name" : "Full Name"}
-                </Label>
+                <Label htmlFor="firstName">First Name</Label>
                 <Input
-                  id="name"
-                  {...form.register("name")}
+                  id="firstName"
+                  {...form.register("firstName")}
                   className="mt-1"
-                  placeholder="Enter your name"
+                  placeholder="Enter your first name"
                 />
-                {form.formState.errors.name && (
+                {form.formState.errors.firstName && (
                   <p className="text-sm text-red-600 mt-1">
-                    {form.formState.errors.name.message}
+                    {form.formState.errors.firstName.message}
+                  </p>
+                )}
+              </div>
+              
+              <div>
+                <Label htmlFor="lastName">Last Name</Label>
+                <Input
+                  id="lastName"
+                  {...form.register("lastName")}
+                  className="mt-1"
+                  placeholder="Enter your last name"
+                />
+                {form.formState.errors.lastName && (
+                  <p className="text-sm text-red-600 mt-1">
+                    {form.formState.errors.lastName.message}
                   </p>
                 )}
               </div>

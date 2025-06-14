@@ -24,7 +24,8 @@ import { ArrowLeft, Save, User, Building, MapPin, Camera, Upload } from "lucide-
 import { MOROCCAN_CITIES, JOB_CATEGORIES } from "@/lib/constants";
 
 const profileSchema = z.object({
-  name: z.string().min(2, "Name must be at least 2 characters"),
+  firstName: z.string().min(2, "First name must be at least 2 characters"),
+  lastName: z.string().min(2, "Last name must be at least 2 characters"),
   email: z.string().email("Invalid email address"),
   phone: z.string().optional(),
   location: z.string().optional(),
@@ -48,7 +49,8 @@ export default function Profile() {
   const form = useForm<ProfileForm>({
     resolver: zodResolver(profileSchema),
     defaultValues: {
-      name: user?.name || "",
+      firstName: user?.firstName || "",
+      lastName: user?.lastName || "",
       email: user?.email || "",
       phone: user?.phone || "",
       location: user?.location || "",
@@ -177,16 +179,31 @@ export default function Profile() {
               {/* Basic Information */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <Label htmlFor="name">Full Name *</Label>
+                  <Label htmlFor="firstName">First Name *</Label>
                   <Input
-                    id="name"
-                    {...form.register("name")}
+                    id="firstName"
+                    {...form.register("firstName")}
                     className="mt-1"
-                    placeholder="Enter your full name"
+                    placeholder="Enter your first name"
                   />
-                  {form.formState.errors.name && (
+                  {form.formState.errors.firstName && (
                     <p className="text-sm text-red-600 mt-1">
-                      {form.formState.errors.name.message}
+                      {form.formState.errors.firstName.message}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <Label htmlFor="lastName">Last Name *</Label>
+                  <Input
+                    id="lastName"
+                    {...form.register("lastName")}
+                    className="mt-1"
+                    placeholder="Enter your last name"
+                  />
+                  {form.formState.errors.lastName && (
+                    <p className="text-sm text-red-600 mt-1">
+                      {form.formState.errors.lastName.message}
                     </p>
                   )}
                 </div>
