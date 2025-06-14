@@ -584,27 +584,47 @@ export default function EmployerDashboard() {
                               )}
                             </div>
                             
-                            <div className="ml-6 text-right">
-                              <div className="text-lg font-semibold moroccan-red mb-2">
-                                {formatSalary(job.salaryMin ?? undefined, job.salaryMax ?? undefined)}
+                            <div className="ml-6 flex items-start justify-between">
+                              <div className="text-right">
+                                <div className="text-lg font-semibold moroccan-red mb-2">
+                                  {formatSalary(job.salaryMin ?? undefined, job.salaryMax ?? undefined)}
+                                </div>
                               </div>
-                              <div className="flex items-center space-x-2">
-                                <Button 
-                                  variant="outline" 
-                                  size="sm"
-                                  onClick={() => setLocation(`/employer/edit-job/${job.id}`)}
-                                >
-                                  <Edit className="w-4 h-4" />
-                                </Button>
-                                <Button 
-                                  variant="outline" 
-                                  size="sm"
-                                  onClick={() => handleDeleteJob(job)}
-                                  className="text-red-600 hover:text-red-700"
-                                >
-                                  <Trash2 className="w-4 h-4" />
-                                </Button>
-                              </div>
+                              <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                  <Button variant="ghost" size="sm">
+                                    <MoreVertical className="w-4 h-4" />
+                                  </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end">
+                                  <DropdownMenuItem onClick={() => setSelectedJobForEdit(job)}>
+                                    <Edit className="w-4 h-4 mr-2" />
+                                    Edit Job
+                                  </DropdownMenuItem>
+                                  <DropdownMenuItem onClick={() => handleDeleteJob(job)}>
+                                    <Trash2 className="w-4 h-4 mr-2" />
+                                    Delete Job
+                                  </DropdownMenuItem>
+                                  <DropdownMenuSeparator />
+                                  <DropdownMenuItem onClick={() => job.id && handleViewApplications(job.id)}>
+                                    <Users className="w-4 h-4 mr-2" />
+                                    View Applications ({job.applicationCount || 0})
+                                  </DropdownMenuItem>
+                                  <DropdownMenuItem onClick={() => handleToggleJobStatus(job)}>
+                                    {job.isActive ? (
+                                      <>
+                                        <EyeOff className="w-4 h-4 mr-2" />
+                                        Mark as Inactive
+                                      </>
+                                    ) : (
+                                      <>
+                                        <Eye className="w-4 h-4 mr-2" />
+                                        Mark as Active
+                                      </>
+                                    )}
+                                  </DropdownMenuItem>
+                                </DropdownMenuContent>
+                              </DropdownMenu>
                             </div>
                           </div>
                         </div>
