@@ -557,7 +557,7 @@ export default function EmployerDashboard() {
                       .map((application) => (
                         <Card key={application.id} className="border">
                           <CardContent className="p-6">
-                            <div className="flex items-start justify-between">
+                            <div className="flex items-start justify-between mb-4">
                               <div className="flex-1">
                                 <div className="flex items-center space-x-4 mb-4">
                                   <div className="w-12 h-12 bg-primary rounded-full flex items-center justify-center">
@@ -601,71 +601,72 @@ export default function EmployerDashboard() {
                                   {application.status || "pending"}
                                 </Badge>
                                 
-                                <div className="flex space-x-2">
-                                  {application.cvUrl && (
-                                    <Button
-                                      variant="outline"
-                                      size="sm"
-                                      onClick={() => {
-                                        const link = document.createElement('a');
-                                        link.href = application.cvUrl!;
-                                        link.download = `${application.firstName}_${application.lastName}_CV.pdf`;
-                                        link.click();
-                                      }}
-                                    >
-                                      <FileText className="w-4 h-4 mr-1" />
-                                      Download CV
-                                    </Button>
-                                  )}
-                                  
-                                  <DropdownMenu>
-                                    <DropdownMenuTrigger asChild>
-                                      <Button variant="outline" size="sm">
-                                        Change Status
-                                        <MoreVertical className="w-4 h-4 ml-1" />
-                                      </Button>
-                                    </DropdownMenuTrigger>
-                                    <DropdownMenuContent align="end">
-                                      {application.status !== "pending" && (
-                                        <DropdownMenuItem
-                                          onClick={() => handleUpdateApplicationStatus(application.id, "pending")}
-                                        >
-                                          <Clock className="w-4 h-4 mr-2" />
-                                          Mark as Pending
-                                        </DropdownMenuItem>
-                                      )}
-                                      {application.status !== "reviewed" && (
-                                        <DropdownMenuItem
-                                          onClick={() => handleUpdateApplicationStatus(application.id, "reviewed")}
-                                        >
-                                          <Eye className="w-4 h-4 mr-2" />
-                                          Mark as Reviewed
-                                        </DropdownMenuItem>
-                                      )}
-                                      {application.status !== "accepted" && (
-                                        <DropdownMenuItem
-                                          onClick={() => handleUpdateApplicationStatus(application.id, "accepted")}
-                                        >
-                                          <CheckCircle className="w-4 h-4 mr-2" />
-                                          Accept Application
-                                        </DropdownMenuItem>
-                                      )}
-                                      {application.status !== "rejected" && (
-                                        <DropdownMenuItem
-                                          onClick={() => handleUpdateApplicationStatus(application.id, "rejected")}
-                                        >
-                                          <XCircle className="w-4 h-4 mr-2" />
-                                          Reject Application
-                                        </DropdownMenuItem>
-                                      )}
-                                    </DropdownMenuContent>
-                                  </DropdownMenu>
-                                </div>
-                                
                                 <p className="text-sm text-gray-500">
                                   Applied {application.createdAt ? formatRelativeTime(application.createdAt) : "Unknown"}
                                 </p>
                               </div>
+                            </div>
+                            
+                            {/* Action buttons at the bottom */}
+                            <div className="flex justify-end space-x-2 pt-4 border-t border-gray-200">
+                              {application.cvUrl && (
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => {
+                                    const link = document.createElement('a');
+                                    link.href = application.cvUrl!;
+                                    link.download = `${application.firstName}_${application.lastName}_CV.pdf`;
+                                    link.click();
+                                  }}
+                                >
+                                  <FileText className="w-4 h-4 mr-1" />
+                                  Download CV
+                                </Button>
+                              )}
+                              
+                              <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                  <Button variant="outline" size="sm">
+                                    Change Status
+                                    <MoreVertical className="w-4 h-4 ml-1" />
+                                  </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end">
+                                  {application.status !== "pending" && (
+                                    <DropdownMenuItem
+                                      onClick={() => handleUpdateApplicationStatus(application.id, "pending")}
+                                    >
+                                      <Clock className="w-4 h-4 mr-2" />
+                                      Mark as Pending
+                                    </DropdownMenuItem>
+                                  )}
+                                  {application.status !== "reviewed" && (
+                                    <DropdownMenuItem
+                                      onClick={() => handleUpdateApplicationStatus(application.id, "reviewed")}
+                                    >
+                                      <Eye className="w-4 h-4 mr-2" />
+                                      Mark as Reviewed
+                                    </DropdownMenuItem>
+                                  )}
+                                  {application.status !== "accepted" && (
+                                    <DropdownMenuItem
+                                      onClick={() => handleUpdateApplicationStatus(application.id, "accepted")}
+                                    >
+                                      <CheckCircle className="w-4 h-4 mr-2" />
+                                      Accept Application
+                                    </DropdownMenuItem>
+                                  )}
+                                  {application.status !== "rejected" && (
+                                    <DropdownMenuItem
+                                      onClick={() => handleUpdateApplicationStatus(application.id, "rejected")}
+                                    >
+                                      <XCircle className="w-4 h-4 mr-2" />
+                                      Reject Application
+                                    </DropdownMenuItem>
+                                  )}
+                                </DropdownMenuContent>
+                              </DropdownMenu>
                             </div>
                           </CardContent>
                         </Card>
