@@ -46,11 +46,6 @@ export default function Login() {
       setError("");
       await login(data.email, data.password);
       
-      toast({
-        title: "Welcome back!",
-        description: "You have been successfully logged in.",
-      });
-      
       // Redirect based on user role will happen automatically via AuthProvider
     } catch (err: any) {
       setError(err.message || "Login failed");
