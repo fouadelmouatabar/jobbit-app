@@ -8,6 +8,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import {
   Dialog,
   DialogContent,
@@ -39,9 +43,18 @@ import {
   UserCheck,
   UserX,
   TrendingUp,
-  FileText
+  FileText,
+  CheckCircle,
+  XCircle,
+  Settings,
+  Power,
+  PowerOff
 } from "lucide-react";
-import { formatSalary, formatRelativeTime } from "@/lib/constants";
+import { formatSalary, formatRelativeTime, MOROCCAN_CITIES, JOB_CATEGORIES, JOB_TYPES } from "@/lib/constants";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { insertJobSchema } from "@shared/schema";
+import { z } from "zod";
 
 interface ApplicationWithJob extends Application {
   job?: Job;
@@ -56,6 +69,8 @@ export default function EmployerDashboard() {
   const [jobToDelete, setJobToDelete] = useState<Job | null>(null);
   const [selectedJobForApplications, setSelectedJobForApplications] = useState<Job | null>(null);
   const [showApplicationsModal, setShowApplicationsModal] = useState(false);
+  const [editingJob, setEditingJob] = useState<Job | null>(null);
+  const [showEditModal, setShowEditModal] = useState(false);
 
   // Redirect if not authenticated or not an employer
   if (!user || user.role !== "employer") {
@@ -129,6 +144,29 @@ export default function EmployerDashboard() {
       toast({
         title: "Failed to update application",
         description: error.message || "An error occurred while updating the application.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Toggle job status mutation
+  const toggleJobStatusMutation = useMutation({
+    mutationFn: async ({ jobId, isActive }: { jobId: number; isActive: boolean }) => {
+      const response = await apiRequest("PUT", `/api/jobs/${jobId}`, { isActive });
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/employer/jobs"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/jobs"] });
+      toast({
+        title: "Job status updated",
+        description: "The job status has been changed successfully.",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Failed to update job status",
+        description: error.message || "An error occurred while updating the job status.",
         variant: "destructive",
       });
     },
@@ -312,11 +350,61 @@ export default function EmployerDashboard() {
                         <div key={job.id} className="border border-gray-200 rounded-lg p-6">
                           <div className="flex items-start justify-between">
                             <div className="flex-1">
-                              <div className="flex items-center space-x-3 mb-2">
-                                <h4 className="text-lg font-semibold text-gray-900">{job.title}</h4>
-                                <Badge className={job.isActive ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-800"}>
-                                  {job.isActive ? "Active" : "Inactive"}
-                                </Badge>
+                              <div className="flex items-center justify-between mb-2">
+                                <div className="flex items-center space-x-3">
+                                  <h4 className="text-lg font-semibold text-gray-900">{job.title}</h4>
+                                  <Badge className={job.isActive ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-800"}>
+                                    {job.isActive ? "Active" : "Inactive"}
+                                  </Badge>
+                                </div>
+                                
+                                {/* Job Actions Dropdown */}
+                                <DropdownMenu>
+                                  <DropdownMenuTrigger asChild>
+                                    <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                                      <MoreVertical className="h-4 w-4" />
+                                    </Button>
+                                  </DropdownMenuTrigger>
+                                  <DropdownMenuContent align="end">
+                                    <DropdownMenuItem
+                                      onClick={() => {
+                                        toggleJobStatusMutation.mutate({
+                                          jobId: job.id,
+                                          isActive: !job.isActive
+                                        });
+                                      }}
+                                      disabled={toggleJobStatusMutation.isPending}
+                                    >
+                                      {job.isActive ? (
+                                        <>
+                                          <PowerOff className="w-4 h-4 mr-2" />
+                                          Mark as Inactive
+                                        </>
+                                      ) : (
+                                        <>
+                                          <Power className="w-4 h-4 mr-2" />
+                                          Mark as Active
+                                        </>
+                                      )}
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem
+                                      onClick={() => {
+                                        setEditingJob(job);
+                                        setShowEditModal(true);
+                                      }}
+                                    >
+                                      <Edit className="w-4 h-4 mr-2" />
+                                      Edit Job
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem
+                                      onClick={() => setJobToDelete(job)}
+                                      className="text-red-600 focus:text-red-600"
+                                    >
+                                      <Trash2 className="w-4 h-4 mr-2" />
+                                      Delete Job
+                                    </DropdownMenuItem>
+                                  </DropdownMenuContent>
+                                </DropdownMenu>
                               </div>
                               
                               <div className="flex items-center space-x-6 text-sm text-gray-600 mb-3">
