@@ -130,6 +130,8 @@ Preferred communication style: Simple, everyday language.
 - June 14, 2025: Implemented searchable location dropdowns in registration and profile pages using Command component with real-time filtering
 - June 14, 2025: Added auto-fill functionality for firstName/lastName fields in Apply for Position page using user profile data
 - June 14, 2025: Increased Express server payload limit to 10MB to handle larger avatar uploads without errors
+- June 14, 2025: Added comprehensive CV upload functionality to job applications with PDF/Word support and 5MB file size limit
+- June 14, 2025: Implemented CV download/viewing feature for employers in dashboard with direct file access for reviewing applicants
 
 ## Changelog
 

@@ -38,7 +38,8 @@ import {
   Calendar,
   UserCheck,
   UserX,
-  TrendingUp
+  TrendingUp,
+  FileText
 } from "lucide-react";
 import { formatSalary, formatRelativeTime } from "@/lib/constants";
 
@@ -366,6 +367,21 @@ export default function EmployerDashboard() {
                                           </div>
                                         </div>
                                         <div className="flex items-center space-x-2">
+                                          {application.cvUrl && (
+                                            <Button
+                                              variant="outline"
+                                              size="sm"
+                                              onClick={() => {
+                                                const link = document.createElement('a');
+                                                link.href = application.cvUrl!;
+                                                link.download = `${application.firstName}_${application.lastName}_CV.pdf`;
+                                                link.click();
+                                              }}
+                                            >
+                                              <FileText className="w-4 h-4 mr-1" />
+                                              CV
+                                            </Button>
+                                          )}
                                           <Badge className={getStatusColor(application.status!)}>
                                             {application.status}
                                           </Badge>
