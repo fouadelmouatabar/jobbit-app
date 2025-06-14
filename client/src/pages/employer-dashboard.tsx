@@ -549,35 +549,7 @@ export default function EmployerDashboard() {
                                           <Badge className={getStatusColor(application.status!)}>
                                             {application.status}
                                           </Badge>
-                                          {application.status === "pending" && (
-                                            <DropdownMenu>
-                                              <DropdownMenuTrigger asChild>
-                                                <Button variant="ghost" size="sm">
-                                                  <MoreVertical className="w-4 h-4" />
-                                                </Button>
-                                              </DropdownMenuTrigger>
-                                              <DropdownMenuContent align="end">
-                                                <DropdownMenuItem
-                                                  onClick={() => handleUpdateApplicationStatus(application.id, "reviewed")}
-                                                >
-                                                  <Eye className="w-4 h-4 mr-2" />
-                                                  Mark as Reviewed
-                                                </DropdownMenuItem>
-                                                <DropdownMenuItem
-                                                  onClick={() => handleUpdateApplicationStatus(application.id, "accepted")}
-                                                >
-                                                  <UserCheck className="w-4 h-4 mr-2" />
-                                                  Accept
-                                                </DropdownMenuItem>
-                                                <DropdownMenuItem
-                                                  onClick={() => handleUpdateApplicationStatus(application.id, "rejected")}
-                                                >
-                                                  <UserX className="w-4 h-4 mr-2" />
-                                                  Reject
-                                                </DropdownMenuItem>
-                                              </DropdownMenuContent>
-                                            </DropdownMenu>
-                                          )}
+
                                         </div>
                                       </div>
                                     ))}
