@@ -1,4 +1,6 @@
 import { users, jobs, applications, type User, type InsertUser, type Job, type InsertJob, type Application, type InsertApplication } from "@shared/schema";
+import { db } from "./db";
+import { eq, like, and, gte, lte } from "drizzle-orm";
 
 export interface IStorage {
   // User methods
@@ -196,4 +198,133 @@ export class MemStorage implements IStorage {
   }
 }
 
-export const storage = new MemStorage();
+export class DatabaseStorage implements IStorage {
+  async getUser(id: number): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user || undefined;
+  }
+
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.email, email));
+    return user || undefined;
+  }
+
+  async createUser(insertUser: InsertUser): Promise<User> {
+    const [user] = await db
+      .insert(users)
+      .values(insertUser)
+      .returning();
+    return user;
+  }
+
+  async updateUser(id: number, updates: Partial<User>): Promise<User | undefined> {
+    const [user] = await db
+      .update(users)
+      .set(updates)
+      .where(eq(users.id, id))
+      .returning();
+    return user || undefined;
+  }
+
+  async getJob(id: number): Promise<Job | undefined> {
+    const [job] = await db.select().from(jobs).where(eq(jobs.id, id));
+    return job || undefined;
+  }
+
+  async getJobs(filters?: {
+    search?: string;
+    location?: string;
+    category?: string;
+    salaryRange?: string;
+    employerId?: number;
+  }): Promise<Job[]> {
+    let query = db.select().from(jobs);
+    const conditions = [];
+
+    if (filters?.search) {
+      conditions.push(like(jobs.title, `%${filters.search}%`));
+    }
+    if (filters?.location) {
+      conditions.push(eq(jobs.location, filters.location));
+    }
+    if (filters?.category) {
+      conditions.push(eq(jobs.category, filters.category));
+    }
+    if (filters?.employerId) {
+      conditions.push(eq(jobs.employerId, filters.employerId));
+    }
+    if (filters?.salaryRange) {
+      const [min, max] = this.parseSalaryRange(filters.salaryRange);
+      if (min > 0) conditions.push(gte(jobs.salaryMin, min));
+      if (max > 0) conditions.push(lte(jobs.salaryMax, max));
+    }
+
+    if (conditions.length > 0) {
+      query = query.where(and(...conditions));
+    }
+
+    return await query;
+  }
+
+  private parseSalaryRange(range: string): [number, number] {
+    const matches = range.match(/(\d+)(?:-(\d+))?/);
+    if (!matches) return [0, 0];
+    const min = parseInt(matches[1]) * 1000;
+    const max = matches[2] ? parseInt(matches[2]) * 1000 : min;
+    return [min, max];
+  }
+
+  async createJob(insertJob: InsertJob): Promise<Job> {
+    const [job] = await db
+      .insert(jobs)
+      .values(insertJob)
+      .returning();
+    return job;
+  }
+
+  async updateJob(id: number, updates: Partial<Job>): Promise<Job | undefined> {
+    const [job] = await db
+      .update(jobs)
+      .set(updates)
+      .where(eq(jobs.id, id))
+      .returning();
+    return job || undefined;
+  }
+
+  async deleteJob(id: number): Promise<boolean> {
+    const result = await db.delete(jobs).where(eq(jobs.id, id));
+    return result.rowCount > 0;
+  }
+
+  async getApplication(id: number): Promise<Application | undefined> {
+    const [application] = await db.select().from(applications).where(eq(applications.id, id));
+    return application || undefined;
+  }
+
+  async getApplicationsByJob(jobId: number): Promise<Application[]> {
+    return await db.select().from(applications).where(eq(applications.jobId, jobId));
+  }
+
+  async getApplicationsByUser(userId: number): Promise<Application[]> {
+    return await db.select().from(applications).where(eq(applications.userId, userId));
+  }
+
+  async createApplication(insertApplication: InsertApplication): Promise<Application> {
+    const [application] = await db
+      .insert(applications)
+      .values(insertApplication)
+      .returning();
+    return application;
+  }
+
+  async updateApplication(id: number, updates: Partial<Application>): Promise<Application | undefined> {
+    const [application] = await db
+      .update(applications)
+      .set(updates)
+      .where(eq(applications.id, id))
+      .returning();
+    return application || undefined;
+  }
+}
+
+export const storage = new DatabaseStorage();
