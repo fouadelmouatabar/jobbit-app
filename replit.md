@@ -118,6 +118,9 @@ Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
 
+- June 14, 2025: Added avatar upload functionality with base64 image handling, 5MB file size limit, and real-time preview in profile page
+- June 14, 2025: Integrated avatar display in navigation header with fallback to user initials when no avatar is set
+- June 14, 2025: Extended user schema and storage layer to support avatar field with proper null handling
 - June 14, 2025: Fixed Profile page 404 error by creating comprehensive profile management page with role-specific fields and proper routing
 - June 14, 2025: Completed "Post New Job" functionality with full form validation, skill management, and Moroccan localization
 - June 14, 2025: Fixed authentication issues by implementing proper JWT token handling in API requests

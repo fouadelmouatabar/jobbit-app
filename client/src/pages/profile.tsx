@@ -136,8 +136,33 @@ export default function Profile() {
 
         <Card className="shadow-lg">
           <CardHeader className="text-center">
-            <div className="w-16 h-16 bg-primary rounded-full flex items-center justify-center mx-auto mb-4">
-              <User className="w-8 h-8 text-white" />
+            <div className="relative mx-auto mb-4">
+              <div className="w-24 h-24 rounded-full overflow-hidden border-4 border-primary/20">
+                {avatarPreview ? (
+                  <img 
+                    src={avatarPreview} 
+                    alt="Profile avatar" 
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full bg-primary flex items-center justify-center">
+                    <User className="w-10 h-10 text-white" />
+                  </div>
+                )}
+              </div>
+              <label 
+                htmlFor="avatar-upload" 
+                className="absolute bottom-0 right-0 bg-primary hover:bg-primary/90 text-white rounded-full p-2 cursor-pointer transition-colors"
+              >
+                <Camera className="w-4 h-4" />
+              </label>
+              <input
+                id="avatar-upload"
+                type="file"
+                accept="image/*"
+                onChange={handleAvatarChange}
+                className="hidden"
+              />
             </div>
             <CardTitle className="text-3xl font-bold text-gray-900 mb-2">
               My Profile
