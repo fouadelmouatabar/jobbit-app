@@ -115,10 +115,10 @@ export default function JobSeekerDashboard() {
                 <div className="text-center mb-6">
                   <Avatar className="w-20 h-20 mx-auto mb-4">
                     <AvatarFallback className="bg-primary text-white text-2xl">
-                      {getInitials(user.name)}
+                      {getInitials(`${user.firstName} ${user.lastName}`)}
                     </AvatarFallback>
                   </Avatar>
-                  <h3 className="text-xl font-semibold text-gray-900">{user.name}</h3>
+                  <h3 className="text-xl font-semibold text-gray-900">{`${user.firstName} ${user.lastName}`}</h3>
                   <p className="text-gray-600">{user.bio || "Job Seeker"}</p>
                 </div>
                 
