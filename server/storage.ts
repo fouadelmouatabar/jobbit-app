@@ -40,21 +40,17 @@ export class MemStorage implements IStorage {
   private users: Map<number, User>;
   private jobs: Map<number, Job>;
   private applications: Map<number, Application>;
-  private bookmarks: Map<string, Bookmark>;
   private currentUserId: number;
   private currentJobId: number;
   private currentApplicationId: number;
-  private currentBookmarkId: number;
 
   constructor() {
     this.users = new Map();
     this.jobs = new Map();
     this.applications = new Map();
-    this.bookmarks = new Map();
     this.currentUserId = 1;
     this.currentJobId = 1;
     this.currentApplicationId = 1;
-    this.currentBookmarkId = 1;
   }
 
   // User methods
@@ -205,34 +201,6 @@ export class MemStorage implements IStorage {
     const updatedApplication = { ...application, ...updates };
     this.applications.set(id, updatedApplication);
     return updatedApplication;
-  }
-
-  // Bookmark methods
-  async getBookmarksByUser(userId: number): Promise<number[]> {
-    const bookmarks = Array.from(this.bookmarks.values())
-      .filter(bookmark => bookmark.userId === userId);
-    return bookmarks.map(bookmark => bookmark.jobId);
-  }
-
-  async isBookmarked(userId: number, jobId: number): Promise<boolean> {
-    const key = `${userId}-${jobId}`;
-    return this.bookmarks.has(key);
-  }
-
-  async addBookmark(insertBookmark: InsertBookmark): Promise<Bookmark> {
-    const key = `${insertBookmark.userId}-${insertBookmark.jobId}`;
-    const bookmark: Bookmark = {
-      id: this.currentBookmarkId++,
-      ...insertBookmark,
-      createdAt: new Date()
-    };
-    this.bookmarks.set(key, bookmark);
-    return bookmark;
-  }
-
-  async removeBookmark(userId: number, jobId: number): Promise<boolean> {
-    const key = `${userId}-${jobId}`;
-    return this.bookmarks.delete(key);
   }
 }
 

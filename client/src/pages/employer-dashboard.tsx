@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/components/auth-provider";
 import { Link, useLocation } from "wouter";
@@ -8,10 +8,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import {
   Dialog,
   DialogContent,
@@ -25,7 +21,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
@@ -36,7 +31,6 @@ import {
   Clock, 
   MapPin, 
   Eye,
-  EyeOff,
   Edit,
   Trash2,
   MoreVertical,
@@ -45,24 +39,13 @@ import {
   UserCheck,
   UserX,
   TrendingUp,
-  FileText,
-  CheckCircle,
-  XCircle,
-  Settings,
-  Power,
-  PowerOff
+  FileText
 } from "lucide-react";
-import { formatSalary, formatRelativeTime, MOROCCAN_CITIES, JOB_CATEGORIES, JOB_TYPES } from "@/lib/constants";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { insertJobSchema } from "@shared/schema";
-import { z } from "zod";
+import { formatSalary, formatRelativeTime } from "@/lib/constants";
 
 interface ApplicationWithJob extends Application {
   job?: Job;
 }
-
-type EditJobForm = z.infer<typeof insertJobSchema>;
 
 export default function EmployerDashboard() {
   const { user } = useAuth();
@@ -73,8 +56,6 @@ export default function EmployerDashboard() {
   const [jobToDelete, setJobToDelete] = useState<Job | null>(null);
   const [selectedJobForApplications, setSelectedJobForApplications] = useState<Job | null>(null);
   const [showApplicationsModal, setShowApplicationsModal] = useState(false);
-  const [editingJob, setEditingJob] = useState<Job | null>(null);
-  const [showEditModal, setShowEditModal] = useState(false);
 
   // Redirect if not authenticated or not an employer
   if (!user || user.role !== "employer") {
@@ -152,92 +133,6 @@ export default function EmployerDashboard() {
       });
     },
   });
-
-  // Toggle job status mutation
-  const toggleJobStatusMutation = useMutation({
-    mutationFn: async ({ jobId, isActive }: { jobId: number; isActive: boolean }) => {
-      const response = await apiRequest("PUT", `/api/jobs/${jobId}`, { isActive });
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/employer/jobs"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/jobs"] });
-      toast({
-        title: "Job status updated",
-        description: "The job status has been changed successfully.",
-      });
-    },
-    onError: (error: any) => {
-      toast({
-        title: "Failed to update job status",
-        description: error.message || "An error occurred while updating the job status.",
-        variant: "destructive",
-      });
-    },
-  });
-
-  // Edit job form setup
-  const editForm = useForm<EditJobForm>({
-    resolver: zodResolver(insertJobSchema),
-    defaultValues: {
-      title: "",
-      description: "",
-      company: "",
-      location: "",
-      category: "",
-      type: "",
-      salaryMin: null,
-      salaryMax: null,
-      skills: [],
-    },
-  });
-
-  // Reset form when editing job changes
-  React.useEffect(() => {
-    if (editingJob) {
-      editForm.reset({
-        title: editingJob.title,
-        description: editingJob.description,
-        company: editingJob.company,
-        location: editingJob.location,
-        category: editingJob.category,
-        type: editingJob.type,
-        salaryMin: editingJob.salaryMin,
-        salaryMax: editingJob.salaryMax,
-        skills: editingJob.skills || [],
-      });
-    }
-  }, [editingJob, editForm]);
-
-  // Edit job mutation
-  const editJobMutation = useMutation({
-    mutationFn: async (data: EditJobForm) => {
-      if (!editingJob) throw new Error("No job selected for editing");
-      const response = await apiRequest("PUT", `/api/jobs/${editingJob.id}`, data);
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/employer/jobs"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/jobs"] });
-      setEditingJob(null);
-      setShowEditModal(false);
-      toast({
-        title: "Job updated successfully",
-        description: "The job has been updated with the new information.",
-      });
-    },
-    onError: (error: any) => {
-      toast({
-        title: "Failed to update job",
-        description: error.message || "An error occurred while updating the job.",
-        variant: "destructive",
-      });
-    },
-  });
-
-  const onEditSubmit = (data: EditJobForm) => {
-    editJobMutation.mutate(data);
-  };
 
   const filteredJobs = jobs.filter(job => {
     switch (selectedTab) {
@@ -417,15 +312,11 @@ export default function EmployerDashboard() {
                         <div key={job.id} className="border border-gray-200 rounded-lg p-6">
                           <div className="flex items-start justify-between">
                             <div className="flex-1">
-                              <div className="flex items-center justify-between mb-2">
-                                <div className="flex items-center space-x-3">
-                                  <h4 className="text-lg font-semibold text-gray-900">{job.title}</h4>
-                                  <Badge className={job.isActive ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-800"}>
-                                    {job.isActive ? "Active" : "Inactive"}
-                                  </Badge>
-                                </div>
-                                
-
+                              <div className="flex items-center space-x-3 mb-2">
+                                <h4 className="text-lg font-semibold text-gray-900">{job.title}</h4>
+                                <Badge className={job.isActive ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-800"}>
+                                  {job.isActive ? "Active" : "Inactive"}
+                                </Badge>
                               </div>
                               
                               <div className="flex items-center space-x-6 text-sm text-gray-600 mb-3">
@@ -503,7 +394,35 @@ export default function EmployerDashboard() {
                                           <Badge className={getStatusColor(application.status!)}>
                                             {application.status}
                                           </Badge>
-
+                                          {application.status === "pending" && (
+                                            <DropdownMenu>
+                                              <DropdownMenuTrigger asChild>
+                                                <Button variant="ghost" size="sm">
+                                                  <MoreVertical className="w-4 h-4" />
+                                                </Button>
+                                              </DropdownMenuTrigger>
+                                              <DropdownMenuContent align="end">
+                                                <DropdownMenuItem
+                                                  onClick={() => handleUpdateApplicationStatus(application.id, "reviewed")}
+                                                >
+                                                  <Eye className="w-4 h-4 mr-2" />
+                                                  Mark as Reviewed
+                                                </DropdownMenuItem>
+                                                <DropdownMenuItem
+                                                  onClick={() => handleUpdateApplicationStatus(application.id, "accepted")}
+                                                >
+                                                  <UserCheck className="w-4 h-4 mr-2" />
+                                                  Accept
+                                                </DropdownMenuItem>
+                                                <DropdownMenuItem
+                                                  onClick={() => handleUpdateApplicationStatus(application.id, "rejected")}
+                                                >
+                                                  <UserX className="w-4 h-4 mr-2" />
+                                                  Reject
+                                                </DropdownMenuItem>
+                                              </DropdownMenuContent>
+                                            </DropdownMenu>
+                                          )}
                                         </div>
                                       </div>
                                     ))}
@@ -512,58 +431,27 @@ export default function EmployerDashboard() {
                               )}
                             </div>
                             
-                            <div className="ml-6 flex items-start justify-between">
-                              <div className="text-right">
-                                <div className="text-lg font-semibold moroccan-red mb-2">
-                                  {formatSalary(job.salaryMin ?? undefined, job.salaryMax ?? undefined)}
-                                </div>
+                            <div className="ml-6 text-right">
+                              <div className="text-lg font-semibold moroccan-red mb-2">
+                                {formatSalary(job.salaryMin, job.salaryMax)}
                               </div>
-                              <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                  <Button variant="ghost" size="sm">
-                                    <MoreVertical className="w-4 h-4" />
-                                  </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end">
-                                  <DropdownMenuItem onClick={() => {
-                                    setEditingJob(job);
-                                    setShowEditModal(true);
-                                  }}>
-                                    <Edit className="w-4 h-4 mr-2" />
-                                    Edit Job
-                                  </DropdownMenuItem>
-                                  <DropdownMenuItem onClick={() => deleteJobMutation.mutate(job.id)}>
-                                    <Trash2 className="w-4 h-4 mr-2" />
-                                    Delete Job
-                                  </DropdownMenuItem>
-                                  <DropdownMenuSeparator />
-                                  <DropdownMenuItem onClick={() => {
-                                    setSelectedJobForApplications(job);
-                                    setShowApplicationsModal(true);
-                                  }}>
-                                    <Users className="w-4 h-4 mr-2" />
-                                    View Applications
-                                  </DropdownMenuItem>
-                                  <DropdownMenuItem onClick={() => 
-                                    toggleJobStatusMutation.mutate({ 
-                                      jobId: job.id, 
-                                      isActive: !job.isActive 
-                                    })
-                                  }>
-                                    {job.isActive ? (
-                                      <>
-                                        <EyeOff className="w-4 h-4 mr-2" />
-                                        Mark as Inactive
-                                      </>
-                                    ) : (
-                                      <>
-                                        <Eye className="w-4 h-4 mr-2" />
-                                        Mark as Active
-                                      </>
-                                    )}
-                                  </DropdownMenuItem>
-                                </DropdownMenuContent>
-                              </DropdownMenu>
+                              <div className="flex items-center space-x-2">
+                                <Button 
+                                  variant="outline" 
+                                  size="sm"
+                                  onClick={() => setLocation(`/employer/edit-job/${job.id}`)}
+                                >
+                                  <Edit className="w-4 h-4" />
+                                </Button>
+                                <Button 
+                                  variant="outline" 
+                                  size="sm"
+                                  onClick={() => handleDeleteJob(job)}
+                                  className="text-red-600 hover:text-red-700"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </Button>
+                              </div>
                             </div>
                           </div>
                         </div>
@@ -592,8 +480,7 @@ export default function EmployerDashboard() {
           </div>
         </div>
 
-      {/* Applications Details Modal */}
-      {selectedJobForApplications && (
+        {/* Applications Details Modal */}
         <Dialog open={showApplicationsModal} onOpenChange={setShowApplicationsModal}>
           <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
             <DialogHeader>
@@ -603,13 +490,14 @@ export default function EmployerDashboard() {
               </DialogDescription>
             </DialogHeader>
             
-            <div className="space-y-4">
-              {allApplications.filter(app => app.jobId === selectedJobForApplications.id).length > 0 ? (
-                <div className="space-y-4">
-                  {allApplications
-                    .filter(app => app.jobId === selectedJobForApplications.id)
-                    .map((application) => (
-                      <Card key={application.id} className="border">
+            {selectedJobForApplications && (
+              <div className="space-y-4">
+                {allApplications.filter(app => app.jobId === selectedJobForApplications.id).length > 0 ? (
+                  <div className="space-y-4">
+                    {allApplications
+                      .filter(app => app.jobId === selectedJobForApplications.id)
+                      .map((application) => (
+                        <Card key={application.id} className="border">
                           <CardContent className="p-6">
                             <div className="flex items-start justify-between">
                               <div className="flex-1">
@@ -690,11 +578,13 @@ export default function EmployerDashboard() {
                                         <DropdownMenuItem
                                           onClick={() => handleUpdateApplicationStatus(application.id, "accepted")}
                                         >
+                                          <CheckCircle className="w-4 h-4 mr-2" />
                                           Accept Application
                                         </DropdownMenuItem>
                                         <DropdownMenuItem
                                           onClick={() => handleUpdateApplicationStatus(application.id, "rejected")}
                                         >
+                                          <XCircle className="w-4 h-4 mr-2" />
                                           Reject Application
                                         </DropdownMenuItem>
                                       </DropdownMenuContent>
@@ -719,6 +609,7 @@ export default function EmployerDashboard() {
                   </div>
                 )}
               </div>
+            )}
             
             <DialogFooter>
               <Button variant="outline" onClick={() => setShowApplicationsModal(false)}>
@@ -727,10 +618,8 @@ export default function EmployerDashboard() {
             </DialogFooter>
           </DialogContent>
         </Dialog>
-      )}
 
-      {/* Delete Confirmation Dialog */}
-      {jobToDelete && (
+        {/* Delete Confirmation Dialog */}
         <Dialog open={!!jobToDelete} onOpenChange={() => setJobToDelete(null)}>
           <DialogContent>
             <DialogHeader>
@@ -753,209 +642,6 @@ export default function EmployerDashboard() {
             </DialogFooter>
           </DialogContent>
         </Dialog>
-      )}
-
-      {/* Edit Job Modal */}
-      {editingJob && (
-        <Dialog open={showEditModal} onOpenChange={setShowEditModal}>
-          <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle>Edit Job: {editingJob.title}</DialogTitle>
-              <DialogDescription>
-                Update the job details below to modify the job posting.
-              </DialogDescription>
-            </DialogHeader>
-            
-            <Form {...editForm}>
-              <form onSubmit={editForm.handleSubmit(onEditSubmit)} className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <FormField
-                    control={editForm.control}
-                    name="title"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Job Title</FormLabel>
-                        <FormControl>
-                          <Input placeholder="e.g. Senior Frontend Developer" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  
-                  <FormField
-                    control={editForm.control}
-                    name="company"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Company</FormLabel>
-                        <FormControl>
-                          <Input placeholder="Company name" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-
-                <FormField
-                  control={editForm.control}
-                  name="description"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Job Description</FormLabel>
-                      <FormControl>
-                        <Textarea 
-                          placeholder="Describe the role, responsibilities, and requirements..."
-                          className="min-h-[120px]"
-                          {...field} 
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <div className="grid grid-cols-2 gap-4">
-                  <FormField
-                    control={editForm.control}
-                    name="location"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Location</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Select location" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            {MOROCCAN_CITIES.map((city) => (
-                              <SelectItem key={city} value={city}>
-                                {city}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={editForm.control}
-                    name="category"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Category</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Select category" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            {JOB_CATEGORIES.map((category) => (
-                              <SelectItem key={category} value={category}>
-                                {category}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-
-                <div className="grid grid-cols-3 gap-4">
-                  <FormField
-                    control={editForm.control}
-                    name="type"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Job Type</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Select type" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            {JOB_TYPES.map((type) => (
-                              <SelectItem key={type} value={type}>
-                                {type}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={editForm.control}
-                    name="salaryMin"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Min Salary (MAD)</FormLabel>
-                        <FormControl>
-                          <Input 
-                            type="number" 
-                            placeholder="8000"
-                            value={field.value || ""}
-                            onChange={(e) => field.onChange(e.target.value ? Number(e.target.value) : null)}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={editForm.control}
-                    name="salaryMax"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Max Salary (MAD)</FormLabel>
-                        <FormControl>
-                          <Input 
-                            type="number" 
-                            placeholder="15000"
-                            value={field.value || ""}
-                            onChange={(e) => field.onChange(e.target.value ? Number(e.target.value) : null)}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-
-                <DialogFooter>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => {
-                      setShowEditModal(false);
-                      setEditingJob(null);
-                    }}
-                  >
-                    Cancel
-                  </Button>
-                  <Button 
-                    type="submit"
-                    disabled={editJobMutation.isPending}
-                  >
-                    {editJobMutation.isPending ? "Updating..." : "Update Job"}
-                  </Button>
-                </DialogFooter>
-              </form>
-            </Form>
-          </DialogContent>
-        </Dialog>
-      )}
       </div>
     </div>
   );
