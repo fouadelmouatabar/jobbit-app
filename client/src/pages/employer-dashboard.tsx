@@ -427,7 +427,11 @@ export default function EmployerDashboard() {
                                 {formatSalary(job.salaryMin, job.salaryMax)}
                               </div>
                               <div className="flex items-center space-x-2">
-                                <Button variant="outline" size="sm">
+                                <Button 
+                                  variant="outline" 
+                                  size="sm"
+                                  onClick={() => setLocation(`/employer/edit-job/${job.id}`)}
+                                >
                                   <Edit className="w-4 h-4" />
                                 </Button>
                                 <Button 

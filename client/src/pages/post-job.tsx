@@ -77,17 +77,18 @@ export default function PostJob() {
   // Populate form with existing job data when editing
   useEffect(() => {
     if (existingJob && isEditing) {
+      const job = existingJob as any;
       form.reset({
-        title: existingJob.title || "",
-        description: existingJob.description || "",
-        company: existingJob.company || "",
-        location: existingJob.location || "",
-        category: existingJob.category || "",
-        type: existingJob.type || "",
-        salaryMin: existingJob.salaryMin || 5000,
-        salaryMax: existingJob.salaryMax || 15000,
-        skills: existingJob.skills || [],
-        isActive: existingJob.isActive ?? true,
+        title: job.title || "",
+        description: job.description || "",
+        company: job.company || "",
+        location: job.location || "",
+        category: job.category || "",
+        type: job.type || "",
+        salaryMin: job.salaryMin || 5000,
+        salaryMax: job.salaryMax || 15000,
+        skills: job.skills || [],
+        isActive: job.isActive ?? true,
       });
     }
   }, [existingJob, isEditing, form]);
@@ -211,7 +212,10 @@ export default function PostJob() {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div>
                   <Label htmlFor="location">Location *</Label>
-                  <Select onValueChange={(value) => form.setValue("location", value)}>
+                  <Select 
+                    value={form.watch("location")} 
+                    onValueChange={(value) => form.setValue("location", value)}
+                  >
                     <SelectTrigger>
                       <SelectValue placeholder="Select location" />
                     </SelectTrigger>
@@ -232,7 +236,10 @@ export default function PostJob() {
 
                 <div>
                   <Label htmlFor="category">Category *</Label>
-                  <Select onValueChange={(value) => form.setValue("category", value)}>
+                  <Select 
+                    value={form.watch("category")} 
+                    onValueChange={(value) => form.setValue("category", value)}
+                  >
                     <SelectTrigger>
                       <SelectValue placeholder="Select category" />
                     </SelectTrigger>
@@ -253,7 +260,10 @@ export default function PostJob() {
 
                 <div>
                   <Label htmlFor="type">Job Type *</Label>
-                  <Select onValueChange={(value) => form.setValue("type", value)}>
+                  <Select 
+                    value={form.watch("type")} 
+                    onValueChange={(value) => form.setValue("type", value)}
+                  >
                     <SelectTrigger>
                       <SelectValue placeholder="Select job type" />
                     </SelectTrigger>
@@ -396,7 +406,9 @@ export default function PostJob() {
                   disabled={jobMutation.isPending}
                 >
                   <Save className="w-4 h-4 mr-2" />
-                  {jobMutation.isPending ? "Posting Job..." : "Post Job"}
+                  {jobMutation.isPending 
+                    ? (isEditing ? "Updating Job..." : "Posting Job...") 
+                    : (isEditing ? "Update Job" : "Post Job")}
                 </Button>
                 <Button
                   type="button"
