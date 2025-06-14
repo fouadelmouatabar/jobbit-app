@@ -119,8 +119,8 @@ export class MemStorage implements IStorage {
     if (filters?.salaryRange && filters.salaryRange !== "Any Salary") {
       const [min, max] = this.parseSalaryRange(filters.salaryRange);
       jobs = jobs.filter(job => {
-        if (!job.salaryMin || !job.salaryMax) return false;
-        return job.salaryMin >= min && job.salaryMax <= max;
+        if (!job.averageSalary) return false;
+        return job.averageSalary >= min && job.averageSalary <= max;
       });
     }
 

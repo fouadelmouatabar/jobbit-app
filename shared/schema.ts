@@ -28,8 +28,7 @@ export const jobs = pgTable("jobs", {
   location: text("location").notNull(),
   category: text("category").notNull(),
   type: text("type").notNull(), // 'full-time', 'part-time', 'contract'
-  salaryMin: integer("salary_min"),
-  salaryMax: integer("salary_max"),
+  averageSalary: integer("average_salary"),
   skills: text("skills").array(),
   employerId: integer("employer_id").notNull(),
   isActive: boolean("is_active").default(true),
