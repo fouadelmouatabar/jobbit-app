@@ -8,7 +8,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { User, LogOut, Settings, Briefcase } from "lucide-react";
+import { User, LogOut, Settings, Briefcase, Plus } from "lucide-react";
 
 export function Navigation() {
   const [location] = useLocation();
@@ -69,7 +69,16 @@ export function Navigation() {
           
           <div className="flex items-center space-x-4">
             {isAuthenticated && user ? (
-              <DropdownMenu>
+              <>
+                {user.role === "employer" && (
+                  <Link href="/employer/post-job">
+                    <Button className="bg-primary text-white hover:bg-blue-700">
+                      <Plus className="w-4 h-4 mr-2" />
+                      Post Job
+                    </Button>
+                  </Link>
+                )}
+                <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" className="relative h-8 w-8 rounded-full">
                     <Avatar className="h-8 w-8">
@@ -119,7 +128,8 @@ export function Navigation() {
                     Log out
                   </DropdownMenuItem>
                 </DropdownMenuContent>
-              </DropdownMenu>
+                </DropdownMenu>
+              </>
             ) : (
               <>
                 <Link href="/login">
