@@ -243,67 +243,65 @@ export default function Profile() {
                 </div>
               </div>
 
-              {user.role === "job_seeker" && (
-                <div>
-                  <Label htmlFor="location">Location</Label>
-                  <Popover open={openLocation} onOpenChange={setOpenLocation}>
-                    <PopoverTrigger asChild>
-                      <Button
-                        variant="outline"
-                        role="combobox"
-                        aria-expanded={openLocation}
-                        className="w-full justify-between mt-1"
-                      >
-                        {form.watch("location") || "Select your location"}
-                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                      </Button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-full p-0" align="start">
-                      <Command>
-                        <CommandInput placeholder="Search location..." />
-                        <CommandEmpty>No location found.</CommandEmpty>
-                        <CommandList>
-                          <CommandGroup>
-                            {MOROCCAN_CITIES.map((city) => (
-                              <CommandItem
-                                key={city}
-                                value={city}
-                                onSelect={(currentValue) => {
-                                  form.setValue("location", currentValue === form.watch("location") ? "" : currentValue);
-                                  setOpenLocation(false);
-                                }}
-                              >
-                                <Check
-                                  className={cn(
-                                    "mr-2 h-4 w-4",
-                                    form.watch("location") === city ? "opacity-100" : "opacity-0"
-                                  )}
-                                />
-                                {city}
-                              </CommandItem>
-                            ))}
-                          </CommandGroup>
-                        </CommandList>
-                      </Command>
-                    </PopoverContent>
-                  </Popover>
-                </div>
-              )}
-
-              <div>
-                <Label htmlFor="bio">Bio</Label>
-                <Textarea
-                  id="bio"
-                  {...form.register("bio")}
-                  className="mt-1"
-                  rows={4}
-                  placeholder="Tell us about yourself..."
-                />
-              </div>
-
               {/* Job Seeker Specific Fields */}
               {user.role === "job_seeker" && (
                 <>
+                  <div>
+                    <Label htmlFor="location">Location</Label>
+                    <Popover open={openLocation} onOpenChange={setOpenLocation}>
+                      <PopoverTrigger asChild>
+                        <Button
+                          variant="outline"
+                          role="combobox"
+                          aria-expanded={openLocation}
+                          className="w-full justify-between mt-1"
+                        >
+                          {form.watch("location") || "Select your location"}
+                          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                        </Button>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-full p-0" align="start">
+                        <Command>
+                          <CommandInput placeholder="Search location..." />
+                          <CommandEmpty>No location found.</CommandEmpty>
+                          <CommandList>
+                            <CommandGroup>
+                              {MOROCCAN_CITIES.map((city) => (
+                                <CommandItem
+                                  key={city}
+                                  value={city}
+                                  onSelect={(currentValue) => {
+                                    form.setValue("location", currentValue === form.watch("location") ? "" : currentValue);
+                                    setOpenLocation(false);
+                                  }}
+                                >
+                                  <Check
+                                    className={cn(
+                                      "mr-2 h-4 w-4",
+                                      form.watch("location") === city ? "opacity-100" : "opacity-0"
+                                    )}
+                                  />
+                                  {city}
+                                </CommandItem>
+                              ))}
+                            </CommandGroup>
+                          </CommandList>
+                        </Command>
+                      </PopoverContent>
+                    </Popover>
+                  </div>
+
+                  <div>
+                    <Label htmlFor="bio">Bio</Label>
+                    <Textarea
+                      id="bio"
+                      {...form.register("bio")}
+                      className="mt-1"
+                      rows={4}
+                      placeholder="Tell us about yourself..."
+                    />
+                  </div>
+
                   <div>
                     <Label htmlFor="experience">Work Experience</Label>
                     <Textarea
