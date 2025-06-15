@@ -640,9 +640,46 @@ export default function EmployerDashboard() {
                               </div>
                               
                               <div className="flex flex-col items-end space-y-2">
-                                <Badge className={getStatusColor(application.status || "pending")}>
-                                  {application.status || "pending"}
-                                </Badge>
+                                <div className="flex items-center space-x-2">
+                                  <Badge className={getStatusColor(application.status || "pending")}>
+                                    {application.status || "pending"}
+                                  </Badge>
+                                  
+                                  <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                      <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                                        <MoreVertical className="w-4 h-4" />
+                                      </Button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent align="end">
+                                      {application.status !== "pending" && (
+                                        <DropdownMenuItem
+                                          onClick={() => handleUpdateApplicationStatus(application.id, "pending")}
+                                        >
+                                          <Clock className="w-4 h-4 mr-2" />
+                                          Mark as Pending
+                                        </DropdownMenuItem>
+                                      )}
+
+                                      {application.status !== "accepted" && (
+                                        <DropdownMenuItem
+                                          onClick={() => handleUpdateApplicationStatus(application.id, "accepted")}
+                                        >
+                                          <CheckCircle className="w-4 h-4 mr-2" />
+                                          Accept Application
+                                        </DropdownMenuItem>
+                                      )}
+                                      {application.status !== "rejected" && (
+                                        <DropdownMenuItem
+                                          onClick={() => handleUpdateApplicationStatus(application.id, "rejected")}
+                                        >
+                                          <XCircle className="w-4 h-4 mr-2" />
+                                          Reject Application
+                                        </DropdownMenuItem>
+                                      )}
+                                    </DropdownMenuContent>
+                                  </DropdownMenu>
+                                </div>
                                 
                                 <p className="text-sm text-gray-500">
                                   Applied {application.createdAt ? formatRelativeTime(application.createdAt) : "Unknown"}
@@ -667,42 +704,6 @@ export default function EmployerDashboard() {
                                   Download CV
                                 </Button>
                               )}
-                              
-                              <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                  <Button variant="outline" size="sm">
-                                    Change Status
-                                    <MoreVertical className="w-4 h-4 ml-1" />
-                                  </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent align="start">
-                                  {application.status !== "pending" && (
-                                    <DropdownMenuItem
-                                      onClick={() => handleUpdateApplicationStatus(application.id, "pending")}
-                                    >
-                                      <Clock className="w-4 h-4 mr-2" />
-                                      Mark as Pending
-                                    </DropdownMenuItem>
-                                  )}
-
-                                  {application.status !== "accepted" && (
-                                    <DropdownMenuItem
-                                      onClick={() => handleUpdateApplicationStatus(application.id, "accepted")}
-                                    >
-                                      <CheckCircle className="w-4 h-4 mr-2" />
-                                      Accept Application
-                                    </DropdownMenuItem>
-                                  )}
-                                  {application.status !== "rejected" && (
-                                    <DropdownMenuItem
-                                      onClick={() => handleUpdateApplicationStatus(application.id, "rejected")}
-                                    >
-                                      <XCircle className="w-4 h-4 mr-2" />
-                                      Reject Application
-                                    </DropdownMenuItem>
-                                  )}
-                                </DropdownMenuContent>
-                              </DropdownMenu>
                             </div>
                           </CardContent>
                         </Card>
