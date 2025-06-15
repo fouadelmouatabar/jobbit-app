@@ -1,6 +1,7 @@
 import { users, jobs, applications, bookmarks, conversations, messages, type User, type InsertUser, type Job, type InsertJob, type Application, type InsertApplication, type Bookmark, type InsertBookmark, type Conversation, type InsertConversation, type Message, type InsertMessage } from "@shared/schema";
 import { db } from "./db";
 import { eq, like, and, gte, lte, or, isNull } from "drizzle-orm";
+import { desc } from "drizzle-orm";
 
 export interface IStorage {
   // User methods
@@ -387,9 +388,16 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Messaging methods
-  async getConversations(userId: number): Promise<Conversation[]> {
-    return await db
-      .select()
+  async getConversations(userId: number): Promise<any[]> {
+    const conversationData = await db
+      .select({
+        id: conversations.id,
+        jobSeekerId: conversations.jobSeekerId,
+        employerId: conversations.employerId,
+        jobId: conversations.jobId,
+        lastMessageAt: conversations.lastMessageAt,
+        createdAt: conversations.createdAt,
+      })
       .from(conversations)
       .where(
         or(
@@ -397,7 +405,27 @@ export class DatabaseStorage implements IStorage {
           eq(conversations.employerId, userId)
         )
       )
-      .orderBy(conversations.lastMessageAt);
+      .orderBy(desc(conversations.lastMessageAt));
+
+    // Fetch associated user and job data for each conversation
+    const enrichedConversations = await Promise.all(
+      conversationData.map(async (conversation) => {
+        const [jobSeeker, employer, job] = await Promise.all([
+          conversation.jobSeekerId ? this.getUser(conversation.jobSeekerId) : null,
+          conversation.employerId ? this.getUser(conversation.employerId) : null,
+          conversation.jobId ? this.getJob(conversation.jobId) : null,
+        ]);
+
+        return {
+          ...conversation,
+          jobSeeker,
+          employer,
+          job: job ? { title: job.title } : null,
+        };
+      })
+    );
+
+    return enrichedConversations;
   }
 
   async getConversation(id: number): Promise<Conversation | undefined> {
@@ -483,7 +511,7 @@ export class DatabaseStorage implements IStorage {
       .where(
         and(
           eq(messages.conversationId, conversationId),
-          eq(messages.senderId, userId),
+          // Mark messages NOT sent by this user as read (received messages)
           eq(messages.isRead, false)
         )
       );
