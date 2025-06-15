@@ -268,20 +268,6 @@ export default function JobSeekerDashboard() {
                 </CardContent>
               </Card>
               
-              <Card className="bg-green-50">
-                <CardContent className="p-6">
-                  <div className="flex items-center">
-                    <div className="p-3 bg-green-100 rounded-full">
-                      <Heart className="w-6 h-6 text-green-600" />
-                    </div>
-                    <div className="ml-4">
-                      <p className="text-sm text-gray-600">Saved Jobs</p>
-                      <p className="text-2xl font-bold text-green-600">{bookmarkedJobs.length}</p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-              
               <Card className="bg-purple-50">
                 <CardContent className="p-6">
                   <div className="flex items-center">
@@ -291,6 +277,20 @@ export default function JobSeekerDashboard() {
                     <div className="ml-4">
                       <p className="text-sm text-gray-600">Accepted</p>
                       <p className="text-2xl font-bold text-purple-600">{applications.filter(app => app.status === "accepted").length}</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+              
+              <Card className="bg-green-50">
+                <CardContent className="p-6">
+                  <div className="flex items-center">
+                    <div className="p-3 bg-green-100 rounded-full">
+                      <Heart className="w-6 h-6 text-green-600" />
+                    </div>
+                    <div className="ml-4">
+                      <p className="text-sm text-gray-600">Saved Jobs</p>
+                      <p className="text-2xl font-bold text-green-600">{bookmarkedJobs.length}</p>
                     </div>
                   </div>
                 </CardContent>
