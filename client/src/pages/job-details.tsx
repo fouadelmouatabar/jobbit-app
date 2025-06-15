@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { 
   MapPin, 
   Clock, 
@@ -72,6 +73,33 @@ export default function JobDetails() {
       return;
     }
     bookmarkMutation.mutate(parseInt(id || "0"));
+  };
+
+  const getCompanyInitials = (companyName: string) => {
+    return companyName
+      .split(' ')
+      .map(word => word.charAt(0).toUpperCase())
+      .slice(0, 2)
+      .join('');
+  };
+
+  const getAvatarColor = (companyName: string) => {
+    const colors = [
+      'bg-blue-500',
+      'bg-green-500', 
+      'bg-purple-500',
+      'bg-orange-500',
+      'bg-pink-500',
+      'bg-indigo-500',
+      'bg-teal-500',
+      'bg-red-500'
+    ];
+    
+    let hash = 0;
+    for (let i = 0; i < companyName.length; i++) {
+      hash = companyName.charCodeAt(i) + ((hash << 5) - hash);
+    }
+    return colors[Math.abs(hash) % colors.length];
   };
 
   if (isLoading) {
@@ -306,11 +334,18 @@ export default function JobDetails() {
                 <CardTitle>Company Information</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div>
-                  <h4 className="font-medium text-gray-900">{job.company}</h4>
-                  <p className="text-sm text-gray-600 mt-1">
-                    {job.location}
-                  </p>
+                <div className="flex items-center space-x-4">
+                  <Avatar className="w-16 h-16">
+                    <AvatarFallback className={`${getAvatarColor(job.company)} text-white font-semibold text-lg`}>
+                      {getCompanyInitials(job.company)}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div>
+                    <h4 className="font-medium text-gray-900 text-lg">{job.company}</h4>
+                    <p className="text-sm text-gray-600 mt-1">
+                      {job.location}
+                    </p>
+                  </div>
                 </div>
                 <div className="space-y-2">
                   <div className="flex items-center text-sm">
