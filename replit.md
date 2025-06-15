@@ -153,6 +153,7 @@ Preferred communication style: Simple, everyday language.
 - June 15, 2025: Implemented comprehensive bookmark system allowing users to save jobs with bookmark icons in job cards and job details pages, saved jobs section in job seeker dashboard, and real-time bookmark status updates with toast notifications
 - June 15, 2025: Reorganized employer profile layout by placing phone number beside email address and company location beside company name for better field grouping
 - June 15, 2025: Removed bio field from employer profiles while keeping it available for job seekers to streamline employer profile interface
+- June 15, 2025: Added "More jobs like this" section at bottom of job details pages with similar job recommendations based on category and location, excluding current job from results
 
 ## Changelog
 
