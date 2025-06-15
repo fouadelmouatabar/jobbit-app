@@ -231,9 +231,7 @@ export default function Profile() {
                     </p>
                   )}
                 </div>
-              </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                   <Label htmlFor="phone">Phone Number</Label>
                   <Input
@@ -243,7 +241,9 @@ export default function Profile() {
                     placeholder="Enter your phone number"
                   />
                 </div>
+              </div>
 
+              {user.role === "job_seeker" && (
                 <div>
                   <Label htmlFor="location">Location</Label>
                   <Popover open={openLocation} onOpenChange={setOpenLocation}>
@@ -288,7 +288,7 @@ export default function Profile() {
                     </PopoverContent>
                   </Popover>
                 </div>
-              </div>
+              )}
 
               <div>
                 <Label htmlFor="bio">Bio</Label>
@@ -332,14 +332,61 @@ export default function Profile() {
               {/* Employer Specific Fields */}
               {user.role === "employer" && (
                 <>
-                  <div>
-                    <Label htmlFor="company">Company Name</Label>
-                    <Input
-                      id="company"
-                      {...form.register("company")}
-                      className="mt-1"
-                      placeholder="Enter your company name"
-                    />
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                      <Label htmlFor="company">Company Name</Label>
+                      <Input
+                        id="company"
+                        {...form.register("company")}
+                        className="mt-1"
+                        placeholder="Enter your company name"
+                      />
+                    </div>
+
+                    <div>
+                      <Label htmlFor="location">Company Location</Label>
+                      <Popover open={openLocation} onOpenChange={setOpenLocation}>
+                        <PopoverTrigger asChild>
+                          <Button
+                            variant="outline"
+                            role="combobox"
+                            aria-expanded={openLocation}
+                            className="w-full justify-between mt-1"
+                          >
+                            {form.watch("location") || "Select company location"}
+                            <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-full p-0" align="start">
+                          <Command>
+                            <CommandInput placeholder="Search location..." />
+                            <CommandEmpty>No location found.</CommandEmpty>
+                            <CommandList>
+                              <CommandGroup>
+                                {MOROCCAN_CITIES.map((city) => (
+                                  <CommandItem
+                                    key={city}
+                                    value={city}
+                                    onSelect={(currentValue) => {
+                                      form.setValue("location", currentValue === form.watch("location") ? "" : currentValue);
+                                      setOpenLocation(false);
+                                    }}
+                                  >
+                                    <Check
+                                      className={cn(
+                                        "mr-2 h-4 w-4",
+                                        form.watch("location") === city ? "opacity-100" : "opacity-0"
+                                      )}
+                                    />
+                                    {city}
+                                  </CommandItem>
+                                ))}
+                              </CommandGroup>
+                            </CommandList>
+                          </Command>
+                        </PopoverContent>
+                      </Popover>
+                    </div>
                   </div>
 
                   <div>
