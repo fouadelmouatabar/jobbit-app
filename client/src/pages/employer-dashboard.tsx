@@ -61,6 +61,7 @@ export default function EmployerDashboard() {
   const [jobToDelete, setJobToDelete] = useState<Job | null>(null);
   const [selectedJobForApplications, setSelectedJobForApplications] = useState<Job | null>(null);
   const [showApplicationsModal, setShowApplicationsModal] = useState(false);
+  const [applicationStatusFilter, setApplicationStatusFilter] = useState("all");
 
   // Redirect if not authenticated or not an employer
   if (!user || user.role !== "employer") {
@@ -378,6 +379,7 @@ export default function EmployerDashboard() {
                                   size="sm"
                                   onClick={() => {
                                     setSelectedJobForApplications(job);
+                                    setApplicationStatusFilter("all");
                                     setShowApplicationsModal(true);
                                   }}
                                 >
@@ -551,10 +553,53 @@ export default function EmployerDashboard() {
             
             {selectedJobForApplications && (
               <div className="space-y-4">
-                {allApplications.filter(app => app.jobId === selectedJobForApplications.id).length > 0 ? (
+                {/* Application Status Filters */}
+                <div className="flex space-x-2 mb-4">
+                  <Button
+                    variant={applicationStatusFilter === "all" ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setApplicationStatusFilter("all")}
+                  >
+                    All
+                  </Button>
+                  <Button
+                    variant={applicationStatusFilter === "pending" ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setApplicationStatusFilter("pending")}
+                  >
+                    Pending
+                  </Button>
+                  <Button
+                    variant={applicationStatusFilter === "reviewed" ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setApplicationStatusFilter("reviewed")}
+                  >
+                    Reviewed
+                  </Button>
+                  <Button
+                    variant={applicationStatusFilter === "accepted" ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setApplicationStatusFilter("accepted")}
+                  >
+                    Accepted
+                  </Button>
+                  <Button
+                    variant={applicationStatusFilter === "rejected" ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setApplicationStatusFilter("rejected")}
+                  >
+                    Rejected
+                  </Button>
+                </div>
+                
+                {allApplications
+                  .filter(app => app.jobId === selectedJobForApplications.id)
+                  .filter(app => applicationStatusFilter === "all" || (app.status || "pending") === applicationStatusFilter)
+                  .length > 0 ? (
                   <div className="space-y-4">
                     {allApplications
                       .filter(app => app.jobId === selectedJobForApplications.id)
+                      .filter(app => applicationStatusFilter === "all" || (app.status || "pending") === applicationStatusFilter)
                       .map((application) => (
                         <Card key={application.id} className="border">
                           <CardContent className="p-6">
