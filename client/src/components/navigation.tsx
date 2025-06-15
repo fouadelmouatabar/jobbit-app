@@ -54,15 +54,17 @@ export function Navigation() {
                     </span>
                   </Link>
                 )}
-                <Link href="/jobs">
-                  <span className={`px-3 py-2 text-sm font-medium transition-colors cursor-pointer ${
-                    location === "/jobs" 
-                      ? "text-primary" 
-                      : "text-gray-600 hover:text-primary"
-                  }`}>
-                    Find Jobs
-                  </span>
-                </Link>
+{!isAuthenticated && (
+                  <Link href="/jobs">
+                    <span className={`px-3 py-2 text-sm font-medium transition-colors cursor-pointer ${
+                      location === "/jobs" 
+                        ? "text-primary" 
+                        : "text-gray-600 hover:text-primary"
+                    }`}>
+                      Find Jobs
+                    </span>
+                  </Link>
+                )}
                 <Link href="/about">
                   <span className={`px-3 py-2 text-sm font-medium transition-colors cursor-pointer ${
                     location === "/about" 
