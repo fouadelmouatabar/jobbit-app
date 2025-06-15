@@ -27,8 +27,8 @@ import { MOROCCAN_CITIES, JOB_CATEGORIES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 const profileSchema = z.object({
-  firstName: z.string().min(2, "First name must be at least 2 characters"),
-  lastName: z.string().min(2, "Last name must be at least 2 characters"),
+  firstName: z.string().min(2, "First name must be at least 2 characters").optional(),
+  lastName: z.string().min(2, "Last name must be at least 2 characters").optional(),
   email: z.string().email("Invalid email address"),
   phone: z.string().optional(),
   location: z.string().optional(),
@@ -180,68 +180,182 @@ export default function Profile() {
 
           <CardContent className="p-8">
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-              {/* Basic Information */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <Label htmlFor="firstName">First Name *</Label>
-                  <Input
-                    id="firstName"
-                    {...form.register("firstName")}
-                    className="mt-1"
-                    placeholder="Enter your first name"
-                  />
-                  {form.formState.errors.firstName && (
-                    <p className="text-sm text-red-600 mt-1">
-                      {form.formState.errors.firstName.message}
-                    </p>
-                  )}
-                </div>
+              {/* Employer Company Information - Priority Section */}
+              {user.role === "employer" && (
+                <>
+                  <div className="border-b border-gray-200 pb-6">
+                    <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                      <Building className="w-5 h-5 mr-2" />
+                      Company Information
+                    </h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div>
+                        <Label htmlFor="company">Company Name *</Label>
+                        <Input
+                          id="company"
+                          {...form.register("company")}
+                          className="mt-1"
+                          placeholder="Enter your company name"
+                        />
+                        {form.formState.errors.company && (
+                          <p className="text-sm text-red-600 mt-1">
+                            {form.formState.errors.company.message}
+                          </p>
+                        )}
+                      </div>
 
-                <div>
-                  <Label htmlFor="lastName">Last Name *</Label>
-                  <Input
-                    id="lastName"
-                    {...form.register("lastName")}
-                    className="mt-1"
-                    placeholder="Enter your last name"
-                  />
-                  {form.formState.errors.lastName && (
-                    <p className="text-sm text-red-600 mt-1">
-                      {form.formState.errors.lastName.message}
-                    </p>
-                  )}
-                </div>
+                      <div>
+                        <Label htmlFor="location">Company Location *</Label>
+                        <Popover open={openLocation} onOpenChange={setOpenLocation}>
+                          <PopoverTrigger asChild>
+                            <Button
+                              variant="outline"
+                              role="combobox"
+                              aria-expanded={openLocation}
+                              className="w-full justify-between mt-1"
+                            >
+                              {form.watch("location") || "Select company location"}
+                              <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                            </Button>
+                          </PopoverTrigger>
+                          <PopoverContent className="w-full p-0" align="start">
+                            <Command>
+                              <CommandInput placeholder="Search location..." />
+                              <CommandEmpty>No location found.</CommandEmpty>
+                              <CommandList>
+                                <CommandGroup>
+                                  {MOROCCAN_CITIES.map((city) => (
+                                    <CommandItem
+                                      key={city}
+                                      value={city}
+                                      onSelect={(currentValue) => {
+                                        form.setValue("location", currentValue === form.watch("location") ? "" : currentValue);
+                                        setOpenLocation(false);
+                                      }}
+                                    >
+                                      <Check
+                                        className={cn(
+                                          "mr-2 h-4 w-4",
+                                          form.watch("location") === city ? "opacity-100" : "opacity-0"
+                                        )}
+                                      />
+                                      {city}
+                                    </CommandItem>
+                                  ))}
+                                </CommandGroup>
+                              </CommandList>
+                            </Command>
+                          </PopoverContent>
+                        </Popover>
+                      </div>
+                    </div>
+                  </div>
 
-                <div>
-                  <Label htmlFor="email">Email Address *</Label>
-                  <Input
-                    id="email"
-                    type="email"
-                    {...form.register("email")}
-                    className="mt-1"
-                    placeholder="Enter your email"
-                    disabled
-                  />
-                  <p className="text-xs text-gray-500 mt-1">
-                    Email cannot be changed after registration
-                  </p>
-                  {form.formState.errors.email && (
-                    <p className="text-sm text-red-600 mt-1">
-                      {form.formState.errors.email.message}
-                    </p>
-                  )}
-                </div>
+                  {/* Contact Information */}
+                  <div className="border-b border-gray-200 pb-6">
+                    <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                      <User className="w-5 h-5 mr-2" />
+                      Contact Information
+                    </h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div>
+                        <Label htmlFor="email">Email Address *</Label>
+                        <Input
+                          id="email"
+                          type="email"
+                          {...form.register("email")}
+                          className="mt-1"
+                          placeholder="Enter your email"
+                          disabled
+                        />
+                        <p className="text-xs text-gray-500 mt-1">
+                          Email cannot be changed after registration
+                        </p>
+                        {form.formState.errors.email && (
+                          <p className="text-sm text-red-600 mt-1">
+                            {form.formState.errors.email.message}
+                          </p>
+                        )}
+                      </div>
 
-                <div>
-                  <Label htmlFor="phone">Phone Number</Label>
-                  <Input
-                    id="phone"
-                    {...form.register("phone")}
-                    className="mt-1"
-                    placeholder="Enter your phone number"
-                  />
+                      <div>
+                        <Label htmlFor="phone">Phone Number</Label>
+                        <Input
+                          id="phone"
+                          {...form.register("phone")}
+                          className="mt-1"
+                          placeholder="Enter your phone number"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {/* Job Seeker Basic Information */}
+              {user.role === "job_seeker" && (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <Label htmlFor="firstName">First Name *</Label>
+                    <Input
+                      id="firstName"
+                      {...form.register("firstName")}
+                      className="mt-1"
+                      placeholder="Enter your first name"
+                    />
+                    {form.formState.errors.firstName && (
+                      <p className="text-sm text-red-600 mt-1">
+                        {form.formState.errors.firstName.message}
+                      </p>
+                    )}
+                  </div>
+
+                  <div>
+                    <Label htmlFor="lastName">Last Name *</Label>
+                    <Input
+                      id="lastName"
+                      {...form.register("lastName")}
+                      className="mt-1"
+                      placeholder="Enter your last name"
+                    />
+                    {form.formState.errors.lastName && (
+                      <p className="text-sm text-red-600 mt-1">
+                        {form.formState.errors.lastName.message}
+                      </p>
+                    )}
+                  </div>
+
+                  <div>
+                    <Label htmlFor="email">Email Address *</Label>
+                    <Input
+                      id="email"
+                      type="email"
+                      {...form.register("email")}
+                      className="mt-1"
+                      placeholder="Enter your email"
+                      disabled
+                    />
+                    <p className="text-xs text-gray-500 mt-1">
+                      Email cannot be changed after registration
+                    </p>
+                    {form.formState.errors.email && (
+                      <p className="text-sm text-red-600 mt-1">
+                        {form.formState.errors.email.message}
+                      </p>
+                    )}
+                  </div>
+
+                  <div>
+                    <Label htmlFor="phone">Phone Number</Label>
+                    <Input
+                      id="phone"
+                      {...form.register("phone")}
+                      className="mt-1"
+                      placeholder="Enter your phone number"
+                    />
+                  </div>
                 </div>
-              </div>
+              )}
 
               {/* Job Seeker Specific Fields */}
               {user.role === "job_seeker" && (
@@ -327,77 +441,18 @@ export default function Profile() {
                 </>
               )}
 
-              {/* Employer Specific Fields */}
+              {/* Employer Company Description */}
               {user.role === "employer" && (
-                <>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div>
-                      <Label htmlFor="company">Company Name</Label>
-                      <Input
-                        id="company"
-                        {...form.register("company")}
-                        className="mt-1"
-                        placeholder="Enter your company name"
-                      />
-                    </div>
-
-                    <div>
-                      <Label htmlFor="location">Company Location</Label>
-                      <Popover open={openLocation} onOpenChange={setOpenLocation}>
-                        <PopoverTrigger asChild>
-                          <Button
-                            variant="outline"
-                            role="combobox"
-                            aria-expanded={openLocation}
-                            className="w-full justify-between mt-1"
-                          >
-                            {form.watch("location") || "Select company location"}
-                            <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                          </Button>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-full p-0" align="start">
-                          <Command>
-                            <CommandInput placeholder="Search location..." />
-                            <CommandEmpty>No location found.</CommandEmpty>
-                            <CommandList>
-                              <CommandGroup>
-                                {MOROCCAN_CITIES.map((city) => (
-                                  <CommandItem
-                                    key={city}
-                                    value={city}
-                                    onSelect={(currentValue) => {
-                                      form.setValue("location", currentValue === form.watch("location") ? "" : currentValue);
-                                      setOpenLocation(false);
-                                    }}
-                                  >
-                                    <Check
-                                      className={cn(
-                                        "mr-2 h-4 w-4",
-                                        form.watch("location") === city ? "opacity-100" : "opacity-0"
-                                      )}
-                                    />
-                                    {city}
-                                  </CommandItem>
-                                ))}
-                              </CommandGroup>
-                            </CommandList>
-                          </Command>
-                        </PopoverContent>
-                      </Popover>
-                    </div>
-                  </div>
-
-                  <div>
-                    <Label htmlFor="companyDescription">Company Description</Label>
-                    <Textarea
-                      id="companyDescription"
-                      {...form.register("companyDescription")}
-                      className="mt-1"
-                      rows={4}
-                      placeholder="Describe your company, its mission, values, and what makes it a great place to work..."
-                    />
-                  </div>
-                </>
+                <div>
+                  <Label htmlFor="companyDescription">Company Description</Label>
+                  <Textarea
+                    id="companyDescription"
+                    {...form.register("companyDescription")}
+                    className="mt-1"
+                    rows={4}
+                    placeholder="Describe your company, its mission, values, and what makes it a great place to work..."
+                  />
+                </div>
               )}
 
               {profileMutation.error && (
