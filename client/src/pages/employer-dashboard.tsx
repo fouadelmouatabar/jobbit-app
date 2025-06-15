@@ -359,7 +359,7 @@ export default function EmployerDashboard() {
                                 </span>
                               </div>
                               
-                              <div className="text-lg font-semibold text-primary mb-3">
+                              <div className="text-lg font-semibold mb-3" style={{ color: 'var(--moroccan-red)' }}>
                                 {formatSalary(job.averageSalary)}
                               </div>
                               
