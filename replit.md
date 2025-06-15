@@ -172,6 +172,8 @@ Preferred communication style: Simple, everyday language.
 - June 15, 2025: Updated footer branding by replacing Twitter icon with X icon using custom SVG component
 - June 15, 2025: Modified routing to show Find Jobs page as home page for authenticated users while keeping marketing home page for visitors
 - June 15, 2025: Removed "Find Jobs" navigation link from header for authenticated users since they now have jobs page as their default landing page
+- June 15, 2025: Implemented comprehensive in-app messaging system with conversation-based chat interface, database schema for conversations and messages, and API endpoints for real-time communication between employers and job seekers
+- June 15, 2025: Added "Contact Employer" button to accepted applications in job seeker dashboard, enabling direct communication with employers who have accepted their applications through the messaging system
 
 ## Changelog
 

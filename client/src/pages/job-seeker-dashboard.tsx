@@ -1,7 +1,7 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useAuth } from "@/components/auth-provider";
-import { Link, useLocation } from "wouter";
+import { Link, useLocation, useRouter } from "wouter";
 import { Application, Job } from "@shared/schema";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -523,6 +523,19 @@ export default function JobSeekerDashboard() {
                                 >
                                   <Undo2 className="w-3 h-3 mr-1" />
                                   Undo Application
+                                </Button>
+                              )}
+                              
+                              {application.status === "accepted" && (
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  className="mt-2 text-xs h-6 px-2 text-blue-600 border-blue-200 hover:bg-blue-50"
+                                  onClick={() => handleContactEmployer(application)}
+                                  disabled={createConversationMutation.isPending}
+                                >
+                                  <MessageCircle className="w-3 h-3 mr-1" />
+                                  Contact Employer
                                 </Button>
                               )}
                               
