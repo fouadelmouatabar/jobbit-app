@@ -465,7 +465,7 @@ export default function EmployerDashboard() {
                             <div className="ml-6 text-right">
                               <div className="flex items-center justify-end space-x-3">
                                 <div className="text-lg font-semibold moroccan-red">
-                                  {formatSalary(job.salaryMin, job.salaryMax)}
+                                  {formatSalary(job.averageSalary)}
                                 </div>
                                 <DropdownMenu>
                                   <DropdownMenuTrigger asChild>

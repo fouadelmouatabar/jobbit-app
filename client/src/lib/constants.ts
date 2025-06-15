@@ -46,7 +46,7 @@ export const APPLICATION_STATUS = {
 } as const;
 
 export const formatSalary = (averageSalary?: number | null) => {
-  if (!averageSalary) return "Salary not specified";
+  if (averageSalary === null || averageSalary === undefined || averageSalary <= 0) return "Salary not specified";
   return `${averageSalary.toLocaleString()} MAD/month`;
 };
 
