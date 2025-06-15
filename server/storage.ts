@@ -1,6 +1,6 @@
-import { users, jobs, applications, bookmarks, type User, type InsertUser, type Job, type InsertJob, type Application, type InsertApplication, type Bookmark, type InsertBookmark } from "@shared/schema";
+import { users, jobs, applications, bookmarks, conversations, messages, type User, type InsertUser, type Job, type InsertJob, type Application, type InsertApplication, type Bookmark, type InsertBookmark, type Conversation, type InsertConversation, type Message, type InsertMessage } from "@shared/schema";
 import { db } from "./db";
-import { eq, like, and, gte, lte } from "drizzle-orm";
+import { eq, like, and, gte, lte, or } from "drizzle-orm";
 
 export interface IStorage {
   // User methods
@@ -35,6 +35,16 @@ export interface IStorage {
   isBookmarked(userId: number, jobId: number): Promise<boolean>;
   addBookmark(bookmark: InsertBookmark): Promise<Bookmark>;
   removeBookmark(userId: number, jobId: number): Promise<boolean>;
+
+  // Messaging methods
+  getConversations(userId: number): Promise<Conversation[]>;
+  getConversation(id: number): Promise<Conversation | undefined>;
+  createConversation(conversation: InsertConversation): Promise<Conversation>;
+  getOrCreateConversation(jobSeekerId: number, employerId: number, jobId?: number): Promise<Conversation>;
+  getMessages(conversationId: number): Promise<Message[]>;
+  createMessage(message: InsertMessage): Promise<Message>;
+  markMessagesAsRead(conversationId: number, userId: number): Promise<void>;
+  getUnreadMessageCount(userId: number): Promise<number>;
 }
 
 export class MemStorage implements IStorage {
@@ -374,6 +384,132 @@ export class DatabaseStorage implements IStorage {
       .delete(bookmarks)
       .where(and(eq(bookmarks.userId, userId), eq(bookmarks.jobId, jobId)));
     return (result.rowCount || 0) > 0;
+  }
+
+  // Messaging methods
+  async getConversations(userId: number): Promise<Conversation[]> {
+    return await db
+      .select()
+      .from(conversations)
+      .where(
+        or(
+          eq(conversations.jobSeekerId, userId),
+          eq(conversations.employerId, userId)
+        )
+      )
+      .orderBy(conversations.lastMessageAt);
+  }
+
+  async getConversation(id: number): Promise<Conversation | undefined> {
+    const result = await db
+      .select()
+      .from(conversations)
+      .where(eq(conversations.id, id))
+      .limit(1);
+    return result[0];
+  }
+
+  async createConversation(insertConversation: InsertConversation): Promise<Conversation> {
+    const result = await db
+      .insert(conversations)
+      .values(insertConversation)
+      .returning();
+    return result[0];
+  }
+
+  async getOrCreateConversation(jobSeekerId: number, employerId: number, jobId?: number): Promise<Conversation> {
+    // Try to find existing conversation
+    const existing = await db
+      .select()
+      .from(conversations)
+      .where(
+        and(
+          eq(conversations.jobSeekerId, jobSeekerId),
+          eq(conversations.employerId, employerId),
+          jobId ? eq(conversations.jobId, jobId) : eq(conversations.jobId, null)
+        )
+      )
+      .limit(1);
+
+    if (existing[0]) {
+      return existing[0];
+    }
+
+    // Create new conversation
+    const result = await db
+      .insert(conversations)
+      .values({
+        jobSeekerId,
+        employerId,
+        jobId: jobId || null,
+      })
+      .returning();
+    return result[0];
+  }
+
+  async getMessages(conversationId: number): Promise<Message[]> {
+    return await db
+      .select()
+      .from(messages)
+      .where(eq(messages.conversationId, conversationId))
+      .orderBy(messages.createdAt);
+  }
+
+  async createMessage(insertMessage: InsertMessage): Promise<Message> {
+    const result = await db
+      .insert(messages)
+      .values(insertMessage)
+      .returning();
+
+    // Update conversation's lastMessageAt
+    await db
+      .update(conversations)
+      .set({ lastMessageAt: new Date() })
+      .where(eq(conversations.id, insertMessage.conversationId));
+
+    return result[0];
+  }
+
+  async markMessagesAsRead(conversationId: number, userId: number): Promise<void> {
+    await db
+      .update(messages)
+      .set({ isRead: true })
+      .where(
+        and(
+          eq(messages.conversationId, conversationId),
+          eq(messages.senderId, userId),
+          eq(messages.isRead, false)
+        )
+      );
+  }
+
+  async getUnreadMessageCount(userId: number): Promise<number> {
+    // Get conversations where user is participant
+    const userConversations = await db
+      .select({ id: conversations.id })
+      .from(conversations)
+      .where(
+        and(
+          eq(conversations.jobSeekerId, userId),
+          eq(conversations.employerId, userId)
+        )
+      );
+
+    if (userConversations.length === 0) return 0;
+
+    const conversationIds = userConversations.map(c => c.id);
+    
+    const unreadMessages = await db
+      .select()
+      .from(messages)
+      .where(
+        and(
+          eq(messages.isRead, false),
+          eq(messages.senderId, userId)
+        )
+      );
+
+    return unreadMessages.length;
   }
 }
 
