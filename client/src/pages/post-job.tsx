@@ -58,6 +58,7 @@ export default function PostJob() {
       location: "",
       category: "",
       type: "",
+      workArrangement: "on-site",
       averageSalary: 10000,
       skills: [],
       isActive: true,
@@ -81,6 +82,7 @@ export default function PostJob() {
         location: job.location || "",
         category: job.category || "",
         type: job.type || "",
+        workArrangement: job.workArrangement || "on-site",
         averageSalary: job.averageSalary || 10000,
         skills: job.skills || [],
         isActive: job.isActive ?? true,
@@ -204,7 +206,7 @@ export default function PostJob() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 <div>
                   <Label htmlFor="location">Location *</Label>
                   <Select 
@@ -273,6 +275,30 @@ export default function PostJob() {
                   {form.formState.errors.type && (
                     <p className="text-sm text-red-600 mt-1">
                       {form.formState.errors.type.message}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <Label htmlFor="workArrangement">Work Arrangement *</Label>
+                  <Select 
+                    value={form.watch("workArrangement")} 
+                    onValueChange={(value) => form.setValue("workArrangement", value)}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select work arrangement" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {WORK_ARRANGEMENTS.map((arrangement) => (
+                        <SelectItem key={arrangement.value} value={arrangement.value}>
+                          {arrangement.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {form.formState.errors.workArrangement && (
+                    <p className="text-sm text-red-600 mt-1">
+                      {form.formState.errors.workArrangement.message}
                     </p>
                   )}
                 </div>

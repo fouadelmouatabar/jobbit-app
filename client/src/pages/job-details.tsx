@@ -16,9 +16,10 @@ import {
   Users,
   CheckCircle,
   ArrowLeft,
-  Bookmark
+  Bookmark,
+  Monitor
 } from "lucide-react";
-import { formatSalary, formatRelativeTime } from "@/lib/constants";
+import { formatSalary, formatRelativeTime, WORK_ARRANGEMENTS } from "@/lib/constants";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 

@@ -4,8 +4,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { MapPin, Clock, Bookmark } from "lucide-react";
-import { formatSalary, formatRelativeTime } from "@/lib/constants";
+import { MapPin, Clock, Bookmark, Monitor } from "lucide-react";
+import { formatSalary, formatRelativeTime, WORK_ARRANGEMENTS } from "@/lib/constants";
 
 interface JobCardProps {
   job: Job;
@@ -45,6 +45,11 @@ export function JobCard({ job, onBookmark, isBookmarked = false }: JobCardProps)
       hash = companyName.charCodeAt(i) + ((hash << 5) - hash);
     }
     return colors[Math.abs(hash) % colors.length];
+  };
+
+  const getWorkArrangementLabel = (workArrangement: string) => {
+    const arrangement = WORK_ARRANGEMENTS.find(arr => arr.value === workArrangement);
+    return arrangement?.label || workArrangement;
   };
 
   return (
@@ -88,6 +93,10 @@ export function JobCard({ job, onBookmark, isBookmarked = false }: JobCardProps)
           <span className="flex items-center">
             <Clock className="w-4 h-4 mr-1" />
             {job.type}
+          </span>
+          <span className="flex items-center">
+            <Monitor className="w-4 h-4 mr-1" />
+            {getWorkArrangementLabel(job.workArrangement || "on-site")}
           </span>
         </div>
 
