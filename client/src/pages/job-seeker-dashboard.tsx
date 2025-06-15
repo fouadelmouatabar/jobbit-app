@@ -19,7 +19,8 @@ import {
   CheckCircle,
   XCircle,
   Trash2,
-  Undo2
+  Undo2,
+  MessageCircle
 } from "lucide-react";
 import { formatRelativeTime, formatSalary, WORK_ARRANGEMENTS } from "@/lib/constants";
 import { useState } from "react";
@@ -237,6 +238,40 @@ export default function JobSeekerDashboard() {
       });
     },
   });
+
+  // Mutation for creating conversation with employer
+  const createConversationMutation = useMutation({
+    mutationFn: async ({ employerId, jobId }: { employerId: number; jobId?: number }) => {
+      return await apiRequest("POST", "/api/conversations", {
+        otherUserId: employerId,
+        jobId
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Conversation started",
+        description: "Redirecting to messages...",
+      });
+      // Navigate to messages page
+      setLocation("/messages");
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: "Failed to start conversation. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleContactEmployer = (application: ApplicationWithJob) => {
+    if (application.job?.employerId) {
+      createConversationMutation.mutate({
+        employerId: application.job.employerId,
+        jobId: application.job.id
+      });
+    }
+  };
 
   return (
     <div className="min-h-screen bg-gray-50">
