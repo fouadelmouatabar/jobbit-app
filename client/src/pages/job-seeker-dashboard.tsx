@@ -388,9 +388,17 @@ export default function JobSeekerDashboard() {
                                     Job Title Not Available
                                   </h4>
                                 )}
-                                <p className="text-sm text-gray-600">
-                                  {application.job?.company || "Company Not Available"}
-                                </p>
+                                {application.job?.employerId ? (
+                                  <Link href={`/profile/${application.job.employerId}`}>
+                                    <p className="text-sm text-gray-600 hover:text-blue-600 hover:underline cursor-pointer transition-colors">
+                                      {application.job.company}
+                                    </p>
+                                  </Link>
+                                ) : (
+                                  <p className="text-sm text-gray-600">
+                                    {application.job?.company || "Company Not Available"}
+                                  </p>
+                                )}
                                 {application.job && (
                                   <p className="text-xs text-gray-500 mt-1">
                                     {application.job.location} • {application.job.type} • {getWorkArrangementLabel(application.job.workArrangement)}

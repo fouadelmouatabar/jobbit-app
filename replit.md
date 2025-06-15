@@ -163,6 +163,7 @@ Preferred communication style: Simple, everyday language.
 - June 15, 2025: Reordered job seeker dashboard stats cards to Applications → Accepted → Saved Jobs and optimized color themes (Accepted now green for success, Saved Jobs now purple for interest) for improved visual hierarchy
 - June 15, 2025: Enhanced job seeker dashboard by adding detailed job information (city, job type, work arrangement) beside company names in both "My Applications" and "Saved Jobs" sections for better job identification without requiring users to click into individual listings
 - June 15, 2025: Added chronological sorting to job seeker dashboard applications, displaying newest applications first for better tracking of recent submission activity
+- June 15, 2025: Made company names clickable in job seeker dashboard "My Applications" section, enabling direct navigation to employer profiles for company research
 
 ## Changelog
 
