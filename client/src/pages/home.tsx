@@ -7,10 +7,19 @@ import { JobCard } from "@/components/job-card";
 import { Footer } from "@/components/footer";
 import { Search, MapPin, TrendingUp, Users, Building } from "lucide-react";
 import { Job } from "@shared/schema";
+import { useAuth } from "@/components/auth-provider";
 
 export default function Home() {
+  const { user, isAuthenticated } = useAuth();
+  
   const { data: jobs = [], isLoading } = useQuery<Job[]>({
     queryKey: ["/api/jobs"],
+  });
+
+  // Fetch user applications
+  const { data: userApplications } = useQuery({
+    queryKey: ['/api/applications/user'],
+    enabled: isAuthenticated && user?.role === 'job_seeker',
   });
 
   const activeJobs = jobs.filter(job => job.isActive);

@@ -15,7 +15,7 @@ interface JobCardProps {
   hasApplied?: boolean;
 }
 
-export function JobCard({ job, onBookmark, isBookmarked = false }: JobCardProps) {
+export function JobCard({ job, onBookmark, isBookmarked = false, hasApplied = false }: JobCardProps) {
   const { user } = useAuth();
   const canViewCompanyProfile = user?.role === "job_seeker";
 
@@ -119,11 +119,17 @@ export function JobCard({ job, onBookmark, isBookmarked = false }: JobCardProps)
           <div className="text-lg font-semibold moroccan-red">
             {formatSalary(job.averageSalary)}
           </div>
-          <Link href={`/jobs/${job.id}`}>
-            <Button className="bg-primary text-white hover:bg-blue-700">
-              Apply Now
+          {hasApplied ? (
+            <Button disabled className="bg-green-100 text-green-800 border-green-200">
+              Applied
             </Button>
-          </Link>
+          ) : (
+            <Link href={`/jobs/${job.id}`}>
+              <Button className="bg-primary text-white hover:bg-blue-700">
+                Apply Now
+              </Button>
+            </Link>
+          )}
         </div>
 
         <div className="flex flex-wrap gap-2 mb-3">

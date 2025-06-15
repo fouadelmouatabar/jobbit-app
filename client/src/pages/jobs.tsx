@@ -40,6 +40,12 @@ export default function Jobs() {
     enabled: isAuthenticated,
   });
 
+  // Fetch user applications
+  const { data: userApplications } = useQuery({
+    queryKey: ['/api/applications/user'],
+    enabled: isAuthenticated && user?.role === 'job_seeker',
+  });
+
   // Bookmark mutation
   const bookmarkMutation = useMutation({
     mutationFn: async (jobId: number) => {
@@ -110,14 +116,20 @@ export default function Jobs() {
               </div>
             ) : sortedJobs.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {sortedJobs.map((job) => (
-                  <JobCard 
-                    key={job.id} 
-                    job={job} 
-                    onBookmark={(jobId) => bookmarkMutation.mutate(jobId)}
-                    isBookmarked={bookmarkedJobIds.includes(job.id)}
-                  />
-                ))}
+                {sortedJobs.map((job) => {
+                  const hasApplied = userApplications && Array.isArray(userApplications) ? 
+                    userApplications.some((app: any) => app.jobId === job.id) : false;
+                  
+                  return (
+                    <JobCard 
+                      key={job.id} 
+                      job={job} 
+                      onBookmark={(jobId) => bookmarkMutation.mutate(jobId)}
+                      isBookmarked={bookmarkedJobIds.includes(job.id)}
+                      hasApplied={hasApplied}
+                    />
+                  );
+                })}
               </div>
             ) : (
               <div className="text-center py-12">
