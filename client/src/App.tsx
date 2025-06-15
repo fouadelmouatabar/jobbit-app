@@ -20,6 +20,7 @@ import Profile from "@/pages/profile";
 import PublicProfile from "@/pages/public-profile";
 import About from "@/pages/about";
 import Contact from "@/pages/contact";
+import Messages from "@/pages/messages";
 import NotFound from "@/pages/not-found";
 
 // Component that redirects authenticated users to Jobs page

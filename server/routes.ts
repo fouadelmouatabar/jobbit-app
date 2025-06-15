@@ -3,7 +3,7 @@ import { createServer, type Server } from "http";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 import { storage } from "./storage";
-import { insertUserSchema, insertJobSchema, insertApplicationSchema, loginSchema } from "@shared/schema";
+import { insertUserSchema, insertJobSchema, insertApplicationSchema, loginSchema, insertMessageSchema } from "@shared/schema";
 
 const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key";
 
@@ -379,6 +379,89 @@ export async function registerRoutes(app: Express): Promise<Server> {
         await storage.addBookmark({ userId: req.user!.id, jobId });
         res.json({ bookmarked: true });
       }
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  // Messaging routes
+  app.get("/api/conversations", authenticateToken, async (req: AuthRequest, res) => {
+    try {
+      const conversations = await storage.getConversations(req.user!.id);
+      res.json(conversations);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/conversations", authenticateToken, async (req: AuthRequest, res) => {
+    try {
+      const { otherUserId, jobId } = req.body;
+      const currentUser = req.user!;
+      
+      // Determine who is job seeker and who is employer
+      const otherUser = await storage.getUser(otherUserId);
+      if (!otherUser) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      let jobSeekerId: number, employerId: number;
+      if (currentUser.role === 'job_seeker') {
+        jobSeekerId = currentUser.id;
+        employerId = otherUserId;
+      } else {
+        jobSeekerId = otherUserId;
+        employerId = currentUser.id;
+      }
+
+      const conversation = await storage.getOrCreateConversation(jobSeekerId, employerId, jobId);
+      res.json(conversation);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/conversations/:id/messages", authenticateToken, async (req: AuthRequest, res) => {
+    try {
+      const conversationId = parseInt(req.params.id);
+      const messages = await storage.getMessages(conversationId);
+      res.json(messages);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/conversations/:id/messages", authenticateToken, async (req: AuthRequest, res) => {
+    try {
+      const conversationId = parseInt(req.params.id);
+      const messageData = insertMessageSchema.parse({
+        conversationId,
+        senderId: req.user!.id,
+        content: req.body.content,
+        isRead: false
+      });
+
+      const message = await storage.createMessage(messageData);
+      res.json(message);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.put("/api/conversations/:id/mark-read", authenticateToken, async (req: AuthRequest, res) => {
+    try {
+      const conversationId = parseInt(req.params.id);
+      await storage.markMessagesAsRead(conversationId, req.user!.id);
+      res.json({ message: "Messages marked as read" });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/messages/unread-count", authenticateToken, async (req: AuthRequest, res) => {
+    try {
+      const count = await storage.getUnreadMessageCount(req.user!.id);
+      res.json({ count });
     } catch (error: any) {
       res.status(400).json({ message: error.message });
     }

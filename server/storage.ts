@@ -1,6 +1,6 @@
 import { users, jobs, applications, bookmarks, conversations, messages, type User, type InsertUser, type Job, type InsertJob, type Application, type InsertApplication, type Bookmark, type InsertBookmark, type Conversation, type InsertConversation, type Message, type InsertMessage } from "@shared/schema";
 import { db } from "./db";
-import { eq, like, and, gte, lte, or } from "drizzle-orm";
+import { eq, like, and, gte, lte, or, isNull } from "drizzle-orm";
 
 export interface IStorage {
   // User methods
@@ -419,16 +419,22 @@ export class DatabaseStorage implements IStorage {
 
   async getOrCreateConversation(jobSeekerId: number, employerId: number, jobId?: number): Promise<Conversation> {
     // Try to find existing conversation
+    const whereCondition = jobId 
+      ? and(
+          eq(conversations.jobSeekerId, jobSeekerId),
+          eq(conversations.employerId, employerId),
+          eq(conversations.jobId, jobId)
+        )
+      : and(
+          eq(conversations.jobSeekerId, jobSeekerId),
+          eq(conversations.employerId, employerId),
+          isNull(conversations.jobId)
+        );
+
     const existing = await db
       .select()
       .from(conversations)
-      .where(
-        and(
-          eq(conversations.jobSeekerId, jobSeekerId),
-          eq(conversations.employerId, employerId),
-          jobId ? eq(conversations.jobId, jobId) : eq(conversations.jobId, null)
-        )
-      )
+      .where(whereCondition)
       .limit(1);
 
     if (existing[0]) {
@@ -489,7 +495,7 @@ export class DatabaseStorage implements IStorage {
       .select({ id: conversations.id })
       .from(conversations)
       .where(
-        and(
+        or(
           eq(conversations.jobSeekerId, userId),
           eq(conversations.employerId, userId)
         )
@@ -505,6 +511,7 @@ export class DatabaseStorage implements IStorage {
       .where(
         and(
           eq(messages.isRead, false),
+          // Count messages NOT sent by this user (received messages)
           eq(messages.senderId, userId)
         )
       );
