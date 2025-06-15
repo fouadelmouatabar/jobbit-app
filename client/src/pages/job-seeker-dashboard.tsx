@@ -37,6 +37,36 @@ export default function JobSeekerDashboard() {
     queryKey: ["/api/applications/user"],
   });
 
+  // Fetch user bookmarks
+  const { data: bookmarkedJobIds = [] } = useQuery<number[]>({
+    queryKey: ["/api/bookmarks"],
+  });
+
+  // Fetch bookmarked jobs
+  const { data: bookmarkedJobs = [], isLoading: bookmarksLoading } = useQuery<Job[]>({
+    queryKey: ["/api/bookmarks/jobs", bookmarkedJobIds],
+    queryFn: async () => {
+      if (!bookmarkedJobIds.length) return [];
+      
+      const jobs = await Promise.all(
+        bookmarkedJobIds.map(async (jobId) => {
+          try {
+            const response = await fetch(`/api/jobs/${jobId}`);
+            if (response.ok) {
+              return response.json();
+            }
+            return null;
+          } catch (error) {
+            return null;
+          }
+        })
+      );
+      
+      return jobs.filter(job => job !== null);
+    },
+    enabled: bookmarkedJobIds.length > 0,
+  });
+
   // Fetch job details for applications
   const applicationsWithJobs = useQuery<ApplicationWithJob[]>({
     queryKey: ["/api/applications/user/jobs", applications],
@@ -212,11 +242,11 @@ export default function JobSeekerDashboard() {
                 <CardContent className="p-6">
                   <div className="flex items-center">
                     <div className="p-3 bg-green-100 rounded-full">
-                      <Eye className="w-6 h-6 text-green-600" />
+                      <Heart className="w-6 h-6 text-green-600" />
                     </div>
                     <div className="ml-4">
-                      <p className="text-sm text-gray-600">Profile Views</p>
-                      <p className="text-2xl font-bold text-green-600">-</p>
+                      <p className="text-sm text-gray-600">Saved Jobs</p>
+                      <p className="text-2xl font-bold text-green-600">{bookmarkedJobs.length}</p>
                     </div>
                   </div>
                 </CardContent>

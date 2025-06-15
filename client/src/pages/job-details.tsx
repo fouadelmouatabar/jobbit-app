@@ -1,5 +1,5 @@
 import { Link, useParams } from "wouter";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Job } from "@shared/schema";
 import { useAuth } from "@/components/auth-provider";
 import { Button } from "@/components/ui/button";
@@ -14,18 +14,65 @@ import {
   Calendar,
   Users,
   CheckCircle,
-  ArrowLeft
+  ArrowLeft,
+  Bookmark
 } from "lucide-react";
 import { formatSalary, formatRelativeTime } from "@/lib/constants";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 export default function JobDetails() {
   const { id } = useParams();
   const { user, isAuthenticated } = useAuth();
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
   
   const { data: job, isLoading } = useQuery<Job>({
     queryKey: [`/api/jobs/${id}`],
     enabled: !!id,
   });
+
+  // Fetch user bookmarks
+  const { data: bookmarkedJobIds = [] } = useQuery<number[]>({
+    queryKey: ["/api/bookmarks"],
+    enabled: isAuthenticated,
+  });
+
+  const isBookmarked = bookmarkedJobIds.includes(parseInt(id || "0"));
+
+  // Bookmark mutation
+  const bookmarkMutation = useMutation({
+    mutationFn: async (jobId: number) => {
+      const response = await apiRequest("POST", "/api/bookmarks", { jobId });
+      return response.json();
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/bookmarks"] });
+      toast({
+        title: data.bookmarked ? "Job Saved" : "Job Unsaved",
+        description: data.bookmarked ? "Job has been saved to your bookmarks" : "Job has been removed from your bookmarks",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to update bookmark. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleBookmark = () => {
+    if (!isAuthenticated) {
+      toast({
+        title: "Login Required",
+        description: "Please login to save jobs",
+        variant: "destructive",
+      });
+      return;
+    }
+    bookmarkMutation.mutate(parseInt(id || "0"));
+  };
 
   if (isLoading) {
     return (
@@ -179,31 +226,75 @@ export default function JobDetails() {
                       <p className="text-sm text-gray-600">
                         Ready to take the next step in your career?
                       </p>
-                      <Link href={`/jobs/${job.id}/apply`}>
-                        <Button className="w-full bg-primary text-white hover:bg-blue-700">
-                          Apply Now
+                      <div className="space-y-2">
+                        <Link href={`/jobs/${job.id}/apply`}>
+                          <Button className="w-full bg-primary text-white hover:bg-blue-700">
+                            Apply Now
+                          </Button>
+                        </Link>
+                        <Button
+                          variant={isBookmarked ? "default" : "outline"}
+                          className="w-full"
+                          onClick={handleBookmark}
+                          disabled={bookmarkMutation.isPending}
+                        >
+                          <Bookmark className={`w-4 h-4 mr-2 ${isBookmarked ? 'fill-current' : ''}`} />
+                          {bookmarkMutation.isPending 
+                            ? "Saving..." 
+                            : isBookmarked 
+                              ? "Saved" 
+                              : "Save Job"
+                          }
                         </Button>
-                      </Link>
+                      </div>
                     </>
                   ) : !isAuthenticated ? (
                     <>
                       <p className="text-sm text-gray-600">
                         Please sign in to apply for this job.
                       </p>
-                      <Link href="/login">
-                        <Button className="w-full bg-primary text-white hover:bg-blue-700">
-                          Sign In to Apply
+                      <div className="space-y-2">
+                        <Link href="/login">
+                          <Button className="w-full bg-primary text-white hover:bg-blue-700">
+                            Sign In to Apply
+                          </Button>
+                        </Link>
+                        <Button
+                          variant="outline"
+                          className="w-full"
+                          onClick={handleBookmark}
+                        >
+                          <Bookmark className="w-4 h-4 mr-2" />
+                          Save Job
                         </Button>
-                      </Link>
+                      </div>
                     </>
                   ) : (
                     <>
                       <p className="text-sm text-gray-600">
                         Only job seekers can apply for jobs.
                       </p>
-                      <Button disabled className="w-full">
-                        Cannot Apply
-                      </Button>
+                      <div className="space-y-2">
+                        <Button disabled className="w-full">
+                          Cannot Apply
+                        </Button>
+                        {isAuthenticated && (
+                          <Button
+                            variant={isBookmarked ? "default" : "outline"}
+                            className="w-full"
+                            onClick={handleBookmark}
+                            disabled={bookmarkMutation.isPending}
+                          >
+                            <Bookmark className={`w-4 h-4 mr-2 ${isBookmarked ? 'fill-current' : ''}`} />
+                            {bookmarkMutation.isPending 
+                              ? "Saving..." 
+                              : isBookmarked 
+                                ? "Saved" 
+                                : "Save Job"
+                            }
+                          </Button>
+                        )}
+                      </div>
                     </>
                   )}
                 </CardContent>
