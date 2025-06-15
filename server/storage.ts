@@ -28,6 +28,7 @@ export interface IStorage {
   getApplicationsByUser(userId: number): Promise<Application[]>;
   createApplication(application: InsertApplication): Promise<Application>;
   updateApplication(id: number, updates: Partial<Application>): Promise<Application | undefined>;
+  deleteApplication(id: number): Promise<boolean>;
 
   // Bookmark methods
   getBookmarksByUser(userId: number): Promise<number[]>;
@@ -335,6 +336,13 @@ export class DatabaseStorage implements IStorage {
       .where(eq(applications.id, id))
       .returning();
     return application || undefined;
+  }
+
+  async deleteApplication(id: number): Promise<boolean> {
+    const result = await db
+      .delete(applications)
+      .where(eq(applications.id, id));
+    return (result.rowCount || 0) > 0;
   }
 
   async getBookmarksByUser(userId: number): Promise<number[]> {

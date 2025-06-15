@@ -195,6 +195,54 @@ export default function JobSeekerDashboard() {
     }
   };
 
+  // Mutation for deleting application
+  const deleteApplicationMutation = useMutation({
+    mutationFn: async (applicationId: number) => {
+      return await apiRequest(`/api/applications/${applicationId}`, "DELETE");
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/applications/user"] });
+      toast({
+        title: "Application deleted",
+        description: "Your application has been successfully removed.",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: "Failed to delete application. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Mutation for undoing application (withdrawing it)
+  const undoApplicationMutation = useMutation({
+    mutationFn: async (applicationId: number) => {
+      const response = await apiRequest(`/api/applications/${applicationId}`, {
+        method: "DELETE",
+      });
+      if (!response.ok) {
+        throw new Error('Failed to undo application');
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/applications/user"] });
+      toast({
+        title: "Application withdrawn",
+        description: "Your application has been successfully withdrawn.",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: "Failed to withdraw application. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -420,6 +468,34 @@ export default function JobSeekerDashboard() {
                               <p className="font-semibold text-sm" style={{ color: 'var(--moroccan-red)' }}>
                                 {application.job?.averageSalary ? formatSalary(application.job.averageSalary) : "Salary not specified"}
                               </p>
+                              
+                              {/* Action buttons based on application status */}
+                              {application.status === "rejected" && (
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  className="mt-2 text-xs h-6 px-2 text-red-600 border-red-200 hover:bg-red-50"
+                                  onClick={() => deleteApplicationMutation.mutate(application.id)}
+                                  disabled={deleteApplicationMutation.isPending}
+                                >
+                                  <Trash2 className="w-3 h-3 mr-1" />
+                                  Delete
+                                </Button>
+                              )}
+                              
+                              {application.status === "pending" && (
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  className="mt-2 text-xs h-6 px-2 text-gray-600 border-gray-200 hover:bg-gray-50"
+                                  onClick={() => undoApplicationMutation.mutate(application.id)}
+                                  disabled={undoApplicationMutation.isPending}
+                                >
+                                  <Undo2 className="w-3 h-3 mr-1" />
+                                  Undo Application
+                                </Button>
+                              )}
+                              
                               <p className="text-sm text-gray-500 mt-1">
                                 {application.createdAt ? formatRelativeTime(application.createdAt) : "Unknown"}
                               </p>
