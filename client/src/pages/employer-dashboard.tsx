@@ -44,7 +44,8 @@ import {
   CheckCircle,
   XCircle,
   ToggleLeft,
-  ToggleRight
+  ToggleRight,
+  MessageCircle
 } from "lucide-react";
 import { formatSalary, formatRelativeTime } from "@/lib/constants";
 
@@ -205,6 +206,33 @@ export default function EmployerDashboard() {
 
   const handleUpdateApplicationStatus = (applicationId: number, status: string) => {
     updateApplicationMutation.mutate({ applicationId, status });
+  };
+
+  const handleContactJobSeeker = async (application: Application) => {
+    try {
+      // Create or get existing conversation with the job seeker
+      const response = await apiRequest("POST", "/api/conversations", {
+        jobSeekerId: application.userId,
+        employerId: user.id,
+        jobId: application.jobId,
+      });
+      
+      const conversation = await response.json();
+      
+      // Navigate to messages page with the conversation
+      setLocation(`/messages?conversation=${conversation.id}`);
+      
+      toast({
+        title: "Opening conversation",
+        description: `Starting conversation with ${application.firstName} ${application.lastName}`,
+      });
+    } catch (error: any) {
+      toast({
+        title: "Failed to start conversation",
+        description: error.message || "Unable to create conversation with the job seeker.",
+        variant: "destructive",
+      });
+    }
   };
 
   return (
@@ -704,6 +732,14 @@ export default function EmployerDashboard() {
                                   Download CV
                                 </Button>
                               )}
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => handleContactJobSeeker(application)}
+                              >
+                                <MessageCircle className="w-4 h-4 mr-1" />
+                                Contact
+                              </Button>
                             </div>
                           </CardContent>
                         </Card>
