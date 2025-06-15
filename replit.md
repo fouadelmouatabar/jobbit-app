@@ -170,6 +170,7 @@ Preferred communication style: Simple, everyday language.
 - June 15, 2025: Moved "Change Status" functionality to top right of application cards in employer dashboard modal, replacing text button with clean three dots icon for better UI organization
 - June 15, 2025: Removed Average Salary field from Job Details section on job details page for cleaner information display
 - June 15, 2025: Updated footer branding by replacing Twitter icon with X icon using custom SVG component
+- June 15, 2025: Modified routing to show Find Jobs page as home page for authenticated users while keeping marketing home page for visitors
 
 ## Changelog
 

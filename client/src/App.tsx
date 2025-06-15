@@ -4,7 +4,7 @@ import { queryClient } from "./lib/queryClient";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/components/theme-provider";
-import { AuthProvider } from "@/components/auth-provider";
+import { AuthProvider, useAuth } from "@/components/auth-provider";
 import { Navigation } from "@/components/navigation";
 
 import Home from "@/pages/home";
@@ -22,12 +22,23 @@ import About from "@/pages/about";
 import Contact from "@/pages/contact";
 import NotFound from "@/pages/not-found";
 
+// Component that redirects authenticated users to Jobs page
+function HomeOrJobs() {
+  const { isAuthenticated } = useAuth();
+  
+  if (isAuthenticated) {
+    return <Jobs />;
+  }
+  
+  return <Home />;
+}
+
 function Router() {
   return (
     <div className="min-h-screen bg-gray-50">
       <Navigation />
       <Switch>
-        <Route path="/" component={Home} />
+        <Route path="/" component={HomeOrJobs} />
         <Route path="/login" component={Login} />
         <Route path="/register" component={Register} />
         <Route path="/jobs" component={Jobs} />
