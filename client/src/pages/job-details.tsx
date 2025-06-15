@@ -160,7 +160,13 @@ export default function JobDetails() {
                     <div className="flex items-center space-x-4 text-gray-600 mb-4">
                       <span className="flex items-center">
                         <Building className="w-4 h-4 mr-1" />
-                        {job.company}
+                        {canApply && job.employerId ? (
+                          <Link href={`/profile/${job.employerId}`} className="hover:text-blue-600 hover:underline">
+                            {job.company}
+                          </Link>
+                        ) : (
+                          job.company
+                        )}
                       </span>
                       <span className="flex items-center">
                         <MapPin className="w-4 h-4 mr-1" />

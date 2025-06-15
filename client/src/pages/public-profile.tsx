@@ -152,7 +152,7 @@ export default function PublicProfile() {
                 )}
                 <div className="flex items-center text-sm text-gray-600">
                   <Calendar className="mr-2 h-4 w-4" />
-                  Member since {formatDate(user.createdAt)}
+                  Member since {user.createdAt ? formatDate(user.createdAt) : 'Unknown'}
                 </div>
               </CardContent>
             </Card>

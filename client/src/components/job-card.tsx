@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { MapPin, Clock, Bookmark, Monitor } from "lucide-react";
 import { formatSalary, formatRelativeTime, WORK_ARRANGEMENTS } from "@/lib/constants";
+import { useAuth } from "@/components/auth-provider";
 
 interface JobCardProps {
   job: Job;
@@ -14,6 +15,9 @@ interface JobCardProps {
 }
 
 export function JobCard({ job, onBookmark, isBookmarked = false }: JobCardProps) {
+  const { user } = useAuth();
+  const canViewCompanyProfile = user?.role === "job_seeker";
+
   const handleBookmark = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -68,7 +72,15 @@ export function JobCard({ job, onBookmark, isBookmarked = false }: JobCardProps)
                   {job.title}
                 </h3>
               </Link>
-              <p className="text-gray-600">{job.company}</p>
+              {canViewCompanyProfile && job.employerId ? (
+                <Link href={`/profile/${job.employerId}`}>
+                  <p className="text-gray-600 hover:text-blue-600 hover:underline cursor-pointer transition-colors">
+                    {job.company}
+                  </p>
+                </Link>
+              ) : (
+                <p className="text-gray-600">{job.company}</p>
+              )}
             </div>
           </div>
           {onBookmark && (

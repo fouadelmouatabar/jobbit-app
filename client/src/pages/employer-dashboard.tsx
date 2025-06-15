@@ -406,9 +406,11 @@ export default function EmployerDashboard() {
                                             <Users className="w-4 h-4 text-white" />
                                           </div>
                                           <div>
-                                            <p className="text-sm font-medium text-gray-900">
-                                              {application.firstName} {application.lastName}
-                                            </p>
+                                            <Link href={`/profile/${application.userId}`}>
+                                              <p className="text-sm font-medium text-gray-900 hover:text-blue-600 hover:underline cursor-pointer transition-colors">
+                                                {application.firstName} {application.lastName}
+                                              </p>
+                                            </Link>
                                             <p className="text-xs text-gray-600">{application.email}</p>
                                           </div>
                                         </div>
