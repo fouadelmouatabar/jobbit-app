@@ -359,6 +359,10 @@ export default function EmployerDashboard() {
                                 </span>
                               </div>
                               
+                              <div className="text-lg font-semibold text-primary mb-3">
+                                {formatSalary(job.averageSalary)}
+                              </div>
+                              
                               <p className="text-gray-700 mb-4 line-clamp-2">{job.description}</p>
                               
                               <div className="flex items-center space-x-4 mb-4">
