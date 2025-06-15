@@ -103,6 +103,11 @@ export default function JobDetails() {
     return colors[Math.abs(hash) % colors.length];
   };
 
+  const getWorkArrangementLabel = (workArrangement: string) => {
+    const arrangement = WORK_ARRANGEMENTS.find(arr => arr.value === workArrangement);
+    return arrangement?.label || workArrangement;
+  };
+
   if (isLoading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
@@ -220,6 +225,13 @@ export default function JobDetails() {
                       <div>
                         <p className="text-sm text-gray-600">Job Type</p>
                         <p className="font-medium">{job.type}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center">
+                      <Monitor className="w-5 h-5 text-gray-400 mr-3" />
+                      <div>
+                        <p className="text-sm text-gray-600">Work Arrangement</p>
+                        <p className="font-medium">{getWorkArrangementLabel(job.workArrangement || "on-site")}</p>
                       </div>
                     </div>
                     <div className="flex items-center">

@@ -148,6 +148,9 @@ export class MemStorage implements IStorage {
       id, 
       createdAt: new Date(),
       skills: insertJob.skills || [],
+      workArrangement: insertJob.workArrangement || "on-site",
+      averageSalary: insertJob.averageSalary || null,
+      isActive: insertJob.isActive ?? true,
     };
     this.jobs.set(id, job);
     return job;
