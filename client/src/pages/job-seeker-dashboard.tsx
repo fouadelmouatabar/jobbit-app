@@ -354,10 +354,17 @@ export default function JobSeekerDashboard() {
                   </div>
                 ) : applicationsWithJobs.data && applicationsWithJobs.data.length > 0 ? (
                   (() => {
-                    const filteredApplications = applicationsWithJobs.data.filter(application => {
-                      if (applicationStatusFilter === "all") return true;
-                      return application.status === applicationStatusFilter;
-                    });
+                    const filteredApplications = applicationsWithJobs.data
+                      .filter(application => {
+                        if (applicationStatusFilter === "all") return true;
+                        return application.status === applicationStatusFilter;
+                      })
+                      .sort((a, b) => {
+                        // Sort by newest first (most recent createdAt date)
+                        const dateA = new Date(a.createdAt || 0);
+                        const dateB = new Date(b.createdAt || 0);
+                        return dateB.getTime() - dateA.getTime();
+                      });
 
                     return filteredApplications.length > 0 ? (
                       <div className="space-y-4">
