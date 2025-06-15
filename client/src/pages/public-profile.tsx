@@ -16,7 +16,7 @@ export default function PublicProfile() {
   const { user: currentUser } = useAuth();
 
   const { data: user, isLoading, error } = useQuery<User>({
-    queryKey: ['/api/users', id],
+    queryKey: [`/api/users/${id}`],
     enabled: !!id,
   });
 
