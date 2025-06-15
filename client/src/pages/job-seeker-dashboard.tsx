@@ -291,9 +291,17 @@ export default function JobSeekerDashboard() {
                             <Building className="w-5 h-5 text-white" />
                           </div>
                           <div>
-                            <h4 className="font-semibold text-gray-900">
-                              {application.job?.title || "Job Title Not Available"}
-                            </h4>
+                            {application.job ? (
+                              <Link href={`/jobs/${application.job.id}`}>
+                                <h4 className="font-semibold text-gray-900 hover:text-blue-600 cursor-pointer transition-colors">
+                                  {application.job.title}
+                                </h4>
+                              </Link>
+                            ) : (
+                              <h4 className="font-semibold text-gray-900">
+                                Job Title Not Available
+                              </h4>
+                            )}
                             <p className="text-sm text-gray-600">
                               {application.job?.company || "Company Not Available"}
                             </p>
@@ -352,9 +360,11 @@ export default function JobSeekerDashboard() {
                             <Building className="w-5 h-5 text-white" />
                           </div>
                           <div>
-                            <h4 className="font-semibold text-gray-900">
-                              {job.title}
-                            </h4>
+                            <Link href={`/jobs/${job.id}`}>
+                              <h4 className="font-semibold text-gray-900 hover:text-blue-600 cursor-pointer transition-colors">
+                                {job.title}
+                              </h4>
+                            </Link>
                             <p className="text-sm text-gray-600">
                               {job.company} • {job.location}
                             </p>
