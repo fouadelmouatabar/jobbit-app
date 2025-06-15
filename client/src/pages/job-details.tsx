@@ -7,7 +7,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { JobCard } from "@/components/job-card";
 import { 
   MapPin, 
   Clock, 
@@ -32,12 +31,6 @@ export default function JobDetails() {
   const { data: job, isLoading } = useQuery<Job>({
     queryKey: [`/api/jobs/${id}`],
     enabled: !!id,
-  });
-
-  // Fetch similar jobs based on category and location
-  const { data: similarJobs = [] } = useQuery<Job[]>({
-    queryKey: ["/api/jobs", { category: job?.category, location: job?.location, exclude: job?.id }],
-    enabled: !!job,
   });
 
   // Fetch user bookmarks
@@ -366,44 +359,6 @@ export default function JobDetails() {
                 </div>
               </CardContent>
             </Card>
-
-            {/* Similar Jobs Section */}
-            {similarJobs.length > 0 && (
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center">
-                    <Users className="w-5 h-5 mr-2" />
-                    More jobs like this
-                  </CardTitle>
-                  <p className="text-sm text-gray-600">
-                    Similar positions based on category and location
-                  </p>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {similarJobs.slice(0, 4).map((similarJob) => (
-                      <JobCard
-                        key={similarJob.id}
-                        job={similarJob}
-                        onBookmark={isAuthenticated ? (jobId) => {
-                          bookmarkMutation.mutate(jobId);
-                        } : undefined}
-                        isBookmarked={bookmarkedJobIds.includes(similarJob.id)}
-                      />
-                    ))}
-                  </div>
-                  {similarJobs.length > 4 && (
-                    <div className="mt-4 text-center">
-                      <Link href="/jobs">
-                        <Button variant="outline">
-                          View More Jobs
-                        </Button>
-                      </Link>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            )}
           </div>
         </div>
       </div>

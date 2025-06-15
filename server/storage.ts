@@ -1,6 +1,6 @@
 import { users, jobs, applications, bookmarks, type User, type InsertUser, type Job, type InsertJob, type Application, type InsertApplication, type Bookmark, type InsertBookmark } from "@shared/schema";
 import { db } from "./db";
-import { eq, like, and, gte, lte, ne } from "drizzle-orm";
+import { eq, like, and, gte, lte } from "drizzle-orm";
 
 export interface IStorage {
   // User methods
@@ -17,7 +17,6 @@ export interface IStorage {
     category?: string;
     salaryRange?: string;
     employerId?: number;
-    excludeId?: number;
   }): Promise<Job[]>;
   createJob(job: InsertJob): Promise<Job>;
   updateJob(id: number, updates: Partial<Job>): Promise<Job | undefined>;
@@ -244,7 +243,6 @@ export class DatabaseStorage implements IStorage {
     category?: string;
     salaryRange?: string;
     employerId?: number;
-    excludeId?: number;
   }): Promise<Job[]> {
     let query = db.select().from(jobs);
     const conditions = [];
@@ -260,9 +258,6 @@ export class DatabaseStorage implements IStorage {
     }
     if (filters?.employerId) {
       conditions.push(eq(jobs.employerId, filters.employerId));
-    }
-    if (filters?.excludeId) {
-      conditions.push(ne(jobs.id, filters.excludeId));
     }
     if (filters?.salaryRange) {
       const [min, max] = this.parseSalaryRange(filters.salaryRange);
