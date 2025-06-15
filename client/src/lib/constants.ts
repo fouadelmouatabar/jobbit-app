@@ -61,11 +61,16 @@ export const formatDate = (date: Date | string) => {
 export const formatRelativeTime = (date: Date | string) => {
   const now = new Date();
   const past = new Date(date);
-  const diffInMs = now.getTime() - past.getTime();
+  
+  // Reset time to start of day for accurate day comparison
+  const nowDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const pastDate = new Date(past.getFullYear(), past.getMonth(), past.getDate());
+  
+  const diffInMs = nowDate.getTime() - pastDate.getTime();
   const diffInDays = Math.floor(diffInMs / (1000 * 60 * 60 * 24));
   
   if (diffInDays === 0) return "Today";
-  if (diffInDays === 1) return "1 day ago";
+  if (diffInDays === 1) return "Yesterday";
   if (diffInDays < 7) return `${diffInDays} days ago`;
   if (diffInDays < 30) return `${Math.floor(diffInDays / 7)} weeks ago`;
   return formatDate(date);
