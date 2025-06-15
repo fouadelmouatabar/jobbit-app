@@ -166,6 +166,7 @@ Preferred communication style: Simple, everyday language.
 - June 15, 2025: Made company names clickable in job seeker dashboard "My Applications" section, enabling direct navigation to employer profiles for company research
 - June 15, 2025: Reorganized job seeker dashboard "My Applications" layout by placing status badges after job titles and replacing the right-side status position with prominently displayed salary information using --moroccan-red CSS variable
 - June 15, 2025: Reduced salary text size in job seeker dashboard "My Applications" section from large to small for better visual balance
+- June 15, 2025: Added action buttons under salary in My Applications section: "Delete" button for rejected applications and "Undo Application" button for pending applications with proper backend API support
 
 ## Changelog
 

@@ -219,13 +219,7 @@ export default function JobSeekerDashboard() {
   // Mutation for undoing application (withdrawing it)
   const undoApplicationMutation = useMutation({
     mutationFn: async (applicationId: number) => {
-      const response = await apiRequest(`/api/applications/${applicationId}`, {
-        method: "DELETE",
-      });
-      if (!response.ok) {
-        throw new Error('Failed to undo application');
-      }
-      return response.json();
+      return await apiRequest(`/api/applications/${applicationId}`, "DELETE");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/applications/user"] });
