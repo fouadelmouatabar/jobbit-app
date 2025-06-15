@@ -441,12 +441,7 @@ export default function EmployerDashboard() {
                                                 </Button>
                                               </DropdownMenuTrigger>
                                               <DropdownMenuContent align="end">
-                                                <DropdownMenuItem
-                                                  onClick={() => handleUpdateApplicationStatus(application.id, "reviewed")}
-                                                >
-                                                  <Eye className="w-4 h-4 mr-2" />
-                                                  Mark as Reviewed
-                                                </DropdownMenuItem>
+
                                                 <DropdownMenuItem
                                                   onClick={() => handleUpdateApplicationStatus(application.id, "accepted")}
                                                 >
@@ -575,13 +570,7 @@ export default function EmployerDashboard() {
                   >
                     Pending
                   </Button>
-                  <Button
-                    variant={applicationStatusFilter === "reviewed" ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setApplicationStatusFilter("reviewed")}
-                  >
-                    Reviewed
-                  </Button>
+
                   <Button
                     variant={applicationStatusFilter === "accepted" ? "default" : "outline"}
                     size="sm"
@@ -695,14 +684,7 @@ export default function EmployerDashboard() {
                                       Mark as Pending
                                     </DropdownMenuItem>
                                   )}
-                                  {application.status !== "reviewed" && (
-                                    <DropdownMenuItem
-                                      onClick={() => handleUpdateApplicationStatus(application.id, "reviewed")}
-                                    >
-                                      <Eye className="w-4 h-4 mr-2" />
-                                      Mark as Reviewed
-                                    </DropdownMenuItem>
-                                  )}
+
                                   {application.status !== "accepted" && (
                                     <DropdownMenuItem
                                       onClick={() => handleUpdateApplicationStatus(application.id, "accepted")}

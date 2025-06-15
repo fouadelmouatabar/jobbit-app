@@ -157,6 +157,8 @@ Preferred communication style: Simple, everyday language.
 - June 15, 2025: Added comprehensive work arrangement system with remote-friendly, hybrid, and fully on-site options in job posting form, job cards, and job details pages with proper database schema integration
 - June 15, 2025: Implemented cross-profile viewing system allowing job seekers to access company profiles from job cards and job details, and employers to access job seeker profiles from application lists in dashboard and detailed application modal
 - June 15, 2025: Created public profile page with role-based display showing company information for employers and personal details/skills for job seekers, with proper authentication and navigation integration
+- June 15, 2025: Enhanced cross-profile viewing by making company names clickable in Company Information section of job details page for seamless navigation to employer profiles
+- June 15, 2025: Simplified application status management by removing "reviewed" status from employer dashboard, streamlining workflow to pending/accepted/rejected states only
 
 ## Changelog
 
