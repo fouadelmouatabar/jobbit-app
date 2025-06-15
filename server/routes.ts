@@ -331,6 +331,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Delete application (for job seekers to delete their own applications)
+  app.delete("/api/applications/:id", authenticateToken, requireRole("job_seeker"), async (req: AuthRequest, res) => {
+    try {
+      const applicationId = parseInt(req.params.id);
+      const application = await storage.getApplication(applicationId);
+      
+      if (!application) {
+        return res.status(404).json({ message: "Application not found" });
+      }
+      
+      // Verify user owns the application
+      if (application.userId !== req.user!.id) {
+        return res.status(403).json({ message: "Unauthorized" });
+      }
+      
+      const success = await storage.deleteApplication(applicationId);
+      if (success) {
+        res.json({ message: "Application deleted successfully" });
+      } else {
+        res.status(404).json({ message: "Application not found" });
+      }
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
   // Bookmark routes
   app.get("/api/bookmarks", authenticateToken, async (req: AuthRequest, res) => {
     try {

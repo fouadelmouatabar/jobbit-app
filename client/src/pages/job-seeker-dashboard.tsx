@@ -1,4 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useAuth } from "@/components/auth-provider";
 import { Link, useLocation } from "wouter";
 import { Application, Job } from "@shared/schema";
@@ -16,10 +17,13 @@ import {
   UserPen,
   Clock,
   CheckCircle,
-  XCircle
+  XCircle,
+  Trash2,
+  Undo2
 } from "lucide-react";
 import { formatRelativeTime, formatSalary, WORK_ARRANGEMENTS } from "@/lib/constants";
 import { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
 
 interface ApplicationWithJob extends Application {
   job?: Job;
@@ -29,6 +33,7 @@ export default function JobSeekerDashboard() {
   const { user } = useAuth();
   const [, setLocation] = useLocation();
   const [applicationStatusFilter, setApplicationStatusFilter] = useState<string>("all");
+  const { toast } = useToast();
 
   // Redirect if not authenticated or not a job seeker
   if (!user || user.role !== "job_seeker") {
