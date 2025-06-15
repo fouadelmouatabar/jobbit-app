@@ -124,11 +124,6 @@ export default function PublicProfile() {
                 <CardTitle className="text-xl">
                   {user.role === 'employer' && user.company ? user.company : `${user.firstName} ${user.lastName}`}
                 </CardTitle>
-                {user.role === 'employer' && user.company ? (
-                  <p className="text-gray-600">
-                    {user.firstName} {user.lastName}
-                  </p>
-                ) : null}
                 <Badge variant={user.role === 'employer' ? 'default' : 'secondary'} className="w-fit mx-auto">
                   {user.role === 'employer' ? 'Employer' : 'Job Seeker'}
                 </Badge>

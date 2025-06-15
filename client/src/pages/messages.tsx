@@ -154,14 +154,19 @@ export default function Messages() {
                     <div className="flex items-start space-x-3">
                       <Avatar className="h-10 w-10">
                         {otherUser.avatar ? (
-                          <AvatarImage src={otherUser.avatar} alt={`${otherUser.firstName} ${otherUser.lastName}`} />
+                          <AvatarImage src={otherUser.avatar} alt={otherUser.role === 'employer' && otherUser.company ? otherUser.company : `${otherUser.firstName} ${otherUser.lastName}`} />
                         ) : null}
-                        <AvatarFallback>{getInitials(`${otherUser.firstName} ${otherUser.lastName}`)}</AvatarFallback>
+                        <AvatarFallback>
+                          {otherUser.role === 'employer' && otherUser.company 
+                            ? otherUser.company.split(' ').map(word => word.charAt(0)).join('').toUpperCase().slice(0, 2)
+                            : getInitials(`${otherUser.firstName} ${otherUser.lastName}`)
+                          }
+                        </AvatarFallback>
                       </Avatar>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between">
                           <p className="text-sm font-medium text-gray-900">
-                            {otherUser.firstName} {otherUser.lastName}
+                            {otherUser.role === 'employer' && otherUser.company ? otherUser.company : `${otherUser.firstName} ${otherUser.lastName}`}
                           </p>
                           <p className="text-xs text-gray-500">
                             {conversation.lastMessageAt 
@@ -210,13 +215,18 @@ export default function Messages() {
                       <>
                         <Avatar className="h-10 w-10">
                           {otherUser.avatar ? (
-                            <AvatarImage src={otherUser.avatar} alt={`${otherUser.firstName} ${otherUser.lastName}`} />
+                            <AvatarImage src={otherUser.avatar} alt={otherUser.role === 'employer' && otherUser.company ? otherUser.company : `${otherUser.firstName} ${otherUser.lastName}`} />
                           ) : null}
-                          <AvatarFallback>{getInitials(`${otherUser.firstName} ${otherUser.lastName}`)}</AvatarFallback>
+                          <AvatarFallback>
+                            {otherUser.role === 'employer' && otherUser.company 
+                              ? otherUser.company.split(' ').map(word => word.charAt(0)).join('').toUpperCase().slice(0, 2)
+                              : getInitials(`${otherUser.firstName} ${otherUser.lastName}`)
+                            }
+                          </AvatarFallback>
                         </Avatar>
                         <div>
                           <h3 className="font-semibold text-gray-900">
-                            {otherUser.firstName} {otherUser.lastName}
+                            {otherUser.role === 'employer' && otherUser.company ? otherUser.company : `${otherUser.firstName} ${otherUser.lastName}`}
                           </h3>
                           <div className="flex items-center space-x-2">
                             <Badge variant="outline" className="text-xs">
