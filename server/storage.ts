@@ -505,18 +505,20 @@ export class DatabaseStorage implements IStorage {
 
     const conversationIds = userConversations.map(c => c.id);
     
+    // Count unread messages NOT sent by this user (received messages only)
     const unreadMessages = await db
       .select()
       .from(messages)
       .where(
         and(
           eq(messages.isRead, false),
-          // Count messages NOT sent by this user (received messages)
-          eq(messages.senderId, userId)
+          // Messages in user's conversations
+          or(...conversationIds.map(id => eq(messages.conversationId, id)))
         )
       );
 
-    return unreadMessages.length;
+    // Filter out messages sent by this user (we only want received messages)
+    return unreadMessages.filter(msg => msg.senderId !== userId).length;
   }
 }
 

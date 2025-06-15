@@ -199,7 +199,7 @@ export default function Messages() {
                     const conversation = conversations.find(c => c.id === selectedConversation);
                     const otherUser = conversation ? getOtherUser(conversation) : null;
                     
-                    if (!otherUser) return null;
+                    if (!otherUser || !conversation) return null;
 
                     return (
                       <>

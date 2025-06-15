@@ -53,6 +53,7 @@ function Router() {
         <Route path="/profile/:id" component={PublicProfile} />
         <Route path="/about" component={About} />
         <Route path="/contact" component={Contact} />
+        <Route path="/messages" component={Messages} />
         <Route component={NotFound} />
       </Switch>
     </div>

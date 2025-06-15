@@ -8,7 +8,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { User, LogOut, Settings, Briefcase, Plus } from "lucide-react";
+import { User, LogOut, Settings, Briefcase, Plus, MessageCircle } from "lucide-react";
 
 export function Navigation() {
   const [location] = useLocation();
@@ -138,6 +138,14 @@ export function Navigation() {
                       </Link>
                     </DropdownMenuItem>
                   )}
+                  <DropdownMenuItem asChild>
+                    <Link href="/messages">
+                      <span className="flex items-center">
+                        <MessageCircle className="mr-2 h-4 w-4" />
+                        Messages
+                      </span>
+                    </Link>
+                  </DropdownMenuItem>
                   <DropdownMenuItem asChild>
                     <Link href="/profile">
                       <span className="flex items-center">
