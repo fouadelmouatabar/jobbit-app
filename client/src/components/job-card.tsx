@@ -52,7 +52,11 @@ export function JobCard({ job, onBookmark, isBookmarked = false }: JobCardProps)
               {getCompanyIcon(job.category)}
             </div>
             <div>
-              <h3 className="font-semibold text-lg text-gray-900">{job.title}</h3>
+              <Link href={`/jobs/${job.id}`}>
+                <h3 className="font-semibold text-lg text-gray-900 hover:text-blue-600 cursor-pointer transition-colors">
+                  {job.title}
+                </h3>
+              </Link>
               <p className="text-gray-600">{job.company}</p>
             </div>
           </div>
