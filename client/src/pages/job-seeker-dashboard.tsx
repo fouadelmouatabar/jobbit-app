@@ -412,7 +412,7 @@ export default function JobSeekerDashboard() {
                               </div>
                             </div>
                             <div className="text-right">
-                              <p className="font-semibold text-lg" style={{ color: 'var(--moroccan-red)' }}>
+                              <p className="font-semibold text-sm" style={{ color: 'var(--moroccan-red)' }}>
                                 {application.job?.averageSalary ? formatSalary(application.job.averageSalary) : "Salary not specified"}
                               </p>
                               <p className="text-sm text-gray-500 mt-1">
