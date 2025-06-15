@@ -155,6 +155,8 @@ Preferred communication style: Simple, everyday language.
 - June 15, 2025: Removed bio field from employer profiles while keeping it available for job seekers to streamline employer profile interface
 - June 15, 2025: Fixed date calculation logic in formatRelativeTime function to properly distinguish between "Today", "Yesterday", and older dates for accurate job posting timestamps
 - June 15, 2025: Added comprehensive work arrangement system with remote-friendly, hybrid, and fully on-site options in job posting form, job cards, and job details pages with proper database schema integration
+- June 15, 2025: Implemented cross-profile viewing system allowing job seekers to access company profiles from job cards and job details, and employers to access job seeker profiles from application lists in dashboard and detailed application modal
+- June 15, 2025: Created public profile page with role-based display showing company information for employers and personal details/skills for job seekers, with proper authentication and navigation integration
 
 ## Changelog
 
