@@ -14,7 +14,9 @@ import {
   Mail, 
   Briefcase, 
   UserPen,
-  Clock
+  Clock,
+  CheckCircle,
+  XCircle
 } from "lucide-react";
 import { formatRelativeTime } from "@/lib/constants";
 
@@ -282,11 +284,11 @@ export default function JobSeekerDashboard() {
                 <CardContent className="p-6">
                   <div className="flex items-center">
                     <div className="p-3 bg-purple-100 rounded-full">
-                      <Heart className="w-6 h-6 text-purple-600" />
+                      <CheckCircle className="w-6 h-6 text-purple-600" />
                     </div>
                     <div className="ml-4">
-                      <p className="text-sm text-gray-600">Saved Jobs</p>
-                      <p className="text-2xl font-bold text-purple-600">{savedJobIds.length}</p>
+                      <p className="text-sm text-gray-600">Accepted</p>
+                      <p className="text-2xl font-bold text-purple-600">{applications.filter(app => app.status === "accepted").length}</p>
                     </div>
                   </div>
                 </CardContent>
@@ -423,6 +425,134 @@ export default function JobSeekerDashboard() {
                         Browse Jobs
                       </Button>
                     </Link>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Accepted Applications */}
+            <Card className="shadow-lg border">
+              <CardHeader>
+                <CardTitle className="text-lg font-semibold text-green-600">Accepted Applications</CardTitle>
+              </CardHeader>
+              <CardContent>
+                {applicationsLoading || applicationsWithJobs.isLoading ? (
+                  <div className="space-y-4">
+                    {[...Array(2)].map((_, i) => (
+                      <div key={i} className="animate-pulse p-4 bg-gray-50 rounded-lg">
+                        <div className="h-4 bg-gray-200 rounded w-3/4 mb-2"></div>
+                        <div className="h-3 bg-gray-200 rounded w-1/2"></div>
+                      </div>
+                    ))}
+                  </div>
+                ) : applicationsWithJobs.data && applicationsWithJobs.data.filter(app => app.status === "accepted").length > 0 ? (
+                  <div className="space-y-4">
+                    {applicationsWithJobs.data.filter(app => app.status === "accepted").map((application) => (
+                      <div key={application.id} className="flex items-center justify-between p-4 bg-green-50 rounded-lg border border-green-200">
+                        <div className="flex items-center space-x-4">
+                          <Avatar className="w-10 h-10">
+                            <AvatarFallback className={`${getAvatarColor(application.job?.company || "Unknown")} text-white font-semibold text-sm`}>
+                              {getCompanyInitials(application.job?.company || "UK")}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div>
+                            {application.job ? (
+                              <Link href={`/jobs/${application.job.id}`}>
+                                <h4 className="font-semibold text-gray-900 hover:text-blue-600 cursor-pointer transition-colors">
+                                  {application.job.title}
+                                </h4>
+                              </Link>
+                            ) : (
+                              <h4 className="font-semibold text-gray-900">
+                                Job Title Not Available
+                              </h4>
+                            )}
+                            <p className="text-sm text-gray-600">
+                              {application.job?.company || "Company Not Available"}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <Badge className="bg-green-100 text-green-800">
+                            <CheckCircle className="w-3 h-3 mr-1" />
+                            Accepted
+                          </Badge>
+                          <p className="text-sm text-gray-500 mt-1">
+                            {application.createdAt ? formatRelativeTime(application.createdAt) : "Unknown"}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-8">
+                    <CheckCircle className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                    <h3 className="text-lg font-medium text-gray-900 mb-2">No accepted applications yet</h3>
+                    <p className="text-gray-600">Your accepted job applications will appear here.</p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Rejected Applications */}
+            <Card className="shadow-lg border">
+              <CardHeader>
+                <CardTitle className="text-lg font-semibold text-red-600">Rejected Applications</CardTitle>
+              </CardHeader>
+              <CardContent>
+                {applicationsLoading || applicationsWithJobs.isLoading ? (
+                  <div className="space-y-4">
+                    {[...Array(2)].map((_, i) => (
+                      <div key={i} className="animate-pulse p-4 bg-gray-50 rounded-lg">
+                        <div className="h-4 bg-gray-200 rounded w-3/4 mb-2"></div>
+                        <div className="h-3 bg-gray-200 rounded w-1/2"></div>
+                      </div>
+                    ))}
+                  </div>
+                ) : applicationsWithJobs.data && applicationsWithJobs.data.filter(app => app.status === "rejected").length > 0 ? (
+                  <div className="space-y-4">
+                    {applicationsWithJobs.data.filter(app => app.status === "rejected").map((application) => (
+                      <div key={application.id} className="flex items-center justify-between p-4 bg-red-50 rounded-lg border border-red-200">
+                        <div className="flex items-center space-x-4">
+                          <Avatar className="w-10 h-10">
+                            <AvatarFallback className={`${getAvatarColor(application.job?.company || "Unknown")} text-white font-semibold text-sm`}>
+                              {getCompanyInitials(application.job?.company || "UK")}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div>
+                            {application.job ? (
+                              <Link href={`/jobs/${application.job.id}`}>
+                                <h4 className="font-semibold text-gray-900 hover:text-blue-600 cursor-pointer transition-colors">
+                                  {application.job.title}
+                                </h4>
+                              </Link>
+                            ) : (
+                              <h4 className="font-semibold text-gray-900">
+                                Job Title Not Available
+                              </h4>
+                            )}
+                            <p className="text-sm text-gray-600">
+                              {application.job?.company || "Company Not Available"}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <Badge className="bg-red-100 text-red-800">
+                            <XCircle className="w-3 h-3 mr-1" />
+                            Rejected
+                          </Badge>
+                          <p className="text-sm text-gray-500 mt-1">
+                            {application.createdAt ? formatRelativeTime(application.createdAt) : "Unknown"}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-8">
+                    <XCircle className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                    <h3 className="text-lg font-medium text-gray-900 mb-2">No rejected applications</h3>
+                    <p className="text-gray-600">Your rejected job applications will appear here.</p>
                   </div>
                 )}
               </CardContent>

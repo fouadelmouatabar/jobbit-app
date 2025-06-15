@@ -159,6 +159,7 @@ Preferred communication style: Simple, everyday language.
 - June 15, 2025: Created public profile page with role-based display showing company information for employers and personal details/skills for job seekers, with proper authentication and navigation integration
 - June 15, 2025: Enhanced cross-profile viewing by making company names clickable in Company Information section of job details page for seamless navigation to employer profiles
 - June 15, 2025: Simplified application status management by removing "reviewed" status from employer dashboard, streamlining workflow to pending/accepted/rejected states only
+- June 15, 2025: Improved job seeker dashboard by removing duplicate "Saved Jobs" section and adding dedicated "Accepted Applications" and "Rejected Applications" sections with color-coded styling and status-specific icons for better application tracking
 
 ## Changelog
 
