@@ -71,8 +71,8 @@ export function JobCard({ job, onBookmark, isBookmarked = false }: JobCardProps)
               variant="ghost"
               size="sm"
               onClick={handleBookmark}
-              className={`text-gray-400 hover:text-moroccan-red transition-colors border border-gray-300 hover:border-moroccan-red rounded-md ${
-                isBookmarked ? "text-moroccan-red border-moroccan-red bg-red-50" : ""
+              className={`text-gray-400 hover:text-moroccan-red transition-colors ${
+                isBookmarked ? "text-moroccan-red" : ""
               }`}
             >
               <Bookmark className={`w-5 h-5 ${isBookmarked ? "fill-current" : ""}`} />
