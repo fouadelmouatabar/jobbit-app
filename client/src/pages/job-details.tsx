@@ -233,12 +233,12 @@ export default function JobDetails() {
                           </Button>
                         </Link>
                         <Button
-                          variant={isBookmarked ? "default" : "outline"}
+                          variant="outline"
                           className="w-full"
                           onClick={handleBookmark}
                           disabled={bookmarkMutation.isPending}
                         >
-                          <Bookmark className={`w-4 h-4 mr-2 ${isBookmarked ? 'fill-current' : ''}`} />
+                          <Bookmark className={`w-4 h-4 mr-2 ${isBookmarked ? 'fill-current text-gray-800' : ''}`} />
                           {bookmarkMutation.isPending 
                             ? "Saving..." 
                             : isBookmarked 
@@ -280,12 +280,12 @@ export default function JobDetails() {
                         </Button>
                         {isAuthenticated && (
                           <Button
-                            variant={isBookmarked ? "default" : "outline"}
+                            variant="outline"
                             className="w-full"
                             onClick={handleBookmark}
                             disabled={bookmarkMutation.isPending}
                           >
-                            <Bookmark className={`w-4 h-4 mr-2 ${isBookmarked ? 'fill-current' : ''}`} />
+                            <Bookmark className={`w-4 h-4 mr-2 ${isBookmarked ? 'fill-current text-gray-800' : ''}`} />
                             {bookmarkMutation.isPending 
                               ? "Saving..." 
                               : isBookmarked 
