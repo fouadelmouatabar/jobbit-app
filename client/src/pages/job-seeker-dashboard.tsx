@@ -18,7 +18,7 @@ import {
   CheckCircle,
   XCircle
 } from "lucide-react";
-import { formatRelativeTime } from "@/lib/constants";
+import { formatRelativeTime, WORK_ARRANGEMENTS } from "@/lib/constants";
 import { useState } from "react";
 
 interface ApplicationWithJob extends Application {
@@ -61,6 +61,11 @@ export default function JobSeekerDashboard() {
       hash = companyName.charCodeAt(i) + ((hash << 5) - hash);
     }
     return colors[Math.abs(hash) % colors.length];
+  };
+
+  const getWorkArrangementLabel = (workArrangement: string) => {
+    const arrangement = WORK_ARRANGEMENTS.find(arr => arr.value === workArrangement);
+    return arrangement?.label || workArrangement;
   };
 
   const { data: applications = [], isLoading: applicationsLoading } = useQuery<Application[]>({
@@ -379,6 +384,11 @@ export default function JobSeekerDashboard() {
                                 <p className="text-sm text-gray-600">
                                   {application.job?.company || "Company Not Available"}
                                 </p>
+                                {application.job && (
+                                  <p className="text-xs text-gray-500 mt-1">
+                                    {application.job.location} • {application.job.type} • {getWorkArrangementLabel(application.job.workArrangement)}
+                                  </p>
+                                )}
                               </div>
                             </div>
                             <div className="text-right">
@@ -477,7 +487,10 @@ export default function JobSeekerDashboard() {
                               </h4>
                             </Link>
                             <p className="text-sm text-gray-600">
-                              {job.company} • {job.location}
+                              {job.company}
+                            </p>
+                            <p className="text-xs text-gray-500 mt-1">
+                              {job.location} • {job.type} • {getWorkArrangementLabel(job.workArrangement)}
                             </p>
                           </div>
                         </div>

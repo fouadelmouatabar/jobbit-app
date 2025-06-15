@@ -161,6 +161,7 @@ Preferred communication style: Simple, everyday language.
 - June 15, 2025: Simplified application status management by removing "reviewed" status from employer dashboard, streamlining workflow to pending/accepted/rejected states only
 - June 15, 2025: Streamlined job seeker dashboard by removing duplicate "Saved Jobs" section and separate accepted/rejected sections, replacing them with a unified "My Applications" section featuring status-based filtering (All, Under Review, Accepted, Rejected) with dynamic empty states and interactive filter buttons
 - June 15, 2025: Reordered job seeker dashboard stats cards to Applications → Accepted → Saved Jobs and optimized color themes (Accepted now green for success, Saved Jobs now purple for interest) for improved visual hierarchy
+- June 15, 2025: Enhanced job seeker dashboard by adding detailed job information (city, job type, work arrangement) beside company names in both "My Applications" and "Saved Jobs" sections for better job identification without requiring users to click into individual listings
 
 ## Changelog
 
