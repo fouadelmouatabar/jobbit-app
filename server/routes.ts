@@ -142,12 +142,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Job routes
   app.get("/api/jobs", async (req, res) => {
     try {
-      const { search, location, category, salaryRange } = req.query;
+      const { search, location, category, salaryRange, exclude } = req.query;
       const jobs = await storage.getJobs({
         search: search as string,
         location: location as string,
         category: category as string,
         salaryRange: salaryRange as string,
+        excludeId: exclude ? parseInt(exclude as string) : undefined,
       });
       
       res.json(jobs);
