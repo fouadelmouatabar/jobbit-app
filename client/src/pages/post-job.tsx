@@ -22,7 +22,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useToast } from "@/hooks/use-toast";
 import { ArrowLeft, Save, Briefcase } from "lucide-react";
-import { MOROCCAN_CITIES, JOB_CATEGORIES, JOB_TYPES } from "@/lib/constants";
+import { MOROCCAN_CITIES, JOB_CATEGORIES, JOB_TYPES, WORK_ARRANGEMENTS } from "@/lib/constants";
 
 const jobSchema = z.object({
   title: z.string().min(3, "Job title must be at least 3 characters"),
@@ -31,6 +31,7 @@ const jobSchema = z.object({
   location: z.string().min(1, "Location is required"),
   category: z.string().min(1, "Category is required"),
   type: z.string().min(1, "Job type is required"),
+  workArrangement: z.string().min(1, "Work arrangement is required"),
   averageSalary: z.number().min(1000, "Average salary must be at least 1,000 MAD"),
   skills: z.array(z.string()).min(1, "At least one skill is required"),
   isActive: z.boolean().default(true),

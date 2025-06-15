@@ -31,6 +31,12 @@ export const JOB_TYPES = [
   "Internship",
 ];
 
+export const WORK_ARRANGEMENTS = [
+  { value: "on-site", label: "Fully On-site" },
+  { value: "remote", label: "Remote-friendly" },
+  { value: "hybrid", label: "Hybrid" }
+];
+
 export const SALARY_RANGES = [
   "5,000 - 10,000 MAD",
   "10,000 - 15,000 MAD",
