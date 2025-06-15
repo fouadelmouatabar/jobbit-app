@@ -44,6 +44,55 @@ export default function ApplyJob() {
     enabled: !!id,
   });
 
+  // Check if user has already applied to this job
+  const { data: userApplications } = useQuery({
+    queryKey: ['/api/applications/user'],
+    enabled: isAuthenticated,
+  });
+
+  const hasAlreadyApplied = userApplications && Array.isArray(userApplications) ? 
+    userApplications.some((app: any) => app.jobId === parseInt(id!)) : false;
+
+  // Redirect if already applied
+  if (hasAlreadyApplied && job) {
+    return (
+      <div className="max-w-2xl mx-auto p-6">
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Send className="w-5 h-5" />
+              Application Already Submitted
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <Alert>
+              <AlertDescription>
+                You have already submitted an application for <strong>{job.title}</strong> at <strong>{job.company}</strong>. 
+                You can track your application status in your dashboard.
+              </AlertDescription>
+            </Alert>
+            <div className="flex gap-4">
+              <Button
+                onClick={() => setLocation('/jobs')}
+                variant="outline"
+                className="flex items-center gap-2"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                Back to Jobs
+              </Button>
+              <Button
+                onClick={() => setLocation('/dashboard')}
+                className="flex items-center gap-2"
+              >
+                View Dashboard
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
   const form = useForm<ApplicationForm>({
     resolver: zodResolver(applicationSchema),
     defaultValues: {

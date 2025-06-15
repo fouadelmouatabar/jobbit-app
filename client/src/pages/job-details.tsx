@@ -40,7 +40,15 @@ export default function JobDetails() {
     enabled: isAuthenticated,
   });
 
+  // Fetch user applications
+  const { data: userApplications } = useQuery({
+    queryKey: ['/api/applications/user'],
+    enabled: isAuthenticated && user?.role === 'job_seeker',
+  });
+
   const isBookmarked = bookmarkedJobIds.includes(parseInt(id || "0"));
+  const hasAlreadyApplied = userApplications && Array.isArray(userApplications) ? 
+    userApplications.some((app: any) => app.jobId === parseInt(id!)) : false;
 
   // Bookmark mutation
   const bookmarkMutation = useMutation({
@@ -268,7 +276,33 @@ export default function JobDetails() {
                   <CardTitle>Apply for this Job</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  {canApply ? (
+                  {hasAlreadyApplied ? (
+                    <>
+                      <p className="text-sm text-gray-600">
+                        You have already applied to this job.
+                      </p>
+                      <div className="space-y-2">
+                        <Button disabled className="w-full bg-green-100 text-green-800 border-green-200">
+                          <CheckCircle className="w-4 h-4 mr-2" />
+                          Application Submitted
+                        </Button>
+                        <Button
+                          variant="outline"
+                          className="w-full"
+                          onClick={handleBookmark}
+                          disabled={bookmarkMutation.isPending}
+                        >
+                          <Bookmark className={`w-4 h-4 mr-2 ${isBookmarked ? 'fill-current text-gray-800' : ''}`} />
+                          {bookmarkMutation.isPending 
+                            ? "Saving..." 
+                            : isBookmarked 
+                              ? "Saved" 
+                              : "Save Job"
+                          }
+                        </Button>
+                      </div>
+                    </>
+                  ) : canApply ? (
                     <>
                       <p className="text-sm text-gray-600">
                         Ready to take the next step in your career?

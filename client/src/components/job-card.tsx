@@ -12,6 +12,7 @@ interface JobCardProps {
   job: Job;
   onBookmark?: (jobId: number) => void;
   isBookmarked?: boolean;
+  hasApplied?: boolean;
 }
 
 export function JobCard({ job, onBookmark, isBookmarked = false }: JobCardProps) {

@@ -265,6 +265,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         userId: req.user!.id,
       });
       
+      // Check if user has already applied to this job
+      const existingApplications = await storage.getApplicationsByUser(req.user!.id);
+      const hasAlreadyApplied = existingApplications.some(app => app.jobId === applicationData.jobId);
+      
+      if (hasAlreadyApplied) {
+        return res.status(409).json({ message: "You have already applied to this job" });
+      }
+      
       const application = await storage.createApplication(applicationData);
       res.status(201).json(application);
     } catch (error: any) {
