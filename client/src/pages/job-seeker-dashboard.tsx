@@ -198,7 +198,7 @@ export default function JobSeekerDashboard() {
   // Mutation for deleting application
   const deleteApplicationMutation = useMutation({
     mutationFn: async (applicationId: number) => {
-      return await apiRequest(`/api/applications/${applicationId}`, "DELETE");
+      return await apiRequest("DELETE", `/api/applications/${applicationId}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/applications/user"] });
@@ -219,7 +219,7 @@ export default function JobSeekerDashboard() {
   // Mutation for undoing application (withdrawing it)
   const undoApplicationMutation = useMutation({
     mutationFn: async (applicationId: number) => {
-      return await apiRequest(`/api/applications/${applicationId}`, "DELETE");
+      return await apiRequest("DELETE", `/api/applications/${applicationId}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/applications/user"] });
@@ -229,9 +229,10 @@ export default function JobSeekerDashboard() {
       });
     },
     onError: (error: any) => {
+      console.error("Undo application error:", error);
       toast({
         title: "Error",
-        description: "Failed to withdraw application. Please try again.",
+        description: error?.message || "Failed to withdraw application. Please try again.",
         variant: "destructive",
       });
     },
