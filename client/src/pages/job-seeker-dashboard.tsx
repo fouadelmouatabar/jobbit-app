@@ -378,9 +378,6 @@ export default function JobSeekerDashboard() {
                               </Avatar>
                               <div>
                                 <div className="flex items-center gap-2 mb-1">
-                                  <Badge className={getStatusColor(application.status || "pending")}>
-                                    {getStatusText(application.status || "pending")}
-                                  </Badge>
                                   {application.job ? (
                                     <Link href={`/jobs/${application.job.id}`}>
                                       <h4 className="font-semibold text-gray-900 hover:text-blue-600 cursor-pointer transition-colors">
@@ -392,6 +389,9 @@ export default function JobSeekerDashboard() {
                                       Job Title Not Available
                                     </h4>
                                   )}
+                                  <Badge className={getStatusColor(application.status || "pending")}>
+                                    {getStatusText(application.status || "pending")}
+                                  </Badge>
                                 </div>
                                 {application.job?.employerId ? (
                                   <Link href={`/profile/${application.job.employerId}`}>
@@ -412,7 +412,7 @@ export default function JobSeekerDashboard() {
                               </div>
                             </div>
                             <div className="text-right">
-                              <p className="font-semibold text-moroccan-red text-lg">
+                              <p className="font-semibold text-lg" style={{ color: 'var(--moroccan-red)' }}>
                                 {application.job?.averageSalary ? formatSalary(application.job.averageSalary) : "Salary not specified"}
                               </p>
                               <p className="text-sm text-gray-500 mt-1">

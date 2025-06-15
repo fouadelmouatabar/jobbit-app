@@ -164,7 +164,7 @@ Preferred communication style: Simple, everyday language.
 - June 15, 2025: Enhanced job seeker dashboard by adding detailed job information (city, job type, work arrangement) beside company names in both "My Applications" and "Saved Jobs" sections for better job identification without requiring users to click into individual listings
 - June 15, 2025: Added chronological sorting to job seeker dashboard applications, displaying newest applications first for better tracking of recent submission activity
 - June 15, 2025: Made company names clickable in job seeker dashboard "My Applications" section, enabling direct navigation to employer profiles for company research
-- June 15, 2025: Reorganized job seeker dashboard "My Applications" layout by moving status badges in front of job titles and replacing the right-side status position with prominently displayed salary information in Moroccan red
+- June 15, 2025: Reorganized job seeker dashboard "My Applications" layout by placing status badges after job titles and replacing the right-side status position with prominently displayed salary information using --moroccan-red CSS variable
 
 ## Changelog
 
