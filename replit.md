@@ -169,6 +169,7 @@ Preferred communication style: Simple, everyday language.
 - June 15, 2025: Added action buttons under salary in My Applications section: "Delete" button for rejected applications and "Undo Application" button for pending applications with proper backend API support
 - June 15, 2025: Moved "Change Status" functionality to top right of application cards in employer dashboard modal, replacing text button with clean three dots icon for better UI organization
 - June 15, 2025: Removed Average Salary field from Job Details section on job details page for cleaner information display
+- June 15, 2025: Updated footer branding by replacing Twitter icon with X icon using custom SVG component
 
 ## Changelog
 
