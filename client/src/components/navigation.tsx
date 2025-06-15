@@ -98,6 +98,11 @@ export function Navigation() {
                     </Button>
                   </Link>
                 )}
+                <Link href="/messages">
+                  <Button variant="ghost" size="sm" className="relative">
+                    <MessageCircle className="h-5 w-5 text-gray-600 hover:text-primary" />
+                  </Button>
+                </Link>
                 <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" className="relative h-8 w-8 rounded-full">

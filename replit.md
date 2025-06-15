@@ -177,6 +177,7 @@ Preferred communication style: Simple, everyday language.
 - June 15, 2025: Updated employer profile displays to show only company names instead of first/last names in public profiles and messaging interface, maintaining consistent branding across all employer interactions
 - June 15, 2025: Removed first name and last name fields from employer profile forms and reorganized layout to prioritize company information at the top with dedicated sections for Company Information and Contact Information
 - June 15, 2025: Added Contact button to employer dashboard applications modal, enabling employers to initiate conversations with job seekers directly from application review interface
+- June 15, 2025: Added messages icon to header navigation next to user avatar for quick access to messaging system from any page
 
 ## Changelog
 
