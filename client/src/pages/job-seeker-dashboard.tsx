@@ -14,7 +14,6 @@ import {
   Mail, 
   Briefcase, 
   UserPen,
-  Building,
   Clock
 } from "lucide-react";
 import { formatRelativeTime } from "@/lib/constants";
@@ -32,6 +31,33 @@ export default function JobSeekerDashboard() {
     setLocation("/login");
     return null;
   }
+
+  const getCompanyInitials = (companyName: string) => {
+    return companyName
+      .split(' ')
+      .map(word => word.charAt(0).toUpperCase())
+      .slice(0, 2)
+      .join('');
+  };
+
+  const getAvatarColor = (companyName: string) => {
+    const colors = [
+      'bg-blue-500',
+      'bg-green-500', 
+      'bg-purple-500',
+      'bg-orange-500',
+      'bg-pink-500',
+      'bg-indigo-500',
+      'bg-teal-500',
+      'bg-red-500'
+    ];
+    
+    let hash = 0;
+    for (let i = 0; i < companyName.length; i++) {
+      hash = companyName.charCodeAt(i) + ((hash << 5) - hash);
+    }
+    return colors[Math.abs(hash) % colors.length];
+  };
 
   const { data: applications = [], isLoading: applicationsLoading } = useQuery<Application[]>({
     queryKey: ["/api/applications/user"],
@@ -287,9 +313,11 @@ export default function JobSeekerDashboard() {
                     {applicationsWithJobs.data.map((application) => (
                       <div key={application.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
                         <div className="flex items-center space-x-4">
-                          <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
-                            <Building className="w-5 h-5 text-white" />
-                          </div>
+                          <Avatar className="w-10 h-10">
+                            <AvatarFallback className={`${getAvatarColor(application.job?.company || "Unknown")} text-white font-semibold text-sm`}>
+                              {getCompanyInitials(application.job?.company || "UK")}
+                            </AvatarFallback>
+                          </Avatar>
                           <div>
                             {application.job ? (
                               <Link href={`/jobs/${application.job.id}`}>
@@ -356,9 +384,11 @@ export default function JobSeekerDashboard() {
                     {savedJobsQuery.data.map((job) => (
                       <div key={job.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
                         <div className="flex items-center space-x-4">
-                          <div className="w-10 h-10 bg-purple-500 rounded-lg flex items-center justify-center">
-                            <Building className="w-5 h-5 text-white" />
-                          </div>
+                          <Avatar className="w-10 h-10">
+                            <AvatarFallback className={`${getAvatarColor(job.company)} text-white font-semibold text-sm`}>
+                              {getCompanyInitials(job.company)}
+                            </AvatarFallback>
+                          </Avatar>
                           <div>
                             <Link href={`/jobs/${job.id}`}>
                               <h4 className="font-semibold text-gray-900 hover:text-blue-600 cursor-pointer transition-colors">

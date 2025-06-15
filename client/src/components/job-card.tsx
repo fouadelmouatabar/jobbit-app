@@ -3,7 +3,8 @@ import { Job } from "@shared/schema";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { MapPin, Clock, Bookmark, Building, Laptop } from "lucide-react";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { MapPin, Clock, Bookmark } from "lucide-react";
 import { formatSalary, formatRelativeTime } from "@/lib/constants";
 
 interface JobCardProps {
@@ -19,28 +20,31 @@ export function JobCard({ job, onBookmark, isBookmarked = false }: JobCardProps)
     onBookmark?.(job.id);
   };
 
-  const getCompanyIcon = (category: string) => {
-    switch (category.toLowerCase()) {
-      case "technology":
-        return <Laptop className="text-white text-xl" />;
-      case "marketing":
-        return <Building className="text-white text-xl" />;
-      default:
-        return <Building className="text-white text-xl" />;
-    }
+  const getCompanyInitials = (companyName: string) => {
+    return companyName
+      .split(' ')
+      .map(word => word.charAt(0).toUpperCase())
+      .slice(0, 2)
+      .join('');
   };
 
-  const getIconColor = (category: string) => {
-    switch (category.toLowerCase()) {
-      case "technology":
-        return "from-blue-500 to-purple-600";
-      case "marketing":
-        return "from-pink-500 to-orange-500";
-      case "finance":
-        return "from-green-500 to-teal-600";
-      default:
-        return "from-gray-500 to-gray-600";
+  const getAvatarColor = (companyName: string) => {
+    const colors = [
+      'bg-blue-500',
+      'bg-green-500', 
+      'bg-purple-500',
+      'bg-orange-500',
+      'bg-pink-500',
+      'bg-indigo-500',
+      'bg-teal-500',
+      'bg-red-500'
+    ];
+    
+    let hash = 0;
+    for (let i = 0; i < companyName.length; i++) {
+      hash = companyName.charCodeAt(i) + ((hash << 5) - hash);
     }
+    return colors[Math.abs(hash) % colors.length];
   };
 
   return (
@@ -48,9 +52,11 @@ export function JobCard({ job, onBookmark, isBookmarked = false }: JobCardProps)
       <CardContent className="p-6">
         <div className="flex items-start justify-between mb-4">
           <div className="flex items-center space-x-3">
-            <div className={`w-12 h-12 bg-gradient-to-br ${getIconColor(job.category)} rounded-lg flex items-center justify-center`}>
-              {getCompanyIcon(job.category)}
-            </div>
+            <Avatar className="w-12 h-12">
+              <AvatarFallback className={`${getAvatarColor(job.company)} text-white font-semibold`}>
+                {getCompanyInitials(job.company)}
+              </AvatarFallback>
+            </Avatar>
             <div>
               <Link href={`/jobs/${job.id}`}>
                 <h3 className="font-semibold text-lg text-gray-900 hover:text-blue-600 cursor-pointer transition-colors">
