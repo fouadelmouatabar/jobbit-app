@@ -85,11 +85,23 @@ export function JobCard({ job, onBookmark, isBookmarked = false }: JobCardProps)
           <div className="text-lg font-semibold moroccan-red">
             {formatSalary(job.averageSalary)}
           </div>
-          <Link href={`/jobs/${job.id}`}>
-            <Button className="bg-primary text-white hover:bg-blue-700">
-              Apply Now
-            </Button>
-          </Link>
+          <div className="flex items-center space-x-2">
+            {onBookmark && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleBookmark}
+                className="p-2"
+              >
+                <Bookmark className={`w-4 h-4 ${isBookmarked ? 'fill-current text-yellow-500' : ''}`} />
+              </Button>
+            )}
+            <Link href={`/jobs/${job.id}`}>
+              <Button className="bg-primary text-white hover:bg-blue-700">
+                Apply Now
+              </Button>
+            </Link>
+          </div>
         </div>
 
         <div className="flex flex-wrap gap-2 mb-3">

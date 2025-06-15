@@ -150,6 +150,7 @@ Preferred communication style: Simple, everyday language.
 - June 14, 2025: Streamlined contact page by removing FAQ and map sections for cleaner, more focused user experience
 - June 14, 2025: Updated About page section heading from "Ready to Start Your Journey?" to "Our Impact" for better content alignment
 - June 14, 2025: Migrated from Min/Max salary fields to single Average Salary field across database schema, API, and UI components for simplified job posting and display
+- June 15, 2025: Implemented comprehensive bookmark system allowing users to save jobs with bookmark icons in job cards and job details pages, saved jobs section in job seeker dashboard, and real-time bookmark status updates with toast notifications
 
 ## Changelog
 
