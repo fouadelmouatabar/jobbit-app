@@ -168,6 +168,7 @@ Preferred communication style: Simple, everyday language.
 - June 15, 2025: Reduced salary text size in job seeker dashboard "My Applications" section from large to small for better visual balance
 - June 15, 2025: Added action buttons under salary in My Applications section: "Delete" button for rejected applications and "Undo Application" button for pending applications with proper backend API support
 - June 15, 2025: Moved "Change Status" functionality to top right of application cards in employer dashboard modal, replacing text button with clean three dots icon for better UI organization
+- June 15, 2025: Removed Average Salary field from Job Details section on job details page for cleaner information display
 
 ## Changelog
 

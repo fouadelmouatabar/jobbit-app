@@ -255,13 +255,7 @@ export default function JobDetails() {
                         <p className="font-medium">{job.category}</p>
                       </div>
                     </div>
-                    <div className="flex items-center">
-                      <DollarSign className="w-5 h-5 text-gray-400 mr-3" />
-                      <div>
-                        <p className="text-sm text-gray-600">Average Salary</p>
-                        <p className="font-medium">{formatSalary(job.averageSalary)}</p>
-                      </div>
-                    </div>
+
                   </div>
                 </div>
               </CardContent>
