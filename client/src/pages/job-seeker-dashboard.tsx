@@ -18,7 +18,7 @@ import {
   CheckCircle,
   XCircle
 } from "lucide-react";
-import { formatRelativeTime, WORK_ARRANGEMENTS } from "@/lib/constants";
+import { formatRelativeTime, formatSalary, WORK_ARRANGEMENTS } from "@/lib/constants";
 import { useState } from "react";
 
 interface ApplicationWithJob extends Application {
@@ -377,17 +377,22 @@ export default function JobSeekerDashboard() {
                                 </AvatarFallback>
                               </Avatar>
                               <div>
-                                {application.job ? (
-                                  <Link href={`/jobs/${application.job.id}`}>
-                                    <h4 className="font-semibold text-gray-900 hover:text-blue-600 cursor-pointer transition-colors">
-                                      {application.job.title}
+                                <div className="flex items-center gap-2 mb-1">
+                                  <Badge className={getStatusColor(application.status || "pending")}>
+                                    {getStatusText(application.status || "pending")}
+                                  </Badge>
+                                  {application.job ? (
+                                    <Link href={`/jobs/${application.job.id}`}>
+                                      <h4 className="font-semibold text-gray-900 hover:text-blue-600 cursor-pointer transition-colors">
+                                        {application.job.title}
+                                      </h4>
+                                    </Link>
+                                  ) : (
+                                    <h4 className="font-semibold text-gray-900">
+                                      Job Title Not Available
                                     </h4>
-                                  </Link>
-                                ) : (
-                                  <h4 className="font-semibold text-gray-900">
-                                    Job Title Not Available
-                                  </h4>
-                                )}
+                                  )}
+                                </div>
                                 {application.job?.employerId ? (
                                   <Link href={`/profile/${application.job.employerId}`}>
                                     <p className="text-sm text-gray-600 hover:text-blue-600 hover:underline cursor-pointer transition-colors">
@@ -407,9 +412,9 @@ export default function JobSeekerDashboard() {
                               </div>
                             </div>
                             <div className="text-right">
-                              <Badge className={getStatusColor(application.status || "pending")}>
-                                {getStatusText(application.status || "pending")}
-                              </Badge>
+                              <p className="font-semibold text-moroccan-red text-lg">
+                                {application.job?.averageSalary ? formatSalary(application.job.averageSalary) : "Salary not specified"}
+                              </p>
                               <p className="text-sm text-gray-500 mt-1">
                                 {application.createdAt ? formatRelativeTime(application.createdAt) : "Unknown"}
                               </p>
