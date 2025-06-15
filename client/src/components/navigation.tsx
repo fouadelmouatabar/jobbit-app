@@ -99,7 +99,7 @@ export function Navigation() {
                   </Link>
                 )}
                 <Link href="/messages">
-                  <Button variant="ghost" size="sm" className="relative">
+                  <Button variant="ghost" size="sm" className="relative rounded-full h-8 w-8 p-0">
                     <MessageCircle className="h-5 w-5 text-gray-600 hover:text-primary" />
                   </Button>
                 </Link>
