@@ -360,7 +360,15 @@ export default function JobDetails() {
                     </AvatarFallback>
                   </Avatar>
                   <div>
-                    <h4 className="font-medium text-gray-900 text-lg">{job.company}</h4>
+                    {canApply && job.employerId ? (
+                      <Link href={`/profile/${job.employerId}`}>
+                        <h4 className="font-medium text-gray-900 text-lg hover:text-blue-600 hover:underline cursor-pointer transition-colors">
+                          {job.company}
+                        </h4>
+                      </Link>
+                    ) : (
+                      <h4 className="font-medium text-gray-900 text-lg">{job.company}</h4>
+                    )}
                     <p className="text-sm text-gray-600 mt-1">
                       {job.location}
                     </p>
