@@ -339,7 +339,11 @@ export default function EmployerDashboard() {
                           <div className="flex items-start justify-between">
                             <div className="flex-1">
                               <div className="flex items-center space-x-3 mb-2">
-                                <h4 className="text-lg font-semibold text-gray-900">{job.title}</h4>
+                                <Link href={`/jobs/${job.id}`}>
+                                  <h4 className="text-lg font-semibold text-gray-900 hover:text-blue-600 cursor-pointer transition-colors">
+                                    {job.title}
+                                  </h4>
+                                </Link>
                                 <Badge className={job.isActive ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-800"}>
                                   {job.isActive ? "Active" : "Inactive"}
                                 </Badge>
