@@ -212,8 +212,7 @@ export default function EmployerDashboard() {
     try {
       // Create or get existing conversation with the job seeker
       const response = await apiRequest("POST", "/api/conversations", {
-        jobSeekerId: application.userId,
-        employerId: user.id,
+        otherUserId: application.userId,
         jobId: application.jobId,
       });
       
