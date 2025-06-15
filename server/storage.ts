@@ -476,6 +476,7 @@ export class DatabaseStorage implements IStorage {
         jobSeekerId,
         employerId,
         jobId: jobId || null,
+        lastMessageAt: new Date(),
       })
       .returning();
     return result[0];

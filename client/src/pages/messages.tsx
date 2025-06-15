@@ -164,7 +164,12 @@ export default function Messages() {
                             {otherUser.firstName} {otherUser.lastName}
                           </p>
                           <p className="text-xs text-gray-500">
-                            {formatRelativeTime(conversation.lastMessageAt!)}
+                            {conversation.lastMessageAt 
+                              ? formatRelativeTime(conversation.lastMessageAt) 
+                              : conversation.createdAt 
+                                ? formatRelativeTime(conversation.createdAt) 
+                                : 'Just now'
+                            }
                           </p>
                         </div>
                         <div className="flex items-center space-x-2 mt-1">
