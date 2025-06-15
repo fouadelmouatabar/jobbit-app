@@ -17,6 +17,7 @@ import JobSeekerDashboard from "@/pages/job-seeker-dashboard";
 import EmployerDashboard from "@/pages/employer-dashboard";
 import PostJob from "@/pages/post-job";
 import Profile from "@/pages/profile";
+import PublicProfile from "@/pages/public-profile";
 import About from "@/pages/about";
 import Contact from "@/pages/contact";
 import NotFound from "@/pages/not-found";
@@ -37,6 +38,7 @@ function Router() {
         <Route path="/employer/post-job" component={PostJob} />
         <Route path="/employer/edit-job/:id" component={PostJob} />
         <Route path="/profile" component={Profile} />
+        <Route path="/profile/:id" component={PublicProfile} />
         <Route path="/about" component={About} />
         <Route path="/contact" component={Contact} />
         <Route component={NotFound} />

@@ -122,6 +122,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get public user profile by ID
+  app.get("/api/users/:id", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.id);
+      if (isNaN(userId)) {
+        return res.status(400).json({ error: "Invalid user ID" });
+      }
+
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      // Remove sensitive information from public profile
+      const { password, ...publicProfile } = user;
+      res.json(publicProfile);
+    } catch (error) {
+      console.error("Error getting public user profile:", error);
+      res.status(500).json({ error: "Failed to get user profile" });
+    }
+  });
+
   // User routes
   app.put("/api/users/profile", authenticateToken, async (req: AuthRequest, res) => {
     try {
