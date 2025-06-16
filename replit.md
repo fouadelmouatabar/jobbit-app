@@ -196,6 +196,7 @@ Preferred communication style: Simple, everyday language.
 - June 15, 2025: Streamlined header dropdown menu by removing Messages and Dashboard links (kept in main navigation), changed Profile to Settings, and added avatar display in dropdown for better visual hierarchy
 - June 15, 2025: Enhanced dropdown avatar design by increasing size to 12x12 and changing from circular to rounded square shape for improved visual presence
 - June 15, 2025: Expanded dropdown menu width from w-56 to w-72 and increased email text width to w-[240px] to prevent text cropping and accommodate longer company names and email addresses
+- June 15, 2025: Updated login redirect logic so job seekers are redirected to home page instead of dashboard after authentication, while employers continue to go to their dashboard
 
 ## Changelog
 

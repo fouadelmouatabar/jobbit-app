@@ -35,7 +35,7 @@ export default function Login() {
 
   // Redirect if already authenticated
   if (isAuthenticated && user) {
-    const redirectTo = user.role === "employer" ? "/employer/dashboard" : "/dashboard";
+    const redirectTo = user.role === "employer" ? "/employer/dashboard" : "/";
     setLocation(redirectTo);
     return null;
   }
