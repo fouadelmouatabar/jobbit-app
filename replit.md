@@ -206,6 +206,7 @@ Preferred communication style: Simple, everyday language.
 - June 15, 2025: Removed job offer references from messages interface, showing only company names and user names in conversation lists and message headers for cleaner messaging experience
 - June 16, 2025: Implemented comprehensive conversation deletion functionality with three-dots dropdown menu in conversation list, confirmation dialog for safety, complete database cleanup including all associated messages, and proper UI state management with automatic redirection when active conversation is deleted
 - June 16, 2025: Fixed duplicate conversation creation issue by modifying getOrCreateConversation logic to find existing conversations between same users regardless of jobId, preventing multiple conversations between identical job seeker and employer pairs when contacted through different channels (dashboard vs company profile)
+- June 16, 2025: Enhanced messaging interface with simplified design including cleaner conversation list layout, improved message bubbles with rounded corners and better spacing, enhanced message input area with loading states, improved avatar styling with color-coded fallbacks, and streamlined conversation headers with role indicators for better user experience
 
 ## Changelog
 
