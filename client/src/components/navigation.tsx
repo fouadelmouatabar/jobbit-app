@@ -151,6 +151,14 @@ export function Navigation() {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="w-56" align="end" forceMount>
                   <div className="flex items-center justify-start gap-2 p-2">
+                    <Avatar className="h-8 w-8">
+                      {user.avatar ? (
+                        <AvatarImage src={user.avatar} alt={user.role === "employer" ? (user.company || "Company") : `${user.firstName} ${user.lastName}`} />
+                      ) : null}
+                      <AvatarFallback>
+                        {getInitials(user.role === "employer" ? user.company || "Company" : `${user.firstName} ${user.lastName}`)}
+                      </AvatarFallback>
+                    </Avatar>
                     <div className="flex flex-col space-y-1 leading-none">
                       <p className="font-medium">
                         {user.role === "employer" ? (user.company || "Company") : `${user.firstName} ${user.lastName}`}
@@ -160,39 +168,11 @@ export function Navigation() {
                       </p>
                     </div>
                   </div>
-                  {user.role === "job_seeker" && (
-                    <DropdownMenuItem asChild>
-                      <Link href="/dashboard">
-                        <span className="flex items-center">
-                          <Briefcase className="mr-2 h-4 w-4" />
-                          Dashboard
-                        </span>
-                      </Link>
-                    </DropdownMenuItem>
-                  )}
-                  {user.role === "employer" && (
-                    <DropdownMenuItem asChild>
-                      <Link href="/employer/dashboard">
-                        <span className="flex items-center">
-                          <Settings className="mr-2 h-4 w-4" />
-                          Dashboard
-                        </span>
-                      </Link>
-                    </DropdownMenuItem>
-                  )}
-                  <DropdownMenuItem asChild>
-                    <Link href="/messages">
-                      <span className="flex items-center">
-                        <MessageCircle className="mr-2 h-4 w-4" />
-                        Messages
-                      </span>
-                    </Link>
-                  </DropdownMenuItem>
                   <DropdownMenuItem asChild>
                     <Link href="/profile">
                       <span className="flex items-center">
-                        <User className="mr-2 h-4 w-4" />
-                        Profile
+                        <Settings className="mr-2 h-4 w-4" />
+                        Settings
                       </span>
                     </Link>
                   </DropdownMenuItem>

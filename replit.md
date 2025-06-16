@@ -193,6 +193,7 @@ Preferred communication style: Simple, everyday language.
 - June 15, 2025: Modified JobCard component to show "View Details" button for employers instead of "Apply Now" and hidden bookmark functionality since employers cannot apply for or save jobs
 - June 15, 2025: Updated header navigation to show "Browse Jobs" instead of "Find Jobs" for employers while keeping "Find Jobs" for job seekers and guests
 - June 15, 2025: Modified header avatar dropdown to display company name instead of first name/last name for employers, including avatar fallback initials generated from company name
+- June 15, 2025: Streamlined header dropdown menu by removing Messages and Dashboard links (kept in main navigation), changed Profile to Settings, and added avatar display in dropdown for better visual hierarchy
 
 ## Changelog
 
