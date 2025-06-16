@@ -60,9 +60,9 @@ export default function Jobs() {
   const sortedJobs = [...jobs].sort((a, b) => {
     switch (sortBy) {
       case "salary-high":
-        return (b.salaryMax || 0) - (a.salaryMax || 0);
+        return (b.averageSalary || 0) - (a.averageSalary || 0);
       case "salary-low":
-        return (a.salaryMin || 0) - (b.salaryMin || 0);
+        return (a.averageSalary || 0) - (b.averageSalary || 0);
       case "relevance":
         // Simple relevance based on title match
         if (filters.search) {
@@ -81,10 +81,21 @@ export default function Jobs() {
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Find Your Perfect Job</h1>
-          <p className="text-gray-600">
-            Discover {jobs.length} job opportunities in Morocco
-          </p>
+          {isAuthenticated && user?.role === "employer" ? (
+            <>
+              <h1 className="text-3xl font-bold text-gray-900 mb-2">Browse Job Market</h1>
+              <p className="text-gray-600">
+                Explore {jobs.length} job postings from other companies in Morocco
+              </p>
+            </>
+          ) : (
+            <>
+              <h1 className="text-3xl font-bold text-gray-900 mb-2">Find Your Perfect Job</h1>
+              <p className="text-gray-600">
+                Discover {jobs.length} job opportunities in Morocco
+              </p>
+            </>
+          )}
         </div>
         
         <div className="space-y-8">
@@ -96,7 +107,10 @@ export default function Jobs() {
           <div className="bg-white rounded-xl shadow-lg border p-6">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-xl font-semibold text-gray-900">
-                {sortedJobs.length} Job{sortedJobs.length !== 1 ? "s" : ""} Found
+                {isAuthenticated && user?.role === "employer" 
+                  ? `${sortedJobs.length} Job Posting${sortedJobs.length !== 1 ? "s" : ""} in Market`
+                  : `${sortedJobs.length} Job${sortedJobs.length !== 1 ? "s" : ""} Found`
+                }
               </h2>
             </div>
             
