@@ -177,14 +177,7 @@ export default function Messages() {
                             }
                           </p>
                         </div>
-                        <div className="flex items-center space-x-2 mt-1">
-                          {otherUser.role === 'employer' ? (
-                            <Building2 className="w-3 h-3 text-gray-400" />
-                          ) : (
-                            <User className="w-3 h-3 text-gray-400" />
-                          )}
-                          <p className="text-xs text-gray-500 capitalize">{otherUser.role.replace('_', ' ')}</p>
-                        </div>
+
                         {conversation.job && (
                           <p className="text-xs text-blue-600 mt-1 truncate">
                             Re: {conversation.job.title}

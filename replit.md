@@ -199,6 +199,7 @@ Preferred communication style: Simple, everyday language.
 - June 15, 2025: Updated login redirect logic so job seekers are redirected to home page instead of dashboard after authentication, while employers continue to go to their dashboard
 - June 15, 2025: Reordered header navigation to prioritize "Find Jobs" as first link for job seekers, while maintaining dashboard-first approach for employers
 - June 15, 2025: Updated homepage routing to be role-specific: employers land on Dashboard as homepage, job seekers land on Find Jobs page as homepage, guests see marketing home page
+- June 15, 2025: Removed employer and job seeker role tags from messages interface conversation list for cleaner appearance
 
 ## Changelog
 
