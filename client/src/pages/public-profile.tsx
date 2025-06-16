@@ -307,12 +307,7 @@ export default function PublicProfile() {
                           <div className="text-xs text-gray-500">
                             Posted {formatDate(job.createdAt!)}
                           </div>
-                          <div className="flex gap-2">
-                            <Link href={`/job/${job.id}`}>
-                              <Button variant="outline" size="sm">
-                                View Details
-                              </Button>
-                            </Link>
+                          <div className="flex justify-end">
                             {currentUser && currentUser.role === 'job_seeker' && (
                               <Link href={`/apply/${job.id}`}>
                                 <Button size="sm" className="bg-blue-600 hover:bg-blue-700 text-white">
