@@ -458,6 +458,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.delete("/api/conversations/:id", authenticateToken, async (req: AuthRequest, res) => {
+    try {
+      const conversationId = parseInt(req.params.id);
+      const conversation = await storage.getConversation(conversationId);
+      
+      if (!conversation) {
+        return res.status(404).json({ message: "Conversation not found" });
+      }
+      
+      // Verify user is part of this conversation
+      if (conversation.jobSeekerId !== req.user!.id && conversation.employerId !== req.user!.id) {
+        return res.status(403).json({ message: "Unauthorized" });
+      }
+      
+      const success = await storage.deleteConversation(conversationId);
+      if (success) {
+        res.json({ message: "Conversation deleted successfully" });
+      } else {
+        res.status(400).json({ message: "Failed to delete conversation" });
+      }
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
   app.get("/api/messages/unread-count", authenticateToken, async (req: AuthRequest, res) => {
     try {
       const count = await storage.getUnreadMessageCount(req.user!.id);

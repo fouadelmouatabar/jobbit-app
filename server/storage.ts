@@ -42,6 +42,7 @@ export interface IStorage {
   getConversation(id: number): Promise<Conversation | undefined>;
   createConversation(conversation: InsertConversation): Promise<Conversation>;
   getOrCreateConversation(jobSeekerId: number, employerId: number, jobId?: number): Promise<Conversation>;
+  deleteConversation(id: number): Promise<boolean>;
   getMessages(conversationId: number): Promise<Message[]>;
   createMessage(message: InsertMessage): Promise<Message>;
   markMessagesAsRead(conversationId: number, userId: number): Promise<void>;
@@ -480,6 +481,19 @@ export class DatabaseStorage implements IStorage {
       })
       .returning();
     return result[0];
+  }
+
+  async deleteConversation(id: number): Promise<boolean> {
+    try {
+      // First delete all messages in the conversation
+      await db.delete(messages).where(eq(messages.conversationId, id));
+      
+      // Then delete the conversation
+      const result = await db.delete(conversations).where(eq(conversations.id, id));
+      return true;
+    } catch (error) {
+      return false;
+    }
   }
 
   async getMessages(conversationId: number): Promise<Message[]> {
