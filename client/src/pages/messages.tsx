@@ -168,18 +168,17 @@ export default function Messages() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="mb-6">
-        <h1 className="text-3xl font-bold text-gray-900">Messages</h1>
-        <p className="text-gray-600 mt-2">Communicate with employers and job seekers</p>
+        <h1 className="text-2xl font-bold text-gray-900">Messages</h1>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 h-[600px]">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 h-[700px]">
         {/* Conversations List */}
         <Card className="lg:col-span-1">
           <CardHeader>
             <CardTitle className="text-lg">Conversations</CardTitle>
           </CardHeader>
           <CardContent className="p-0">
-            <ScrollArea className="h-[500px]">
+            <ScrollArea className="h-[600px]">
               {conversations.map((conversation) => {
                 const otherUser = getOtherUser(conversation);
                 if (!otherUser) return null;
@@ -187,7 +186,7 @@ export default function Messages() {
                 return (
                   <div
                     key={conversation.id}
-                    className={`group p-4 border-b cursor-pointer hover:bg-gray-50 transition-colors ${
+                    className={`group p-3 border-b cursor-pointer hover:bg-gray-50 transition-colors ${
                       selectedConversation === conversation.id ? 'bg-blue-50 border-blue-200' : ''
                     }`}
                     onClick={() => setSelectedConversation(conversation.id)}
@@ -205,63 +204,61 @@ export default function Messages() {
                         </AvatarFallback>
                       </Avatar>
                       <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between">
-                          <p className="text-sm font-medium text-gray-900">
+                        <div className="flex items-center justify-between mb-1">
+                          <p className="text-sm font-medium text-gray-900 truncate">
                             {otherUser.role === 'employer' && otherUser.company ? otherUser.company : `${otherUser.firstName} ${otherUser.lastName}`}
                           </p>
-                          <div className="flex items-center space-x-2">
-                            <p className="text-xs text-gray-500">
-                              {conversation.lastMessageAt 
-                                ? formatRelativeTime(conversation.lastMessageAt) 
-                                : conversation.createdAt 
-                                  ? formatRelativeTime(conversation.createdAt) 
-                                  : 'Just now'
-                              }
-                            </p>
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
-                                <Button 
-                                  variant="ghost" 
-                                  size="sm" 
-                                  className="h-6 w-6 p-0 opacity-0 group-hover:opacity-100 transition-opacity"
-                                  onClick={(e) => e.stopPropagation()}
-                                >
-                                  <MoreVertical className="h-3 w-3" />
-                                </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end" className="w-48">
-                                <AlertDialog>
-                                  <AlertDialogTrigger asChild>
-                                    <DropdownMenuItem 
-                                      className="text-red-600 focus:text-red-600"
-                                      onSelect={(e) => e.preventDefault()}
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button 
+                                variant="ghost" 
+                                size="sm" 
+                                className="h-6 w-6 p-0 opacity-0 group-hover:opacity-100 transition-opacity"
+                                onClick={(e) => e.stopPropagation()}
+                              >
+                                <MoreVertical className="h-3 w-3" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="w-48">
+                              <AlertDialog>
+                                <AlertDialogTrigger asChild>
+                                  <DropdownMenuItem 
+                                    className="text-red-600 focus:text-red-600"
+                                    onSelect={(e) => e.preventDefault()}
+                                  >
+                                    <Trash2 className="h-4 w-4 mr-2" />
+                                    Delete Conversation
+                                  </DropdownMenuItem>
+                                </AlertDialogTrigger>
+                                <AlertDialogContent>
+                                  <AlertDialogHeader>
+                                    <AlertDialogTitle>Delete Conversation</AlertDialogTitle>
+                                    <AlertDialogDescription>
+                                      Are you sure you want to delete this conversation? This action cannot be undone and will permanently remove all messages.
+                                    </AlertDialogDescription>
+                                  </AlertDialogHeader>
+                                  <AlertDialogFooter>
+                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                    <AlertDialogAction
+                                      onClick={() => deleteConversationMutation.mutate(conversation.id)}
+                                      className="bg-red-600 hover:bg-red-700"
                                     >
-                                      <Trash2 className="h-4 w-4 mr-2" />
-                                      Delete Conversation
-                                    </DropdownMenuItem>
-                                  </AlertDialogTrigger>
-                                  <AlertDialogContent>
-                                    <AlertDialogHeader>
-                                      <AlertDialogTitle>Delete Conversation</AlertDialogTitle>
-                                      <AlertDialogDescription>
-                                        Are you sure you want to delete this conversation? This action cannot be undone and will permanently remove all messages.
-                                      </AlertDialogDescription>
-                                    </AlertDialogHeader>
-                                    <AlertDialogFooter>
-                                      <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                      <AlertDialogAction
-                                        onClick={() => deleteConversationMutation.mutate(conversation.id)}
-                                        className="bg-red-600 hover:bg-red-700"
-                                      >
-                                        Delete
-                                      </AlertDialogAction>
-                                    </AlertDialogFooter>
-                                  </AlertDialogContent>
-                                </AlertDialog>
-                              </DropdownMenuContent>
-                            </DropdownMenu>
-                          </div>
+                                      Delete
+                                    </AlertDialogAction>
+                                  </AlertDialogFooter>
+                                </AlertDialogContent>
+                              </AlertDialog>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
                         </div>
+                        <p className="text-xs text-gray-500">
+                          {conversation.lastMessageAt 
+                            ? formatRelativeTime(conversation.lastMessageAt) 
+                            : conversation.createdAt 
+                              ? formatRelativeTime(conversation.createdAt) 
+                              : 'Just now'
+                          }
+                        </p>
 
 
                       </div>
@@ -291,7 +288,7 @@ export default function Messages() {
                           {otherUser.avatar ? (
                             <AvatarImage src={otherUser.avatar} alt={otherUser.role === 'employer' && otherUser.company ? otherUser.company : `${otherUser.firstName} ${otherUser.lastName}`} />
                           ) : null}
-                          <AvatarFallback>
+                          <AvatarFallback className="bg-blue-100 text-blue-600">
                             {otherUser.role === 'employer' && otherUser.company 
                               ? otherUser.company.split(' ').map(word => word.charAt(0)).join('').toUpperCase().slice(0, 2)
                               : getInitials(`${otherUser.firstName} ${otherUser.lastName}`)
@@ -302,7 +299,9 @@ export default function Messages() {
                           <h3 className="font-semibold text-gray-900">
                             {otherUser.role === 'employer' && otherUser.company ? otherUser.company : `${otherUser.firstName} ${otherUser.lastName}`}
                           </h3>
-
+                          <p className="text-sm text-gray-500">
+                            {otherUser.role === 'employer' ? 'Employer' : 'Job Seeker'}
+                          </p>
                         </div>
                       </>
                     );
@@ -310,7 +309,7 @@ export default function Messages() {
                 </div>
               </CardHeader>
               
-              <CardContent className="p-0 flex flex-col h-[450px]">
+              <CardContent className="p-0 flex flex-col h-[550px] border-t">
                 {/* Messages */}
                 <ScrollArea className="flex-1 p-4">
                   {loadingMessages ? (
@@ -318,11 +317,15 @@ export default function Messages() {
                       <p className="text-gray-500">Loading messages...</p>
                     </div>
                   ) : messages.length === 0 ? (
-                    <div className="flex justify-center items-center h-32">
-                      <p className="text-gray-500">No messages yet. Start the conversation!</p>
+                    <div className="flex justify-center items-center h-32 text-center">
+                      <div>
+                        <MessageCircle className="w-12 h-12 text-gray-300 mx-auto mb-2" />
+                        <p className="text-gray-500">No messages yet</p>
+                        <p className="text-sm text-gray-400">Start the conversation!</p>
+                      </div>
                     </div>
                   ) : (
-                    <div className="space-y-4">
+                    <div className="space-y-3">
                       {messages.map((message) => {
                         const isOwn = message.senderId === user?.id;
                         
@@ -332,21 +335,18 @@ export default function Messages() {
                             className={`flex ${isOwn ? 'justify-end' : 'justify-start'}`}
                           >
                             <div
-                              className={`max-w-xs lg:max-w-md px-4 py-2 rounded-lg ${
+                              className={`max-w-xs lg:max-w-md px-3 py-2 rounded-2xl ${
                                 isOwn
                                   ? 'bg-blue-600 text-white'
-                                  : 'bg-gray-200 text-gray-900'
+                                  : 'bg-gray-100 text-gray-900'
                               }`}
                             >
-                              <p className="text-sm">{message.content}</p>
-                              <div className={`flex items-center space-x-1 mt-1 ${
-                                isOwn ? 'justify-end' : 'justify-start'
+                              <p className="text-sm leading-relaxed">{message.content}</p>
+                              <p className={`text-xs mt-1 ${
+                                isOwn ? 'text-blue-100' : 'text-gray-500'
                               }`}>
-                                <Clock className="w-3 h-3 opacity-70" />
-                                <span className="text-xs opacity-70">
-                                  {formatRelativeTime(message.createdAt!)}
-                                </span>
-                              </div>
+                                {formatRelativeTime(message.createdAt!)}
+                              </p>
                             </div>
                           </div>
                         );
@@ -357,21 +357,25 @@ export default function Messages() {
                 </ScrollArea>
 
                 {/* Message Input */}
-                <div className="border-t p-4">
-                  <form onSubmit={handleSendMessage} className="flex space-x-2">
+                <div className="border-t p-4 bg-gray-50">
+                  <form onSubmit={handleSendMessage} className="flex space-x-3">
                     <Input
                       value={messageText}
                       onChange={(e) => setMessageText(e.target.value)}
                       placeholder="Type your message..."
                       disabled={sendMessageMutation.isPending}
-                      className="flex-1"
+                      className="flex-1 border-none bg-white shadow-sm focus:ring-2 focus:ring-blue-500"
                     />
                     <Button 
                       type="submit" 
                       disabled={!messageText.trim() || sendMessageMutation.isPending}
-                      size="icon"
+                      className="bg-blue-600 hover:bg-blue-700 text-white px-4"
                     >
-                      <Send className="w-4 h-4" />
+                      {sendMessageMutation.isPending ? (
+                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      ) : (
+                        <Send className="w-4 h-4" />
+                      )}
                     </Button>
                   </form>
                 </div>
