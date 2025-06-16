@@ -188,6 +188,7 @@ Preferred communication style: Simple, everyday language.
 - June 15, 2025: Modified employer header to show "Add Job" button on all pages with rounded styling to match avatar design, changed from "Post Job" to "Add Job" for consistency
 - June 15, 2025: Removed "Post Your First Job" button from employer dashboard page to eliminate redundancy with header "Add Job" button
 - June 15, 2025: Updated home page with role-specific content for employers showing hiring-focused messaging, talent statistics, and employer-oriented features instead of job search content
+- June 15, 2025: Removed "Post New Job" button from employer dashboard header to maintain single job posting access point via header "Add Job" button
 
 ## Changelog
 
