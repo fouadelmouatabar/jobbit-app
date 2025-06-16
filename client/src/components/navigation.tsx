@@ -94,7 +94,7 @@ export function Navigation() {
                         ? "text-primary" 
                         : "text-gray-600 hover:text-primary"
                     }`}>
-                      Find Jobs
+                      {user?.role === "employer" ? "Browse Jobs" : "Find Jobs"}
                     </span>
                   </Link>
                 )}

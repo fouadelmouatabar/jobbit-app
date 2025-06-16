@@ -191,6 +191,7 @@ Preferred communication style: Simple, everyday language.
 - June 15, 2025: Removed "Post New Job" button from employer dashboard header to maintain single job posting access point via header "Add Job" button
 - June 15, 2025: Updated Find Jobs page with role-specific content for employers showing "Browse Job Market" instead of "Find Your Perfect Job" and market-oriented messaging for exploring competitor job postings
 - June 15, 2025: Modified JobCard component to show "View Details" button for employers instead of "Apply Now" and hidden bookmark functionality since employers cannot apply for or save jobs
+- June 15, 2025: Updated header navigation to show "Browse Jobs" instead of "Find Jobs" for employers while keeping "Find Jobs" for job seekers and guests
 
 ## Changelog
 
