@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, MapPin, Phone, Mail, Building, Calendar, User as UserIcon } from "lucide-react";
+import { ArrowLeft, MapPin, Phone, Mail, Building, Calendar, User as UserIcon, Globe, Users, Award } from "lucide-react";
 import { Link } from "wouter";
 import { useAuth } from "@/components/auth-provider";
 import { formatDate } from "@/lib/constants";
@@ -102,114 +102,181 @@ export default function PublicProfile() {
           </Button>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Profile Card */}
-          <div className="lg:col-span-1">
-            <Card>
-              <CardHeader className="text-center">
-                <div className="flex justify-center mb-4">
-                  {user.role === 'employer' && user.company ? (
-                    <div className={`w-20 h-20 rounded-full ${getCompanyColor(user.company)} flex items-center justify-center text-white text-xl font-bold`}>
-                      {getCompanyInitials(user.company)}
+        {user.role === 'employer' ? (
+          <div className="space-y-8">
+            {/* Company Header Card */}
+            <Card className="border-0 shadow-lg bg-gradient-to-r from-red-50 to-orange-50">
+              <CardContent className="p-8">
+                <div className="flex flex-col md:flex-row items-center md:items-start space-y-6 md:space-y-0 md:space-x-8">
+                  <div className="flex-shrink-0">
+                    <div className={`w-24 h-24 rounded-2xl ${getCompanyColor(user.company || '')} flex items-center justify-center text-white text-2xl font-bold shadow-lg`}>
+                      {getCompanyInitials(user.company || '')}
                     </div>
-                  ) : (
+                  </div>
+                  <div className="flex-1 text-center md:text-left">
+                    <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-2">
+                      {user.company}
+                    </h1>
+                    <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 text-gray-600 mb-4">
+                      {user.location && (
+                        <div className="flex items-center">
+                          <MapPin className="mr-2 h-5 w-5 text-red-500" />
+                          <span className="font-medium">{user.location}</span>
+                        </div>
+                      )}
+                      <div className="flex items-center">
+                        <Calendar className="mr-2 h-5 w-5 text-red-500" />
+                        <span>Est. {user.createdAt ? formatDate(user.createdAt) : 'Unknown'}</span>
+                      </div>
+                    </div>
+                    <Badge className="bg-red-600 hover:bg-red-700 text-white px-4 py-1">
+                      <Building className="mr-2 h-4 w-4" />
+                      Employer
+                    </Badge>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+              {/* Contact Information */}
+              <Card className="shadow-md hover:shadow-lg transition-shadow">
+                <CardHeader className="pb-4">
+                  <CardTitle className="flex items-center text-lg">
+                    <Mail className="mr-2 h-5 w-5 text-red-500" />
+                    Contact Information
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="flex items-center p-3 bg-gray-50 rounded-lg">
+                    <Mail className="mr-3 h-5 w-5 text-gray-500" />
+                    <div>
+                      <p className="text-sm text-gray-500">Email</p>
+                      <p className="font-medium text-gray-900">{user.email}</p>
+                    </div>
+                  </div>
+                  {user.phone && (
+                    <div className="flex items-center p-3 bg-gray-50 rounded-lg">
+                      <Phone className="mr-3 h-5 w-5 text-gray-500" />
+                      <div>
+                        <p className="text-sm text-gray-500">Phone</p>
+                        <p className="font-medium text-gray-900">{user.phone}</p>
+                      </div>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+
+              {/* Company Details */}
+              <div className="lg:col-span-2">
+                <Card className="shadow-md hover:shadow-lg transition-shadow h-full">
+                  <CardHeader className="pb-4">
+                    <CardTitle className="flex items-center text-lg">
+                      <Building className="mr-2 h-5 w-5 text-red-500" />
+                      About {user.company}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    {user.companyDescription ? (
+                      <div className="prose prose-gray max-w-none">
+                        <p className="text-gray-700 leading-relaxed whitespace-pre-wrap">
+                          {user.companyDescription}
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="text-center py-8">
+                        <Building className="mx-auto h-12 w-12 text-gray-300 mb-4" />
+                        <p className="text-gray-500">No company description available</p>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="lg:col-span-1">
+              <Card>
+                <CardHeader className="text-center">
+                  <div className="flex justify-center mb-4">
                     <Avatar className="w-20 h-20">
                       <AvatarImage src={user.avatar || undefined} alt={`${user.firstName} ${user.lastName}`} />
                       <AvatarFallback className="text-lg">
                         {getInitials(user.firstName, user.lastName)}
                       </AvatarFallback>
                     </Avatar>
+                  </div>
+                  <CardTitle className="text-xl">
+                    {`${user.firstName} ${user.lastName}`}
+                  </CardTitle>
+                  <Badge variant="secondary" className="w-fit mx-auto">
+                    Job Seeker
+                  </Badge>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="flex items-center text-sm text-gray-600">
+                    <Mail className="mr-2 h-4 w-4" />
+                    {user.email}
+                  </div>
+                  {user.phone && (
+                    <div className="flex items-center text-sm text-gray-600">
+                      <Phone className="mr-2 h-4 w-4" />
+                      {user.phone}
+                    </div>
                   )}
-                </div>
-                <CardTitle className="text-xl">
-                  {user.role === 'employer' && user.company ? user.company : `${user.firstName} ${user.lastName}`}
-                </CardTitle>
-                <Badge variant={user.role === 'employer' ? 'default' : 'secondary'} className="w-fit mx-auto">
-                  {user.role === 'employer' ? 'Employer' : 'Job Seeker'}
-                </Badge>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex items-center text-sm text-gray-600">
-                  <Mail className="mr-2 h-4 w-4" />
-                  {user.email}
-                </div>
-                {user.phone && (
+                  {user.location && (
+                    <div className="flex items-center text-sm text-gray-600">
+                      <MapPin className="mr-2 h-4 w-4" />
+                      {user.location}
+                    </div>
+                  )}
                   <div className="flex items-center text-sm text-gray-600">
-                    <Phone className="mr-2 h-4 w-4" />
-                    {user.phone}
+                    <Calendar className="mr-2 h-4 w-4" />
+                    Member since {user.createdAt ? formatDate(user.createdAt) : 'Unknown'}
                   </div>
-                )}
-                {user.location && (
-                  <div className="flex items-center text-sm text-gray-600">
-                    <MapPin className="mr-2 h-4 w-4" />
-                    {user.location}
-                  </div>
-                )}
-                <div className="flex items-center text-sm text-gray-600">
-                  <Calendar className="mr-2 h-4 w-4" />
-                  Member since {user.createdAt ? formatDate(user.createdAt) : 'Unknown'}
-                </div>
-              </CardContent>
-            </Card>
-          </div>
+                </CardContent>
+              </Card>
+            </div>
 
-          {/* Details Card */}
-          <div className="lg:col-span-2">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center">
-                  <UserIcon className="mr-2 h-5 w-5" />
-                  {user.role === 'employer' ? 'Company Information' : 'Profile Information'}
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                {user.role === 'employer' ? (
-                  <>
-                    {user.company && (
-                      <div>
-                        <h3 className="font-semibold text-gray-900 mb-2">Company Name</h3>
-                        <p className="text-gray-700">{user.company}</p>
+            <div className="lg:col-span-2">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center">
+                    <UserIcon className="mr-2 h-5 w-5" />
+                    Profile Information
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  {user.bio && (
+                    <div>
+                      <h3 className="font-semibold text-gray-900 mb-2">About</h3>
+                      <p className="text-gray-700 whitespace-pre-wrap">{user.bio}</p>
+                    </div>
+                  )}
+                  {user.skills && user.skills.length > 0 && (
+                    <div>
+                      <h3 className="font-semibold text-gray-900 mb-2">Skills</h3>
+                      <div className="flex flex-wrap gap-2">
+                        {user.skills.map((skill, index) => (
+                          <Badge key={index} variant="outline">
+                            {skill}
+                          </Badge>
+                        ))}
                       </div>
-                    )}
-                    {user.companyDescription && (
-                      <div>
-                        <h3 className="font-semibold text-gray-900 mb-2">About Company</h3>
-                        <p className="text-gray-700 whitespace-pre-wrap">{user.companyDescription}</p>
-                      </div>
-                    )}
-                  </>
-                ) : (
-                  <>
-                    {user.bio && (
-                      <div>
-                        <h3 className="font-semibold text-gray-900 mb-2">About</h3>
-                        <p className="text-gray-700 whitespace-pre-wrap">{user.bio}</p>
-                      </div>
-                    )}
-                    {user.skills && user.skills.length > 0 && (
-                      <div>
-                        <h3 className="font-semibold text-gray-900 mb-2">Skills</h3>
-                        <div className="flex flex-wrap gap-2">
-                          {user.skills.map((skill, index) => (
-                            <Badge key={index} variant="outline">
-                              {skill}
-                            </Badge>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                    {user.experience && (
-                      <div>
-                        <h3 className="font-semibold text-gray-900 mb-2">Experience</h3>
-                        <p className="text-gray-700 whitespace-pre-wrap">{user.experience}</p>
-                      </div>
-                    )}
-                  </>
-                )}
-              </CardContent>
-            </Card>
+                    </div>
+                  )}
+                  {user.experience && (
+                    <div>
+                      <h3 className="font-semibold text-gray-900 mb-2">Experience</h3>
+                      <p className="text-gray-700 whitespace-pre-wrap">{user.experience}</p>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );
