@@ -34,6 +34,19 @@ export default function PublicProfile() {
   // Filter jobs by this employer
   const jobs = allJobs.filter(job => job.employerId === user?.id);
 
+  // Fetch current user's applications to check which jobs they've applied to
+  const { data: userApplications = [] } = useQuery({
+    queryKey: ['/api/applications/user'],
+    enabled: !!currentUser && currentUser.role === 'job_seeker',
+  });
+
+  // Helper function to check if user has applied to a job
+  const hasAppliedToJob = (jobId: number) => {
+    return userApplications && Array.isArray(userApplications) 
+      ? userApplications.some((app: any) => app.jobId === jobId)
+      : false;
+  };
+
   // Contact employer mutation
   const contactMutation = useMutation({
     mutationFn: async () => {
@@ -309,11 +322,17 @@ export default function PublicProfile() {
                           </div>
                           <div className="flex justify-end">
                             {currentUser && currentUser.role === 'job_seeker' && (
-                              <Link href={`/apply/${job.id}`}>
-                                <Button size="sm" className="bg-blue-600 hover:bg-blue-700 text-white">
-                                  Apply Now
+                              hasAppliedToJob(job.id) ? (
+                                <Button size="sm" variant="outline" disabled className="cursor-not-allowed">
+                                  Applied
                                 </Button>
-                              </Link>
+                              ) : (
+                                <Link href={`/apply/${job.id}`}>
+                                  <Button size="sm" className="bg-blue-600 hover:bg-blue-700 text-white">
+                                    Apply Now
+                                  </Button>
+                                </Link>
+                              )
                             )}
                           </div>
                         </div>
