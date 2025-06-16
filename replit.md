@@ -211,6 +211,7 @@ Preferred communication style: Simple, everyday language.
 - June 16, 2025: Updated company profile design by changing accent color from red to blue throughout all UI elements including header gradient, buttons, icons, and text highlights for more professional appearance
 - June 16, 2025: Streamlined company profile Open Positions section by removing "View Details" button and keeping only functional "Apply Now" button for direct job applications
 - June 16, 2025: Fixed 404 error on company profile "Apply Now" buttons by adding /apply/:id route alongside existing /jobs/:id/apply route for consistent job application access
+- June 16, 2025: Fixed React hooks error in apply job component by reorganizing hook declarations before conditional returns, ensuring proper hooks order and preventing "Rendered fewer hooks than expected" error
 
 ## Changelog
 

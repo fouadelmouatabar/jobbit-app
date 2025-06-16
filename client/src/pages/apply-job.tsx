@@ -50,49 +50,6 @@ export default function ApplyJob() {
     enabled: isAuthenticated,
   });
 
-  const hasAlreadyApplied = userApplications && Array.isArray(userApplications) ? 
-    userApplications.some((app: any) => app.jobId === parseInt(id!)) : false;
-
-  // Redirect if already applied
-  if (hasAlreadyApplied && job) {
-    return (
-      <div className="max-w-2xl mx-auto p-6">
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Send className="w-5 h-5" />
-              Application Already Submitted
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <Alert>
-              <AlertDescription>
-                You have already submitted an application for <strong>{job.title}</strong> at <strong>{job.company}</strong>. 
-                You can track your application status in your dashboard.
-              </AlertDescription>
-            </Alert>
-            <div className="flex gap-4">
-              <Button
-                onClick={() => setLocation('/jobs')}
-                variant="outline"
-                className="flex items-center gap-2"
-              >
-                <ArrowLeft className="w-4 h-4" />
-                Back to Jobs
-              </Button>
-              <Button
-                onClick={() => setLocation('/dashboard')}
-                className="flex items-center gap-2"
-              >
-                View Dashboard
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
-
   const form = useForm<ApplicationForm>({
     resolver: zodResolver(applicationSchema),
     defaultValues: {
@@ -104,6 +61,31 @@ export default function ApplyJob() {
       portfolioUrl: "",
       cvUrl: "",
       agreeToTerms: false,
+    },
+  });
+
+  const applicationMutation = useMutation({
+    mutationFn: async (data: ApplicationForm) => {
+      const response = await apiRequest("POST", "/api/applications", {
+        ...data,
+        jobId: parseInt(id!),
+      });
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/applications/user"] });
+      toast({
+        title: "Application submitted!",
+        description: "Your application has been successfully submitted.",
+      });
+      setLocation("/dashboard");
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Application failed",
+        description: error.message || "Failed to submit application",
+        variant: "destructive",
+      });
     },
   });
 
@@ -144,30 +126,8 @@ export default function ApplyJob() {
     }
   };
 
-  const applicationMutation = useMutation({
-    mutationFn: async (data: ApplicationForm) => {
-      const response = await apiRequest("POST", "/api/applications", {
-        ...data,
-        jobId: parseInt(id!),
-      });
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/applications/user"] });
-      toast({
-        title: "Application submitted!",
-        description: "Your application has been successfully submitted.",
-      });
-      setLocation("/dashboard");
-    },
-    onError: (error: any) => {
-      toast({
-        title: "Application failed",
-        description: error.message || "Failed to submit application",
-        variant: "destructive",
-      });
-    },
-  });
+  const hasAlreadyApplied = userApplications && Array.isArray(userApplications) ? 
+    userApplications.some((app: any) => app.jobId === parseInt(id!)) : false;
 
   // Redirect if not authenticated or not a job seeker
   if (!isAuthenticated || user?.role !== "job_seeker") {
@@ -191,6 +151,46 @@ export default function ApplyJob() {
             <h1 className="text-2xl font-bold text-gray-900 mb-4">Job Not Found</h1>
             <p className="text-gray-600 mb-4">The job you're trying to apply for doesn't exist.</p>
             <Button onClick={() => setLocation("/jobs")}>Browse Jobs</Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  // Show already applied message if user has already applied
+  if (hasAlreadyApplied && job) {
+    return (
+      <div className="max-w-2xl mx-auto p-6">
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Send className="w-5 h-5" />
+              Application Already Submitted
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <Alert>
+              <AlertDescription>
+                You have already submitted an application for <strong>{job.title}</strong> at <strong>{job.company}</strong>. 
+                You can track your application status in your dashboard.
+              </AlertDescription>
+            </Alert>
+            <div className="flex gap-4">
+              <Button
+                onClick={() => setLocation('/jobs')}
+                variant="outline"
+                className="flex items-center gap-2"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                Back to Jobs
+              </Button>
+              <Button
+                onClick={() => setLocation('/dashboard')}
+                className="flex items-center gap-2"
+              >
+                View Dashboard
+              </Button>
+            </div>
           </CardContent>
         </Card>
       </div>
