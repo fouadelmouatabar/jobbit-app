@@ -178,11 +178,7 @@ export default function Messages() {
                           </p>
                         </div>
 
-                        {conversation.job && (
-                          <p className="text-xs text-blue-600 mt-1 truncate">
-                            Re: {conversation.job.title}
-                          </p>
-                        )}
+
                       </div>
                     </div>
                   </div>
@@ -221,9 +217,7 @@ export default function Messages() {
                           <h3 className="font-semibold text-gray-900">
                             {otherUser.role === 'employer' && otherUser.company ? otherUser.company : `${otherUser.firstName} ${otherUser.lastName}`}
                           </h3>
-                          {conversation.job && (
-                            <p className="text-xs text-gray-500">{conversation.job.title}</p>
-                          )}
+
                         </div>
                       </>
                     );
