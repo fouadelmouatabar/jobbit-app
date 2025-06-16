@@ -181,6 +181,7 @@ Preferred communication style: Simple, everyday language.
 - June 15, 2025: Added Home link to header navigation menu as the first navigation item for easy access to main page from anywhere in the application
 - June 15, 2025: Removed Contact link from header navigation and updated "About" to "About Us" for cleaner menu and better branding
 - June 15, 2025: Updated header navigation logic so authenticated users see Dashboard first followed by Find Jobs, while guests see Home first followed by Find Jobs
+- June 15, 2025: Added Messages link to header navigation for employers, positioned after Dashboard link for easy access to messaging system
 
 ## Changelog
 

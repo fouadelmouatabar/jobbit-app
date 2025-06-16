@@ -44,15 +44,26 @@ export function Navigation() {
                   </Link>
                 )}
                 {isAuthenticated && user?.role === "employer" && (
-                  <Link href="/employer/dashboard">
-                    <span className={`px-3 py-2 text-sm font-medium transition-colors cursor-pointer ${
-                      location.startsWith("/employer") 
-                        ? "text-primary" 
-                        : "text-gray-600 hover:text-primary"
-                    }`}>
-                      Dashboard
-                    </span>
-                  </Link>
+                  <>
+                    <Link href="/employer/dashboard">
+                      <span className={`px-3 py-2 text-sm font-medium transition-colors cursor-pointer ${
+                        location.startsWith("/employer") 
+                          ? "text-primary" 
+                          : "text-gray-600 hover:text-primary"
+                      }`}>
+                        Dashboard
+                      </span>
+                    </Link>
+                    <Link href="/messages">
+                      <span className={`px-3 py-2 text-sm font-medium transition-colors cursor-pointer ${
+                        location === "/messages" 
+                          ? "text-primary" 
+                          : "text-gray-600 hover:text-primary"
+                      }`}>
+                        Messages
+                      </span>
+                    </Link>
+                  </>
                 )}
                 {isAuthenticated && user?.role === "job_seeker" && (
                   <Link href="/dashboard">
