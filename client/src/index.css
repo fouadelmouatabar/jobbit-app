@@ -99,6 +99,73 @@
   .border-moroccan-red {
     border-color: var(--moroccan-red);
   }
+
+  /* Consistent Primary Button Style */
+  .btn-primary {
+    @apply bg-primary hover:bg-blue-700 text-primary-foreground font-medium px-4 py-2 rounded-md transition-colors focus:ring-2 focus:ring-blue-200 focus:outline-none;
+  }
+
+  /* Secondary Button Style */
+  .btn-secondary {
+    @apply bg-secondary hover:bg-gray-200 text-secondary-foreground font-medium px-4 py-2 rounded-md border border-border transition-colors focus:ring-2 focus:ring-blue-200 focus:outline-none;
+  }
+
+  /* Outline Button Style */
+  .btn-outline {
+    @apply border border-primary text-primary hover:bg-primary hover:text-primary-foreground font-medium px-4 py-2 rounded-md transition-colors focus:ring-2 focus:ring-blue-200 focus:outline-none;
+  }
+
+  /* Ghost Button Style */
+  .btn-ghost {
+    @apply text-primary hover:bg-blue-50 font-medium px-4 py-2 rounded-md transition-colors focus:ring-2 focus:ring-blue-200 focus:outline-none;
+  }
+
+  /* Consistent Input Style */
+  .input-primary {
+    @apply border border-border bg-background px-3 py-2 rounded-md text-sm focus:border-primary focus:ring-2 focus:ring-blue-200 focus:outline-none transition-colors placeholder:text-muted-foreground;
+  }
+
+  /* Primary Accent Color */
+  .text-accent {
+    @apply text-primary;
+  }
+
+  .bg-accent {
+    @apply bg-primary;
+  }
+
+  .border-accent {
+    @apply border-primary;
+  }
+
+  /* Card with consistent styling */
+  .card-standard {
+    @apply bg-card text-card-foreground rounded-lg border shadow-sm;
+  }
+
+  /* Header gradient with primary color */
+  .header-gradient {
+    @apply bg-gradient-to-r from-primary/5 to-primary/10;
+  }
+
+  /* Loading spinner with primary color */
+  .spinner-primary {
+    @apply animate-spin rounded-full border-2 border-primary/20 border-t-primary;
+  }
+
+  /* Badge with primary color */
+  .badge-primary {
+    @apply bg-primary/10 text-primary px-2 py-1 rounded-full text-xs font-medium;
+  }
+
+  /* Stats card styling */
+  .stats-card {
+    @apply bg-primary/5 border border-primary/10 rounded-lg p-4;
+  }
+
+  .stats-icon {
+    @apply w-8 h-8 text-primary bg-primary/10 rounded-full flex items-center justify-center;
+  }
 }
 
 @keyframes fadeIn {

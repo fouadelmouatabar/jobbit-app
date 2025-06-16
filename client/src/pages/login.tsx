@@ -104,7 +104,7 @@ export default function Login() {
             
             <Button
               type="submit"
-              className="w-full bg-primary text-white hover:bg-blue-700"
+              className="w-full btn-primary"
               disabled={isLoading}
             >
               {isLoading ? "Signing in..." : "Sign In"}
