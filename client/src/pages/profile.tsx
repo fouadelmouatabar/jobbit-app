@@ -416,28 +416,7 @@ export default function Profile() {
                     />
                   </div>
 
-                  <div>
-                    <Label htmlFor="experience">Work Experience</Label>
-                    <Textarea
-                      id="experience"
-                      {...form.register("experience")}
-                      className="mt-1"
-                      rows={4}
-                      placeholder="Describe your work experience, achievements, and career highlights..."
-                    />
-                  </div>
 
-                  <div>
-                    <Label>Skills</Label>
-                    <div className="mt-2">
-                      <p className="text-sm text-gray-600 mb-2">
-                        Current skills: {form.watch("skills")?.join(", ") || "None"}
-                      </p>
-                      <p className="text-xs text-gray-500">
-                        Skills are updated when you apply for jobs or can be managed through your applications.
-                      </p>
-                    </div>
-                  </div>
                 </>
               )}
 
