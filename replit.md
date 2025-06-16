@@ -182,6 +182,7 @@ Preferred communication style: Simple, everyday language.
 - June 15, 2025: Removed Contact link from header navigation and updated "About" to "About Us" for cleaner menu and better branding
 - June 15, 2025: Updated header navigation logic so authenticated users see Dashboard first followed by Find Jobs, while guests see Home first followed by Find Jobs
 - June 15, 2025: Added Messages link to header navigation for employers, positioned after Dashboard link for easy access to messaging system
+- June 15, 2025: Removed About Us link from header navigation for authenticated users, keeping it only for guests to streamline logged-in user experience
 
 ## Changelog
 
