@@ -145,14 +145,14 @@ export default function PublicProfile() {
         {user.role === 'employer' ? (
           <div className="space-y-8">
             {/* Company Header Card */}
-            <Card className="border-0 shadow-lg bg-gradient-to-r from-red-50 to-orange-50 relative">
+            <Card className="border-0 shadow-lg bg-gradient-to-r from-blue-50 to-indigo-50 relative">
               {/* Contact Button for Job Seekers */}
               {currentUser && currentUser.role === 'job_seeker' && (
                 <div className="absolute top-6 right-6">
                   <Button 
                     onClick={() => contactMutation.mutate()}
                     disabled={contactMutation.isPending}
-                    className="bg-red-600 hover:bg-red-700 text-white"
+                    className="bg-blue-600 hover:bg-blue-700 text-white"
                   >
                     <MessageCircle className="mr-2 h-4 w-4" />
                     {contactMutation.isPending ? 'Connecting...' : 'Message'}
@@ -182,17 +182,17 @@ export default function PublicProfile() {
                     <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 text-gray-600 mb-4">
                       {user.location && (
                         <div className="flex items-center">
-                          <MapPin className="mr-2 h-5 w-5 text-red-500" />
+                          <MapPin className="mr-2 h-5 w-5 text-blue-500" />
                           <span className="font-medium">{user.location}</span>
                         </div>
                       )}
                       <div className="flex items-center">
-                        <Calendar className="mr-2 h-5 w-5 text-red-500" />
+                        <Calendar className="mr-2 h-5 w-5 text-blue-500" />
                         <span>Est. {user.createdAt ? formatDate(user.createdAt) : 'Unknown'}</span>
                       </div>
                       {jobs.length > 0 && (
                         <div className="flex items-center">
-                          <Briefcase className="mr-2 h-5 w-5 text-red-500" />
+                          <Briefcase className="mr-2 h-5 w-5 text-blue-500" />
                           <span>{jobs.length} open position{jobs.length !== 1 ? 's' : ''}</span>
                         </div>
                       )}
@@ -207,7 +207,7 @@ export default function PublicProfile() {
               <Card className="shadow-md hover:shadow-lg transition-shadow">
                 <CardHeader className="pb-4">
                   <CardTitle className="flex items-center text-lg">
-                    <Mail className="mr-2 h-5 w-5 text-red-500" />
+                    <Mail className="mr-2 h-5 w-5 text-blue-500" />
                     Contact Information
                   </CardTitle>
                 </CardHeader>
@@ -236,7 +236,7 @@ export default function PublicProfile() {
                 <Card className="shadow-md hover:shadow-lg transition-shadow h-full">
                   <CardHeader className="pb-4">
                     <CardTitle className="flex items-center text-lg">
-                      <Building className="mr-2 h-5 w-5 text-red-500" />
+                      <Building className="mr-2 h-5 w-5 text-blue-500" />
                       About {user.company}
                     </CardTitle>
                   </CardHeader>
@@ -263,7 +263,7 @@ export default function PublicProfile() {
               <CardHeader className="pb-4">
                 <CardTitle className="flex items-center justify-between">
                   <div className="flex items-center text-lg">
-                    <Briefcase className="mr-2 h-5 w-5 text-red-500" />
+                    <Briefcase className="mr-2 h-5 w-5 text-blue-500" />
                     Open Positions ({jobs.length})
                   </div>
                 </CardTitle>
@@ -271,7 +271,7 @@ export default function PublicProfile() {
               <CardContent>
                 {jobsLoading ? (
                   <div className="flex justify-center py-8">
-                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-red-600"></div>
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
                   </div>
                 ) : jobs.length > 0 ? (
                   <div className="space-y-4">
