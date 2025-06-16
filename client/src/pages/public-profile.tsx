@@ -40,16 +40,15 @@ export default function PublicProfile() {
       if (!user || !currentUser) throw new Error("Missing user data");
       
       return apiRequest("POST", "/api/conversations", {
-        jobSeekerId: currentUser.id,
-        employerId: user.id,
+        otherUserId: user.id,
       });
     },
     onSuccess: (conversation: any) => {
       queryClient.invalidateQueries({ queryKey: ["/api/conversations"] });
-      setLocation(`/messages?conversation=${conversation.id}`);
+      setLocation("/messages");
       toast({
         title: "Success",
-        description: "Conversation started successfully",
+        description: "Message conversation started",
       });
     },
     onError: (error: any) => {
@@ -156,7 +155,7 @@ export default function PublicProfile() {
                     className="bg-red-600 hover:bg-red-700 text-white"
                   >
                     <MessageCircle className="mr-2 h-4 w-4" />
-                    {contactMutation.isPending ? 'Connecting...' : 'Contact'}
+                    {contactMutation.isPending ? 'Connecting...' : 'Message'}
                   </Button>
                 </div>
               )}
@@ -308,11 +307,20 @@ export default function PublicProfile() {
                           <div className="text-xs text-gray-500">
                             Posted {formatDate(job.createdAt!)}
                           </div>
-                          <Link href={`/job/${job.id}`}>
-                            <Button variant="outline" size="sm">
-                              View Details
-                            </Button>
-                          </Link>
+                          <div className="flex gap-2">
+                            <Link href={`/job/${job.id}`}>
+                              <Button variant="outline" size="sm">
+                                View Details
+                              </Button>
+                            </Link>
+                            {currentUser && currentUser.role === 'job_seeker' && (
+                              <Link href={`/apply/${job.id}`}>
+                                <Button size="sm" className="bg-red-600 hover:bg-red-700 text-white">
+                                  Apply Now
+                                </Button>
+                              </Link>
+                            )}
+                          </div>
                         </div>
                       </div>
                     ))}
