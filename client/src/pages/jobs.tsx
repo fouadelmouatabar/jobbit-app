@@ -1,10 +1,8 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Job } from "@shared/schema";
-import { JobCard } from "@/components/job-card";
+import { JobGrid } from "@/components/job-grid";
 import { JobFilters } from "@/components/job-filters";
-import { Card, CardContent } from "@/components/ui/card";
-import { Building } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
 import { apiRequest } from "@/lib/queryClient";
 
@@ -114,46 +112,15 @@ export default function Jobs() {
               </h2>
             </div>
             
-            {isLoading ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {[...Array(6)].map((_, i) => (
-                  <Card key={i} className="animate-pulse">
-                    <CardContent className="p-6">
-                      <div className="h-4 bg-gray-200 rounded w-3/4 mb-2"></div>
-                      <div className="h-3 bg-gray-200 rounded w-1/2 mb-4"></div>
-                      <div className="h-3 bg-gray-200 rounded w-full mb-2"></div>
-                      <div className="h-3 bg-gray-200 rounded w-full mb-4"></div>
-                      <div className="h-8 bg-gray-200 rounded w-1/3"></div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            ) : sortedJobs.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {sortedJobs.map((job) => {
-                  const hasApplied = userApplications && Array.isArray(userApplications) ? 
-                    userApplications.some((app: any) => app.jobId === job.id) : false;
-                  
-                  return (
-                    <JobCard 
-                      key={job.id} 
-                      job={job} 
-                      onBookmark={(jobId) => bookmarkMutation.mutate(jobId)}
-                      isBookmarked={bookmarkedJobIds.includes(job.id)}
-                      hasApplied={hasApplied}
-                    />
-                  );
-                })}
-              </div>
-            ) : (
-              <div className="text-center py-12">
-                <Building className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                <h3 className="text-lg font-medium text-gray-900 mb-2">No jobs found</h3>
-                <p className="text-gray-600">
-                  Try adjusting your search criteria to find more opportunities.
-                </p>
-              </div>
-            )}
+            <JobGrid
+              jobs={sortedJobs}
+              isLoading={isLoading}
+              userApplications={userApplications}
+              bookmarkedJobIds={bookmarkedJobIds}
+              onBookmark={(jobId) => bookmarkMutation.mutate(jobId)}
+              showBookmark={isAuthenticated && user?.role === 'job_seeker'}
+              emptyStateMessage="Try adjusting your search criteria to find more opportunities."
+            />
           </div>
         </div>
       </div>

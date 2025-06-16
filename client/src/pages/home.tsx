@@ -3,9 +3,9 @@ import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
-import { JobCard } from "@/components/job-card";
+import { JobGrid } from "@/components/job-grid";
 import { Footer } from "@/components/footer";
-import { Search, MapPin, TrendingUp, Users, Building } from "lucide-react";
+import { Search, MapPin, TrendingUp, Users } from "lucide-react";
 import { Job } from "@shared/schema";
 import { useAuth } from "@/components/auth-provider";
 
@@ -137,41 +137,13 @@ export default function Home() {
             )}
           </div>
           
-          {isLoading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {[...Array(6)].map((_, i) => (
-                <Card key={i} className="animate-pulse">
-                  <CardContent className="p-6">
-                    <div className="h-4 bg-gray-200 rounded w-3/4 mb-2"></div>
-                    <div className="h-3 bg-gray-200 rounded w-1/2 mb-4"></div>
-                    <div className="h-3 bg-gray-200 rounded w-full mb-2"></div>
-                    <div className="h-3 bg-gray-200 rounded w-full mb-4"></div>
-                    <div className="h-8 bg-gray-200 rounded w-1/3"></div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          ) : featuredJobs.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {featuredJobs.map((job) => {
-                const hasApplied = userApplications && Array.isArray(userApplications) ? 
-                  userApplications.some((app: any) => app.jobId === job.id) : false;
-                
-                return (
-                  <JobCard 
-                    key={job.id} 
-                    job={job} 
-                    hasApplied={hasApplied} 
-                  />
-                );
-              })}
-            </div>
-          ) : (
-            <div className="text-center py-12">
-              <Building className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-              <p className="text-gray-600">No jobs available at the moment.</p>
-            </div>
-          )}
+          <JobGrid
+            jobs={featuredJobs}
+            isLoading={isLoading}
+            userApplications={userApplications}
+            showBookmark={false}
+            emptyStateMessage="No jobs available at the moment."
+          />
 
           <div className="text-center mt-12">
             <Link href="/jobs">
