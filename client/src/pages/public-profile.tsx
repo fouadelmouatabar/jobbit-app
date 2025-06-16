@@ -321,19 +321,11 @@ export default function PublicProfile() {
                             Posted {formatDate(job.createdAt!)}
                           </div>
                           <div className="flex justify-end">
-                            {currentUser && currentUser.role === 'job_seeker' && (
-                              hasAppliedToJob(job.id) ? (
-                                <Button size="sm" variant="outline" disabled className="cursor-not-allowed">
-                                  Applied
-                                </Button>
-                              ) : (
-                                <Link href={`/apply/${job.id}`}>
-                                  <Button size="sm" className="bg-blue-600 hover:bg-blue-700 text-white">
-                                    Apply Now
-                                  </Button>
-                                </Link>
-                              )
-                            )}
+                            <Link href={`/jobs/${job.id}`}>
+                              <Button size="sm" variant="outline" className="border-blue-600 text-blue-600 hover:bg-blue-50">
+                                View Details
+                              </Button>
+                            </Link>
                           </div>
                         </div>
                       </div>
