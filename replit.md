@@ -201,6 +201,7 @@ Preferred communication style: Simple, everyday language.
 - June 15, 2025: Updated homepage routing to be role-specific: employers land on Dashboard as homepage, job seekers land on Find Jobs page as homepage, guests see marketing home page
 - June 15, 2025: Removed employer and job seeker role tags from messages interface including conversation list and message headers for completely clean appearance
 - June 15, 2025: Enhanced company profile UI with gradient header cards, larger logos, professional contact sections, improved typography, and modern design elements for better visual appeal
+- June 15, 2025: Removed employer tag from company profiles, added contact button in top-right for job seekers to message companies, integrated company avatars with fallback initials, and added comprehensive jobs section displaying all open positions with detailed information and direct links
 
 ## Changelog
 

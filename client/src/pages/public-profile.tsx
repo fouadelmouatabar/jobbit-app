@@ -1,23 +1,64 @@
 import { useParams } from "wouter";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, MapPin, Phone, Mail, Building, Calendar, User as UserIcon, Globe, Users, Award } from "lucide-react";
-import { Link } from "wouter";
+import { ArrowLeft, MapPin, Phone, Mail, Building, Calendar, User as UserIcon, Globe, Users, Award, MessageCircle, Briefcase } from "lucide-react";
+import { Link, useLocation } from "wouter";
 import { useAuth } from "@/components/auth-provider";
-import { formatDate } from "@/lib/constants";
-import type { User } from "@shared/schema";
+import { formatDate, formatSalary } from "@/lib/constants";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import type { User, Job } from "@shared/schema";
 
 export default function PublicProfile() {
   const { id } = useParams();
   const { user: currentUser } = useAuth();
+  const [, setLocation] = useLocation();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
 
   const { data: user, isLoading, error } = useQuery<User>({
     queryKey: [`/api/users/${id}`],
     enabled: !!id,
+  });
+
+  // Fetch jobs for employers
+  const { data: allJobs = [], isLoading: jobsLoading } = useQuery<Job[]>({
+    queryKey: ["/api/jobs"],
+    enabled: !!user && user.role === 'employer',
+  });
+
+  // Filter jobs by this employer
+  const jobs = allJobs.filter(job => job.employerId === user?.id);
+
+  // Contact employer mutation
+  const contactMutation = useMutation({
+    mutationFn: async () => {
+      if (!user || !currentUser) throw new Error("Missing user data");
+      
+      return apiRequest("POST", "/api/conversations", {
+        jobSeekerId: currentUser.id,
+        employerId: user.id,
+      });
+    },
+    onSuccess: (conversation: any) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/conversations"] });
+      setLocation(`/messages?conversation=${conversation.id}`);
+      toast({
+        title: "Success",
+        description: "Conversation started successfully",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to start conversation",
+        variant: "destructive",
+      });
+    },
   });
 
   if (isLoading) {
@@ -105,13 +146,35 @@ export default function PublicProfile() {
         {user.role === 'employer' ? (
           <div className="space-y-8">
             {/* Company Header Card */}
-            <Card className="border-0 shadow-lg bg-gradient-to-r from-red-50 to-orange-50">
+            <Card className="border-0 shadow-lg bg-gradient-to-r from-red-50 to-orange-50 relative">
+              {/* Contact Button for Job Seekers */}
+              {currentUser && currentUser.role === 'job_seeker' && (
+                <div className="absolute top-6 right-6">
+                  <Button 
+                    onClick={() => contactMutation.mutate()}
+                    disabled={contactMutation.isPending}
+                    className="bg-red-600 hover:bg-red-700 text-white"
+                  >
+                    <MessageCircle className="mr-2 h-4 w-4" />
+                    {contactMutation.isPending ? 'Connecting...' : 'Contact'}
+                  </Button>
+                </div>
+              )}
               <CardContent className="p-8">
                 <div className="flex flex-col md:flex-row items-center md:items-start space-y-6 md:space-y-0 md:space-x-8">
                   <div className="flex-shrink-0">
-                    <div className={`w-24 h-24 rounded-2xl ${getCompanyColor(user.company || '')} flex items-center justify-center text-white text-2xl font-bold shadow-lg`}>
-                      {getCompanyInitials(user.company || '')}
-                    </div>
+                    {user.avatar ? (
+                      <Avatar className="w-24 h-24 shadow-lg">
+                        <AvatarImage src={user.avatar} alt={user.company || ''} />
+                        <AvatarFallback className={`text-2xl font-bold text-white ${getCompanyColor(user.company || '')}`}>
+                          {getCompanyInitials(user.company || '')}
+                        </AvatarFallback>
+                      </Avatar>
+                    ) : (
+                      <div className={`w-24 h-24 rounded-full ${getCompanyColor(user.company || '')} flex items-center justify-center text-white text-2xl font-bold shadow-lg`}>
+                        {getCompanyInitials(user.company || '')}
+                      </div>
+                    )}
                   </div>
                   <div className="flex-1 text-center md:text-left">
                     <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-2">
@@ -128,11 +191,13 @@ export default function PublicProfile() {
                         <Calendar className="mr-2 h-5 w-5 text-red-500" />
                         <span>Est. {user.createdAt ? formatDate(user.createdAt) : 'Unknown'}</span>
                       </div>
+                      {jobs.length > 0 && (
+                        <div className="flex items-center">
+                          <Briefcase className="mr-2 h-5 w-5 text-red-500" />
+                          <span>{jobs.length} open position{jobs.length !== 1 ? 's' : ''}</span>
+                        </div>
+                      )}
                     </div>
-                    <Badge className="bg-red-600 hover:bg-red-700 text-white px-4 py-1">
-                      <Building className="mr-2 h-4 w-4" />
-                      Employer
-                    </Badge>
                   </div>
                 </div>
               </CardContent>
@@ -193,6 +258,73 @@ export default function PublicProfile() {
                 </Card>
               </div>
             </div>
+
+            {/* Company Jobs Section */}
+            <Card className="shadow-md hover:shadow-lg transition-shadow">
+              <CardHeader className="pb-4">
+                <CardTitle className="flex items-center justify-between">
+                  <div className="flex items-center text-lg">
+                    <Briefcase className="mr-2 h-5 w-5 text-red-500" />
+                    Open Positions ({jobs.length})
+                  </div>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {jobsLoading ? (
+                  <div className="flex justify-center py-8">
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-red-600"></div>
+                  </div>
+                ) : jobs.length > 0 ? (
+                  <div className="space-y-4">
+                    {jobs.map((job) => (
+                      <div key={job.id} className="border rounded-lg p-4 hover:bg-gray-50 transition-colors">
+                        <div className="flex justify-between items-start mb-2">
+                          <h3 className="font-semibold text-gray-900 text-lg">{job.title}</h3>
+                          <Badge variant="outline" className="ml-2">
+                            {job.type}
+                          </Badge>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-4 text-sm text-gray-600 mb-3">
+                          <div className="flex items-center">
+                            <MapPin className="mr-1 h-4 w-4" />
+                            {job.location}
+                          </div>
+                          <div className="flex items-center">
+                            <Building className="mr-1 h-4 w-4" />
+                            {job.workArrangement}
+                          </div>
+                          {job.averageSalary && (
+                            <div className="flex items-center">
+                              <span className="font-medium text-red-600">
+                                {formatSalary(job.averageSalary)}
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                        <p className="text-gray-700 text-sm mb-3 line-clamp-2">
+                          {job.description}
+                        </p>
+                        <div className="flex justify-between items-center">
+                          <div className="text-xs text-gray-500">
+                            Posted {formatDate(job.createdAt!)}
+                          </div>
+                          <Link href={`/job/${job.id}`}>
+                            <Button variant="outline" size="sm">
+                              View Details
+                            </Button>
+                          </Link>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-8">
+                    <Briefcase className="mx-auto h-12 w-12 text-gray-300 mb-4" />
+                    <p className="text-gray-500">No open positions at the moment</p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
