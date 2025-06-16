@@ -299,9 +299,6 @@ export default function Messages() {
                           <h3 className="font-semibold text-gray-900">
                             {otherUser.role === 'employer' && otherUser.company ? otherUser.company : `${otherUser.firstName} ${otherUser.lastName}`}
                           </h3>
-                          <p className="text-sm text-gray-500">
-                            {otherUser.role === 'employer' ? 'Employer' : 'Job Seeker'}
-                          </p>
                         </div>
                       </>
                     );
