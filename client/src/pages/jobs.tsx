@@ -39,7 +39,7 @@ export default function Jobs() {
   });
 
   // Fetch user applications
-  const { data: userApplications } = useQuery({
+  const { data: userApplications } = useQuery<Array<{ jobId: number; [key: string]: any }>>({
     queryKey: ['/api/applications/user'],
     enabled: isAuthenticated && user?.role === 'job_seeker',
   });
@@ -115,7 +115,7 @@ export default function Jobs() {
             <JobGrid
               jobs={sortedJobs}
               isLoading={isLoading}
-              userApplications={userApplications}
+              userApplications={userApplications as Array<{ jobId: number; [key: string]: any }>}
               bookmarkedJobIds={bookmarkedJobIds}
               onBookmark={(jobId) => bookmarkMutation.mutate(jobId)}
               showBookmark={isAuthenticated && user?.role === 'job_seeker'}

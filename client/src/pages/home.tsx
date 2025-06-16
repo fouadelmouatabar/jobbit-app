@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { JobGrid } from "@/components/job-grid";
 import { Footer } from "@/components/footer";
-import { Search, MapPin, TrendingUp, Users } from "lucide-react";
+import { Search, MapPin, TrendingUp, Users, Building } from "lucide-react";
 import { Job } from "@shared/schema";
 import { useAuth } from "@/components/auth-provider";
 
@@ -17,7 +17,7 @@ export default function Home() {
   });
 
   // Fetch user applications
-  const { data: userApplications } = useQuery({
+  const { data: userApplications } = useQuery<Array<{ jobId: number; [key: string]: any }>>({
     queryKey: ['/api/applications/user'],
     enabled: isAuthenticated && user?.role === 'job_seeker',
   });
