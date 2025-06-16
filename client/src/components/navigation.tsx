@@ -32,15 +32,17 @@ export function Navigation() {
             </Link>
             <div className="hidden md:block ml-10">
               <div className="flex items-baseline space-x-8">
-                <Link href="/">
-                  <span className={`px-3 py-2 text-sm font-medium transition-colors cursor-pointer ${
-                    location === "/" 
-                      ? "text-primary" 
-                      : "text-gray-600 hover:text-primary"
-                  }`}>
-                    Home
-                  </span>
-                </Link>
+                {!isAuthenticated && (
+                  <Link href="/">
+                    <span className={`px-3 py-2 text-sm font-medium transition-colors cursor-pointer ${
+                      location === "/" 
+                        ? "text-primary" 
+                        : "text-gray-600 hover:text-primary"
+                    }`}>
+                      Home
+                    </span>
+                  </Link>
+                )}
                 {isAuthenticated && user?.role === "employer" && (
                   <Link href="/employer/dashboard">
                     <span className={`px-3 py-2 text-sm font-medium transition-colors cursor-pointer ${
@@ -63,7 +65,18 @@ export function Navigation() {
                     </span>
                   </Link>
                 )}
-{!isAuthenticated && (
+                {isAuthenticated && (
+                  <Link href="/jobs">
+                    <span className={`px-3 py-2 text-sm font-medium transition-colors cursor-pointer ${
+                      location === "/jobs" 
+                        ? "text-primary" 
+                        : "text-gray-600 hover:text-primary"
+                    }`}>
+                      Find Jobs
+                    </span>
+                  </Link>
+                )}
+                {!isAuthenticated && (
                   <Link href="/jobs">
                     <span className={`px-3 py-2 text-sm font-medium transition-colors cursor-pointer ${
                       location === "/jobs" 
