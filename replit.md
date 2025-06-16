@@ -208,6 +208,7 @@ Preferred communication style: Simple, everyday language.
 - June 16, 2025: Fixed duplicate conversation creation issue by modifying getOrCreateConversation logic to find existing conversations between same users regardless of jobId, preventing multiple conversations between identical job seeker and employer pairs when contacted through different channels (dashboard vs company profile)
 - June 16, 2025: Enhanced messaging interface with simplified design including cleaner conversation list layout, improved message bubbles with rounded corners and better spacing, enhanced message input area with loading states, improved avatar styling with color-coded fallbacks, and streamlined conversation headers for better user experience
 - June 16, 2025: Simplified job seeker profile by removing Skills and Work Experience sections, keeping only essential fields: basic information (name, email, phone), location selector, and bio section for cleaner user experience
+- June 16, 2025: Updated company profile design by changing accent color from red to blue throughout all UI elements including header gradient, buttons, icons, and text highlights for more professional appearance
 
 ## Changelog
 

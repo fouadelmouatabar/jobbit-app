@@ -294,7 +294,7 @@ export default function PublicProfile() {
                           </div>
                           {job.averageSalary && (
                             <div className="flex items-center">
-                              <span className="font-medium text-red-600">
+                              <span className="font-medium text-blue-600">
                                 {formatSalary(job.averageSalary)}
                               </span>
                             </div>
@@ -315,7 +315,7 @@ export default function PublicProfile() {
                             </Link>
                             {currentUser && currentUser.role === 'job_seeker' && (
                               <Link href={`/apply/${job.id}`}>
-                                <Button size="sm" className="bg-red-600 hover:bg-red-700 text-white">
+                                <Button size="sm" className="bg-blue-600 hover:bg-blue-700 text-white">
                                   Apply Now
                                 </Button>
                               </Link>
