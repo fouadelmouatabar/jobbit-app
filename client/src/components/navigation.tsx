@@ -150,12 +150,12 @@ export function Navigation() {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="w-56" align="end" forceMount>
-                  <div className="flex items-center justify-start gap-2 p-2">
-                    <Avatar className="h-8 w-8">
+                  <div className="flex items-center justify-start gap-3 p-2">
+                    <Avatar className="h-12 w-12 rounded-lg">
                       {user.avatar ? (
                         <AvatarImage src={user.avatar} alt={user.role === "employer" ? (user.company || "Company") : `${user.firstName} ${user.lastName}`} />
                       ) : null}
-                      <AvatarFallback>
+                      <AvatarFallback className="rounded-lg">
                         {getInitials(user.role === "employer" ? user.company || "Company" : `${user.firstName} ${user.lastName}`)}
                       </AvatarFallback>
                     </Avatar>
