@@ -67,6 +67,15 @@ export function Navigation() {
                 )}
                 {isAuthenticated && user?.role === "job_seeker" && (
                   <>
+                    <Link href="/jobs">
+                      <span className={`px-3 py-2 text-sm font-medium transition-colors cursor-pointer ${
+                        location === "/jobs" 
+                          ? "text-primary" 
+                          : "text-gray-600 hover:text-primary"
+                      }`}>
+                        Find Jobs
+                      </span>
+                    </Link>
                     <Link href="/dashboard">
                       <span className={`px-3 py-2 text-sm font-medium transition-colors cursor-pointer ${
                         location === "/dashboard" 
@@ -87,14 +96,14 @@ export function Navigation() {
                     </Link>
                   </>
                 )}
-                {isAuthenticated && (
+                {isAuthenticated && user?.role === "employer" && (
                   <Link href="/jobs">
                     <span className={`px-3 py-2 text-sm font-medium transition-colors cursor-pointer ${
                       location === "/jobs" 
                         ? "text-primary" 
                         : "text-gray-600 hover:text-primary"
                     }`}>
-                      {user?.role === "employer" ? "Browse Jobs" : "Find Jobs"}
+                      Browse Jobs
                     </span>
                   </Link>
                 )}
