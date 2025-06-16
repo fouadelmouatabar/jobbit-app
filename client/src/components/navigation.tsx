@@ -80,16 +80,7 @@ export function Navigation() {
                       ? "text-primary" 
                       : "text-gray-600 hover:text-primary"
                   }`}>
-                    About
-                  </span>
-                </Link>
-                <Link href="/contact">
-                  <span className={`px-3 py-2 text-sm font-medium transition-colors cursor-pointer ${
-                    location === "/contact" 
-                      ? "text-primary" 
-                      : "text-gray-600 hover:text-primary"
-                  }`}>
-                    Contact
+                    About Us
                   </span>
                 </Link>
               </div>
