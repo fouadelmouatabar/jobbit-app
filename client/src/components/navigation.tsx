@@ -149,7 +149,7 @@ export function Navigation() {
                     </Avatar>
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent className="w-56" align="end" forceMount>
+                <DropdownMenuContent className="w-72" align="end" forceMount>
                   <div className="flex items-center justify-start gap-3 p-2">
                     <Avatar className="h-12 w-12 rounded-lg">
                       {user.avatar ? (
@@ -163,7 +163,7 @@ export function Navigation() {
                       <p className="font-medium">
                         {user.role === "employer" ? (user.company || "Company") : `${user.firstName} ${user.lastName}`}
                       </p>
-                      <p className="w-[200px] truncate text-sm text-muted-foreground">
+                      <p className="w-[240px] truncate text-sm text-muted-foreground">
                         {user.email}
                       </p>
                     </div>
