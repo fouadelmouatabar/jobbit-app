@@ -84,7 +84,7 @@ export function JobCard({ job, onBookmark, isBookmarked = false, hasApplied = fa
               )}
             </div>
           </div>
-          {onBookmark && (
+          {onBookmark && user?.role !== "employer" && (
             <Button
               variant="ghost"
               size="sm"
@@ -119,7 +119,13 @@ export function JobCard({ job, onBookmark, isBookmarked = false, hasApplied = fa
           <div className="text-lg font-semibold moroccan-red">
             {formatSalary(job.averageSalary)}
           </div>
-          {hasApplied ? (
+          {user?.role === "employer" ? (
+            <Link href={`/jobs/${job.id}`}>
+              <Button variant="outline" className="border-primary text-primary hover:bg-primary hover:text-white">
+                View Details
+              </Button>
+            </Link>
+          ) : hasApplied ? (
             <Button disabled className="bg-green-100 text-green-800 border-green-200">
               Applied
             </Button>
