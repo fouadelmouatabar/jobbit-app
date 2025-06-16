@@ -49,6 +49,7 @@ function Router() {
         <Route path="/jobs" component={Jobs} />
         <Route path="/jobs/:id" component={JobDetails} />
         <Route path="/jobs/:id/apply" component={ApplyJob} />
+        <Route path="/apply/:id" component={ApplyJob} />
         <Route path="/dashboard" component={JobSeekerDashboard} />
         <Route path="/employer/dashboard" component={EmployerDashboard} />
         <Route path="/employer/post-job" component={PostJob} />
