@@ -90,6 +90,28 @@ export default function Messages() {
     },
   });
 
+  // Delete conversation mutation
+  const deleteConversationMutation = useMutation({
+    mutationFn: async (conversationId: number) => {
+      return apiRequest("DELETE", `/api/conversations/${conversationId}`, {});
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/conversations"] });
+      setSelectedConversation(null);
+      toast({
+        title: "Success",
+        description: "Conversation deleted successfully",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to delete conversation",
+        variant: "destructive",
+      });
+    }
+  });
+
   // Auto-scroll to bottom when new messages arrive
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -165,7 +187,7 @@ export default function Messages() {
                 return (
                   <div
                     key={conversation.id}
-                    className={`p-4 border-b cursor-pointer hover:bg-gray-50 transition-colors ${
+                    className={`group p-4 border-b cursor-pointer hover:bg-gray-50 transition-colors ${
                       selectedConversation === conversation.id ? 'bg-blue-50 border-blue-200' : ''
                     }`}
                     onClick={() => setSelectedConversation(conversation.id)}
@@ -187,14 +209,58 @@ export default function Messages() {
                           <p className="text-sm font-medium text-gray-900">
                             {otherUser.role === 'employer' && otherUser.company ? otherUser.company : `${otherUser.firstName} ${otherUser.lastName}`}
                           </p>
-                          <p className="text-xs text-gray-500">
-                            {conversation.lastMessageAt 
-                              ? formatRelativeTime(conversation.lastMessageAt) 
-                              : conversation.createdAt 
-                                ? formatRelativeTime(conversation.createdAt) 
-                                : 'Just now'
-                            }
-                          </p>
+                          <div className="flex items-center space-x-2">
+                            <p className="text-xs text-gray-500">
+                              {conversation.lastMessageAt 
+                                ? formatRelativeTime(conversation.lastMessageAt) 
+                                : conversation.createdAt 
+                                  ? formatRelativeTime(conversation.createdAt) 
+                                  : 'Just now'
+                              }
+                            </p>
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button 
+                                  variant="ghost" 
+                                  size="sm" 
+                                  className="h-6 w-6 p-0 opacity-0 group-hover:opacity-100 transition-opacity"
+                                  onClick={(e) => e.stopPropagation()}
+                                >
+                                  <MoreVertical className="h-3 w-3" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end" className="w-48">
+                                <AlertDialog>
+                                  <AlertDialogTrigger asChild>
+                                    <DropdownMenuItem 
+                                      className="text-red-600 focus:text-red-600"
+                                      onSelect={(e) => e.preventDefault()}
+                                    >
+                                      <Trash2 className="h-4 w-4 mr-2" />
+                                      Delete Conversation
+                                    </DropdownMenuItem>
+                                  </AlertDialogTrigger>
+                                  <AlertDialogContent>
+                                    <AlertDialogHeader>
+                                      <AlertDialogTitle>Delete Conversation</AlertDialogTitle>
+                                      <AlertDialogDescription>
+                                        Are you sure you want to delete this conversation? This action cannot be undone and will permanently remove all messages.
+                                      </AlertDialogDescription>
+                                    </AlertDialogHeader>
+                                    <AlertDialogFooter>
+                                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                      <AlertDialogAction
+                                        onClick={() => deleteConversationMutation.mutate(conversation.id)}
+                                        className="bg-red-600 hover:bg-red-700"
+                                      >
+                                        Delete
+                                      </AlertDialogAction>
+                                    </AlertDialogFooter>
+                                  </AlertDialogContent>
+                                </AlertDialog>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          </div>
                         </div>
 
 

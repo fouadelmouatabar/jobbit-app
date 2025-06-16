@@ -204,6 +204,7 @@ Preferred communication style: Simple, everyday language.
 - June 15, 2025: Removed employer tag from company profiles, added contact button in top-right for job seekers to message companies, integrated company avatars with fallback initials, and added comprehensive jobs section displaying all open positions with detailed information and direct links
 - June 15, 2025: Updated company profile messaging functionality by changing "Contact" to "Message" button, fixed API integration for conversation creation, and added "Apply Now" buttons to job listings for job seekers alongside existing "View Details" options
 - June 15, 2025: Removed job offer references from messages interface, showing only company names and user names in conversation lists and message headers for cleaner messaging experience
+- June 16, 2025: Implemented comprehensive conversation deletion functionality with three-dots dropdown menu in conversation list, confirmation dialog for safety, complete database cleanup including all associated messages, and proper UI state management with automatic redirection when active conversation is deleted
 
 ## Changelog
 
