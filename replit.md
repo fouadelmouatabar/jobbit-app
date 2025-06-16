@@ -186,6 +186,7 @@ Preferred communication style: Simple, everyday language.
 - June 15, 2025: Added Messages link to header navigation for job seekers, positioned after Dashboard link for consistent messaging access across user roles
 - June 15, 2025: Removed messages icon from header navigation, keeping only the Messages text link for cleaner interface design
 - June 15, 2025: Modified employer header to show "Add Job" button on all pages with rounded styling to match avatar design, changed from "Post Job" to "Add Job" for consistency
+- June 15, 2025: Removed "Post Your First Job" button from employer dashboard page to eliminate redundancy with header "Add Job" button
 
 ## Changelog
 

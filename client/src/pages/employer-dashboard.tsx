@@ -554,14 +554,7 @@ export default function EmployerDashboard() {
                         ? "You haven't posted any jobs yet. Create your first job posting to start hiring." 
                         : `You don't have any ${selectedTab} jobs at the moment.`}
                     </p>
-                    {selectedTab === "all" && (
-                      <Link href="/employer/post-job">
-                        <Button className="bg-primary text-white hover:bg-blue-700">
-                          <Plus className="w-4 h-4 mr-2" />
-                          Post Your First Job
-                        </Button>
-                      </Link>
-                    )}
+
                   </div>
                 )}
               </CardContent>
