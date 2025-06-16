@@ -492,6 +492,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post("/api/conversations/cleanup-duplicates", authenticateToken, async (req: AuthRequest, res) => {
+    try {
+      await storage.cleanupDuplicateConversations();
+      res.json({ message: "Duplicate conversations cleaned up successfully" });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

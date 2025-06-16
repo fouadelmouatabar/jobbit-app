@@ -43,6 +43,7 @@ export interface IStorage {
   createConversation(conversation: InsertConversation): Promise<Conversation>;
   getOrCreateConversation(jobSeekerId: number, employerId: number, jobId?: number): Promise<Conversation>;
   deleteConversation(id: number): Promise<boolean>;
+  cleanupDuplicateConversations(): Promise<void>;
   getMessages(conversationId: number): Promise<Message[]>;
   createMessage(message: InsertMessage): Promise<Message>;
   markMessagesAsRead(conversationId: number, userId: number): Promise<void>;
@@ -447,30 +448,23 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getOrCreateConversation(jobSeekerId: number, employerId: number, jobId?: number): Promise<Conversation> {
-    // Try to find existing conversation
-    const whereCondition = jobId 
-      ? and(
-          eq(conversations.jobSeekerId, jobSeekerId),
-          eq(conversations.employerId, employerId),
-          eq(conversations.jobId, jobId)
-        )
-      : and(
-          eq(conversations.jobSeekerId, jobSeekerId),
-          eq(conversations.employerId, employerId),
-          isNull(conversations.jobId)
-        );
-
+    // Try to find existing conversation between these two users (regardless of jobId)
     const existing = await db
       .select()
       .from(conversations)
-      .where(whereCondition)
+      .where(
+        and(
+          eq(conversations.jobSeekerId, jobSeekerId),
+          eq(conversations.employerId, employerId)
+        )
+      )
       .limit(1);
 
     if (existing[0]) {
       return existing[0];
     }
 
-    // Create new conversation
+    // Create new conversation only if none exists between these users
     const result = await db
       .insert(conversations)
       .values({
@@ -493,6 +487,46 @@ export class DatabaseStorage implements IStorage {
       return true;
     } catch (error) {
       return false;
+    }
+  }
+
+  // Clean up duplicate conversations between same users
+  async cleanupDuplicateConversations(): Promise<void> {
+    // Get all conversations grouped by jobSeekerId and employerId
+    const allConversations = await db.select().from(conversations);
+    
+    // Group conversations by user pairs
+    const conversationGroups = new Map<string, typeof allConversations>();
+    
+    for (const conversation of allConversations) {
+      const key = `${conversation.jobSeekerId}-${conversation.employerId}`;
+      if (!conversationGroups.has(key)) {
+        conversationGroups.set(key, []);
+      }
+      conversationGroups.get(key)!.push(conversation);
+    }
+    
+    // For each group with duplicates, keep the oldest and delete the rest
+    for (const [key, conversations] of conversationGroups) {
+      if (conversations.length > 1) {
+        // Sort by creation date, keep the oldest
+        conversations.sort((a, b) => new Date(a.createdAt!).getTime() - new Date(b.createdAt!).getTime());
+        const keepConversation = conversations[0];
+        const duplicates = conversations.slice(1);
+        
+        // Move all messages from duplicates to the main conversation
+        for (const duplicate of duplicates) {
+          await db
+            .update(messages)
+            .set({ conversationId: keepConversation.id })
+            .where(eq(messages.conversationId, duplicate.id));
+        }
+        
+        // Delete duplicate conversations
+        for (const duplicate of duplicates) {
+          await db.delete(conversations).where(eq(conversations.id, duplicate.id));
+        }
+      }
     }
   }
 
