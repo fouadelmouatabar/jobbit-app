@@ -23,12 +23,16 @@ import Contact from "@/pages/contact";
 import Messages from "@/pages/messages";
 import NotFound from "@/pages/not-found";
 
-// Component that redirects authenticated users to Jobs page
+// Component that redirects authenticated users based on role
 function HomeOrJobs() {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   
-  if (isAuthenticated) {
-    return <Jobs />;
+  if (isAuthenticated && user) {
+    if (user.role === "employer") {
+      return <EmployerDashboard />;
+    } else {
+      return <Jobs />;
+    }
   }
   
   return <Home />;
