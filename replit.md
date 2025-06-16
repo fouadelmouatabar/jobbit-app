@@ -184,6 +184,7 @@ Preferred communication style: Simple, everyday language.
 - June 15, 2025: Added Messages link to header navigation for employers, positioned after Dashboard link for easy access to messaging system
 - June 15, 2025: Removed About Us link from header navigation for authenticated users, keeping it only for guests to streamline logged-in user experience
 - June 15, 2025: Added Messages link to header navigation for job seekers, positioned after Dashboard link for consistent messaging access across user roles
+- June 15, 2025: Removed messages icon from header navigation, keeping only the Messages text link for cleaner interface design
 
 ## Changelog
 
