@@ -221,14 +221,9 @@ export default function Messages() {
                           <h3 className="font-semibold text-gray-900">
                             {otherUser.role === 'employer' && otherUser.company ? otherUser.company : `${otherUser.firstName} ${otherUser.lastName}`}
                           </h3>
-                          <div className="flex items-center space-x-2">
-                            <Badge variant="outline" className="text-xs">
-                              {otherUser.role === 'employer' ? 'Employer' : 'Job Seeker'}
-                            </Badge>
-                            {conversation.job && (
-                              <span className="text-xs text-gray-500">• {conversation.job.title}</span>
-                            )}
-                          </div>
+                          {conversation.job && (
+                            <p className="text-xs text-gray-500">{conversation.job.title}</p>
+                          )}
                         </div>
                       </>
                     );
