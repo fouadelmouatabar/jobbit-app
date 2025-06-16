@@ -1,7 +1,7 @@
 import { users, jobs, applications, bookmarks, conversations, messages, type User, type InsertUser, type Job, type InsertJob, type Application, type InsertApplication, type Bookmark, type InsertBookmark, type Conversation, type InsertConversation, type Message, type InsertMessage } from "@shared/schema";
 import { db } from "./db";
-import { eq, like, and, gte, lte, or, isNull } from "drizzle-orm";
-import { desc } from "drizzle-orm";
+import { eq, and, or, isNull, desc } from "drizzle-orm";
+import { buildJobConditions, type JobFilters, handleDatabaseError } from "./query-helpers";
 
 export interface IStorage {
   // User methods
@@ -12,13 +12,7 @@ export interface IStorage {
 
   // Job methods
   getJob(id: number): Promise<Job | undefined>;
-  getJobs(filters?: {
-    search?: string;
-    location?: string;
-    category?: string;
-    salaryRange?: string;
-    employerId?: number;
-  }): Promise<Job[]>;
+  getJobs(filters?: JobFilters): Promise<Job[]>;
   createJob(job: InsertJob): Promise<Job>;
   updateJob(id: number, updates: Partial<Job>): Promise<Job | undefined>;
   deleteJob(id: number): Promise<boolean>;
@@ -254,39 +248,20 @@ export class DatabaseStorage implements IStorage {
     return job || undefined;
   }
 
-  async getJobs(filters?: {
-    search?: string;
-    location?: string;
-    category?: string;
-    salaryRange?: string;
-    employerId?: number;
-  }): Promise<Job[]> {
-    let query = db.select().from(jobs);
-    const conditions = [];
+  async getJobs(filters?: JobFilters): Promise<Job[]> {
+    try {
+      let query = db.select().from(jobs);
+      const conditions = buildJobConditions(filters || {});
+      
+      if (conditions) {
+        query = query.where(conditions);
+      }
 
-    if (filters?.search) {
-      conditions.push(like(jobs.title, `%${filters.search}%`));
+      return await query;
+    } catch (error) {
+      handleDatabaseError(error, "fetch jobs");
+      return [];
     }
-    if (filters?.location) {
-      conditions.push(eq(jobs.location, filters.location));
-    }
-    if (filters?.category) {
-      conditions.push(eq(jobs.category, filters.category));
-    }
-    if (filters?.employerId) {
-      conditions.push(eq(jobs.employerId, filters.employerId));
-    }
-    if (filters?.salaryRange) {
-      const [min, max] = this.parseSalaryRange(filters.salaryRange);
-      if (min > 0) conditions.push(gte(jobs.averageSalary, min));
-      if (max < Infinity) conditions.push(lte(jobs.averageSalary, max));
-    }
-
-    if (conditions.length > 0) {
-      query = query.where(and(...conditions));
-    }
-
-    return await query;
   }
 
   private parseSalaryRange(range: string): [number, number] {
