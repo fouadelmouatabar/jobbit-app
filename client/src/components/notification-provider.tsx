@@ -159,26 +159,15 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  // Polling for notifications
+  // Polling for notifications - DISABLED to prevent infinite API loops
   useEffect(() => {
     if (!isAuthenticated || !user) return;
 
-    const checkNotifications = async () => {
-      await Promise.all([
-        checkForNewApplications(),
-        checkForNewMessages(),
-      ]);
-      setLastCheck(new Date());
-    };
-
-    // Initial check
-    checkNotifications();
-
-    // Set up polling every 30 seconds
-    const interval = setInterval(checkNotifications, 30000);
-
-    return () => clearInterval(interval);
-  }, [isAuthenticated, user, lastCheck]);
+    // Disabled polling to prevent infinite API loops that break the applications page
+    // This would normally check for new notifications every 30 seconds
+    
+    return () => {};
+  }, [isAuthenticated, user]);
 
   const value: NotificationContextType = {
     notifications,

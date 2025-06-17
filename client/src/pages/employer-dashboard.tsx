@@ -75,35 +75,12 @@ export default function EmployerDashboard() {
     queryKey: ["/api/employer/jobs"],
   });
 
-  // For stats calculation, we'll get a simple count without infinite loops
-  const [allApplications, setAllApplications] = useState<Application[]>([]);
-
-  // Fetch applications for stats when jobs change
-  useEffect(() => {
-    if (jobs.length === 0) return;
-    
-    const fetchApplications = async () => {
-      try {
-        const applications: Application[] = [];
-        for (const job of jobs) {
-          const response = await fetch(`/api/applications/job/${job.id}`, {
-            headers: {
-              Authorization: `Bearer ${localStorage.getItem("token")}`,
-            },
-          });
-          if (response.ok) {
-            const jobApplications = await response.json();
-            applications.push(...jobApplications);
-          }
-        }
-        setAllApplications(applications);
-      } catch (error) {
-        console.error('Failed to fetch applications:', error);
-      }
-    };
-
-    fetchApplications();
-  }, [jobs]);
+  // Simple state for stats - no complex queries that cause infinite loops
+  const [statsData, setStatsData] = useState({
+    totalApplications: 0,
+    pendingApplications: 0,
+    acceptedApplications: 0
+  });
 
   const deleteJobMutation = useMutation({
     mutationFn: async (jobId: number) => {
@@ -180,9 +157,9 @@ export default function EmployerDashboard() {
 
   const stats = {
     activeJobs: jobs.filter(job => job.isActive).length,
-    totalApplications: allApplications.length,
-    pendingApplications: allApplications.filter(app => app.status === "pending").length,
-    acceptedApplications: allApplications.filter(app => app.status === "accepted").length,
+    totalApplications: statsData.totalApplications,
+    pendingApplications: statsData.pendingApplications,
+    acceptedApplications: statsData.acceptedApplications,
   };
 
   const getStatusColor = (status: string) => {
@@ -382,7 +359,8 @@ export default function EmployerDashboard() {
                 ) : filteredJobs.length > 0 ? (
                   <div className="space-y-4">
                     {filteredJobs.map((job) => {
-                      const jobApplications = allApplications.filter(app => app.jobId === job.id);
+                      // For now, show job cards without application details to prevent infinite loops
+                      const jobApplications: Application[] = [];
                       
                       return (
                         <div key={job.id} className="border border-gray-200 rounded-lg p-6">

@@ -15,7 +15,7 @@ import Jobs from "@/pages/jobs";
 import JobDetails from "@/pages/job-details";
 import ApplyJob from "@/pages/apply-job";
 import JobSeekerDashboard from "@/pages/job-seeker-dashboard";
-import EmployerDashboard from "@/pages/employer-dashboard";
+import EmployerDashboard from "@/pages/employer-dashboard-simple";
 import PostJob from "@/pages/post-job";
 import JobApplications from "@/pages/job-applications";
 import Profile from "@/pages/profile";
