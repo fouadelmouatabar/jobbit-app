@@ -27,21 +27,13 @@ export function JobSeekerProfileModal({
   onClose, 
   onStartConversation 
 }: JobSeekerProfileModalProps) {
-  const { data: user, isLoading, error } = useQuery<UserType>({
+  const { data: user, isLoading } = useQuery<UserType>({
     queryKey: ['/api/users', userId],
     queryFn: async () => {
       if (!userId) return null;
-      console.log('Fetching user profile for userId:', userId);
       const response = await fetch(`/api/users/${userId}`);
-      console.log('Response status:', response.status);
-      if (!response.ok) {
-        const errorText = await response.text();
-        console.error('Failed to fetch user:', errorText);
-        throw new Error('Failed to fetch user');
-      }
-      const userData = await response.json();
-      console.log('User data received:', userData);
-      return userData;
+      if (!response.ok) throw new Error('Failed to fetch user');
+      return response.json();
     },
     enabled: !!userId && isOpen,
   });
