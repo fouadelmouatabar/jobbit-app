@@ -15,13 +15,11 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
@@ -31,18 +29,12 @@ import {
   Users, 
   Clock, 
   MapPin, 
-  Eye,
   Edit,
   Trash2,
   MoreVertical,
   Building,
   Calendar,
-  UserCheck,
-  UserX,
   TrendingUp,
-  FileText,
-  CheckCircle,
-  XCircle,
   ToggleLeft,
   ToggleRight,
   MessageCircle
@@ -67,133 +59,72 @@ export default function EmployerDashboard() {
     return null;
   }
 
-  const { data: jobs = [], isLoading: jobsLoading } = useQuery<Job[]>({
+  // Fetch employer's jobs
+  const { data: employerJobs = [], isLoading: jobsLoading } = useQuery<Job[]>({
     queryKey: ["/api/employer/jobs"],
   });
 
-  const { data: allApplications = [] } = useQuery<Application[]>({
-    queryKey: ["/api/applications/all"],
-    queryFn: async () => {
-      // Get applications for all employer's jobs
-      const applications: Application[] = [];
-      for (const job of jobs) {
-        try {
-          const response = await fetch(`/api/applications/job/${job.id}`, {
-            headers: {
-              Authorization: `Bearer ${localStorage.getItem("token")}`,
-            },
-          });
-          if (response.ok) {
-            const jobApplications = await response.json();
-            applications.push(...jobApplications.map((app: Application) => ({ ...app, jobId: job.id })));
-          }
-        } catch (error) {
-          console.error(`Failed to fetch applications for job ${job.id}:`, error);
-        }
-      }
-      return applications;
-    },
-    enabled: jobs.length > 0,
+  // Fetch all applications
+  const { data: allApplications = [], isLoading: applicationsLoading } = useQuery<Application[]>({
+    queryKey: ["/api/applications"],
   });
 
+  // Delete job mutation
   const deleteJobMutation = useMutation({
-    mutationFn: async (jobId: number) => {
-      await apiRequest("DELETE", `/api/jobs/${jobId}`);
-    },
+    mutationFn: (jobId: number) => apiRequest(`/api/jobs/${jobId}`, "DELETE"),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/employer/jobs"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/applications/all"] });
-      toast({
-        title: "Job deleted",
-        description: "The job posting has been successfully deleted.",
-      });
+      queryClient.invalidateQueries({ queryKey: ["/api/jobs"] });
       setJobToDelete(null);
+      toast({
+        title: "Success",
+        description: "Job deleted successfully",
+      });
     },
     onError: (error: any) => {
       toast({
-        title: "Failed to delete job",
-        description: error.message || "An error occurred while deleting the job.",
+        title: "Error",
+        description: error.message || "Failed to delete job",
         variant: "destructive",
       });
     },
   });
 
-  const updateApplicationMutation = useMutation({
-    mutationFn: async ({ applicationId, status }: { applicationId: number; status: string }) => {
-      await apiRequest("PUT", `/api/applications/${applicationId}`, { status });
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/applications/all"] });
-      toast({
-        title: "Application updated",
-        description: "The application status has been updated.",
-      });
-    },
-    onError: (error: any) => {
-      toast({
-        title: "Failed to update application",
-        description: error.message || "An error occurred while updating the application.",
-        variant: "destructive",
-      });
-    },
-  });
-
+  // Toggle job status mutation
   const toggleJobStatusMutation = useMutation({
-    mutationFn: async ({ jobId, isActive }: { jobId: number; isActive: boolean }) => {
-      await apiRequest("PUT", `/api/jobs/${jobId}`, { isActive });
-    },
+    mutationFn: ({ jobId, isActive }: { jobId: number; isActive: boolean }) =>
+      apiRequest(`/api/jobs/${jobId}`, "PUT", { isActive }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/employer/jobs"] });
       toast({
-        title: "Job status updated",
-        description: "The job posting status has been updated.",
+        title: "Success",
+        description: "Job status updated successfully",
       });
     },
     onError: (error: any) => {
       toast({
-        title: "Failed to update job status",
-        description: error.message || "An error occurred while updating the job status.",
+        title: "Error",
+        description: error.message || "Failed to update job status",
         variant: "destructive",
       });
     },
   });
 
-  const filteredJobs = jobs.filter(job => {
-    switch (selectedTab) {
-      case "active":
-        return job.isActive;
-      case "inactive":
-        return !job.isActive;
-      default:
-        return true;
-    }
+  // Contact job seeker mutation
+  const contactJobSeekerMutation = useMutation({
+    mutationFn: ({ jobSeekerId, employerId }: { jobSeekerId: number; employerId: number }) =>
+      apiRequest("/api/conversations", "POST", { jobSeekerId, employerId }),
+    onSuccess: (conversation: any) => {
+      setLocation(`/messages?conversation=${conversation.id}`);
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to create conversation",
+        variant: "destructive",
+      });
+    },
   });
-
-  const stats = {
-    activeJobs: jobs.filter(job => job.isActive).length,
-    totalApplications: allApplications.length,
-    pendingApplications: allApplications.filter(app => app.status === "pending").length,
-    acceptedApplications: allApplications.filter(app => app.status === "accepted").length,
-  };
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "pending":
-        return "bg-yellow-100 text-yellow-800";
-      case "reviewed":
-        return "bg-blue-100 text-blue-800";
-      case "accepted":
-        return "bg-green-100 text-green-800";
-      case "rejected":
-        return "bg-red-100 text-red-800";
-      default:
-        return "bg-gray-100 text-gray-800";
-    }
-  };
-
-  const handleDeleteJob = (job: Job) => {
-    setJobToDelete(job);
-  };
 
   const confirmDeleteJob = () => {
     if (jobToDelete) {
@@ -201,244 +132,243 @@ export default function EmployerDashboard() {
     }
   };
 
-  const handleUpdateApplicationStatus = (applicationId: number, status: string) => {
-    updateApplicationMutation.mutate({ applicationId, status });
+  const handleToggleJobStatus = (job: Job) => {
+    toggleJobStatusMutation.mutate({
+      jobId: job.id,
+      isActive: !job.isActive,
+    });
   };
 
   const handleContactJobSeeker = async (application: Application) => {
-    try {
-      // Create or get existing conversation with the job seeker
-      const response = await apiRequest("POST", "/api/conversations", {
-        otherUserId: application.userId,
-        jobId: application.jobId,
-      });
-      
-      const conversation = await response.json();
-      
-      // Navigate to messages page with the conversation
-      setLocation(`/messages?conversation=${conversation.id}`);
-      
-      toast({
-        title: "Opening conversation",
-        description: `Starting conversation with ${application.firstName} ${application.lastName}`,
-      });
-    } catch (error: any) {
-      toast({
-        title: "Failed to start conversation",
-        description: error.message || "Unable to create conversation with the job seeker.",
-        variant: "destructive",
+    if (user && application.userId) {
+      contactJobSeekerMutation.mutate({
+        jobSeekerId: application.userId,
+        employerId: user.id,
       });
     }
   };
 
+  // Filter jobs based on selected tab
+  const filteredJobs = employerJobs.filter((job: Job) => {
+    if (selectedTab === "all") return true;
+    if (selectedTab === "active") return job.isActive;
+    if (selectedTab === "inactive") return !job.isActive;
+    return true;
+  });
+
+  // Calculate stats
+  const totalJobs = employerJobs.length;
+  const activeJobs = employerJobs.filter((job: Job) => job.isActive).length;
+  const totalApplications = allApplications.length;
+
+  if (jobsLoading || applicationsLoading) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <div className="animate-pulse">
+          <div className="h-8 bg-gray-200 rounded w-64 mb-6"></div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="h-32 bg-gray-200 rounded"></div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">Employer Dashboard</h1>
-          <p className="text-gray-600">Manage your job postings and applications</p>
+    <div className="container mx-auto px-4 py-8">
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold text-gray-900 mb-2">Employer Dashboard</h1>
+        <p className="text-gray-600">Manage your job postings and applications</p>
+      </div>
+
+      {/* Stats Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex items-center">
+              <div className="p-3 rounded-full bg-blue-100 mr-4">
+                <Briefcase className="h-6 w-6 text-blue-600" />
+              </div>
+              <div>
+                <p className="text-sm font-medium text-gray-600">Total Jobs</p>
+                <p className="text-2xl font-bold text-gray-900">{totalJobs}</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex items-center">
+              <div className="p-3 rounded-full bg-green-100 mr-4">
+                <TrendingUp className="h-6 w-6 text-green-600" />
+              </div>
+              <div>
+                <p className="text-sm font-medium text-gray-600">Active Jobs</p>
+                <p className="text-2xl font-bold text-gray-900">{activeJobs}</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex items-center">
+              <div className="p-3 rounded-full bg-purple-100 mr-4">
+                <Users className="h-6 w-6 text-purple-600" />
+              </div>
+              <div>
+                <p className="text-sm font-medium text-gray-600">Total Applications</p>
+                <p className="text-2xl font-bold text-gray-900">{totalApplications}</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Job Management Section */}
+      <div className="space-y-6">
+        <div className="flex items-center justify-between">
+          <h2 className="text-2xl font-bold text-gray-900">Your Job Postings</h2>
+          <Link href="/jobs/new">
+            <Button className="btn-primary">
+              <Plus className="w-4 h-4 mr-2" />
+              Add Job
+            </Button>
+          </Link>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-          {/* Stats Overview */}
-          <div className="lg:col-span-1">
-            <div className="space-y-4">
-              <Card className="shadow-lg border">
-                <CardContent className="p-6">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-sm text-gray-600">Active Jobs</p>
-                      <p className="text-3xl font-bold text-primary">{stats.activeJobs}</p>
-                    </div>
-                    <div className="p-3 bg-blue-100 rounded-full">
-                      <Briefcase className="w-6 h-6 text-primary" />
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-              
-              <Card className="shadow-lg border">
-                <CardContent className="p-6">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-sm text-gray-600">Total Applications</p>
-                      <p className="text-3xl font-bold text-green-600">{stats.totalApplications}</p>
-                    </div>
-                    <div className="p-3 bg-green-100 rounded-full">
-                      <Users className="w-6 h-6 text-green-600" />
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-              
-              <Card className="shadow-lg border">
-                <CardContent className="p-6">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-sm text-gray-600">Pending Reviews</p>
-                      <p className="text-3xl font-bold text-orange-600">{stats.pendingApplications}</p>
-                    </div>
-                    <div className="p-3 bg-orange-100 rounded-full">
-                      <Clock className="w-6 h-6 text-orange-600" />
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card className="shadow-lg border">
-                <CardContent className="p-6">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-sm text-gray-600">Hired</p>
-                      <p className="text-3xl font-bold text-purple-600">{stats.acceptedApplications}</p>
-                    </div>
-                    <div className="p-3 bg-purple-100 rounded-full">
-                      <TrendingUp className="w-6 h-6 text-purple-600" />
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
+        <div className="bg-white rounded-lg shadow">
+          <div className="border-b border-gray-200">
+            <nav className="flex space-x-8 px-6">
+              <button
+                onClick={() => setSelectedTab("all")}
+                className={`py-4 px-1 border-b-2 font-medium text-sm ${
+                  selectedTab === "all"
+                    ? "border-blue-500 text-blue-600"
+                    : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
+                }`}
+              >
+                All Jobs ({totalJobs})
+              </button>
+              <button
+                onClick={() => setSelectedTab("active")}
+                className={`py-4 px-1 border-b-2 font-medium text-sm ${
+                  selectedTab === "active"
+                    ? "border-blue-500 text-blue-600"
+                    : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
+                }`}
+              >
+                Active ({activeJobs})
+              </button>
+              <button
+                onClick={() => setSelectedTab("inactive")}
+                className={`py-4 px-1 border-b-2 font-medium text-sm ${
+                  selectedTab === "inactive"
+                    ? "border-blue-500 text-blue-600"
+                    : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
+                }`}
+              >
+                Inactive ({totalJobs - activeJobs})
+              </button>
+            </nav>
           </div>
-
-          {/* Job Listings */}
-          <div className="lg:col-span-3">
-            <Card className="shadow-lg border">
-              <CardHeader>
-                <div className="flex items-center justify-between">
-                  <CardTitle className="text-lg font-semibold">Your Job Postings</CardTitle>
-                  <div className="flex space-x-2">
-                    <Button
-                      variant={selectedTab === "all" ? "default" : "outline"}
-                      size="sm"
-                      onClick={() => setSelectedTab("all")}
-                    >
-                      All Jobs
-                    </Button>
-                    <Button
-                      variant={selectedTab === "active" ? "default" : "outline"}
-                      size="sm"
-                      onClick={() => setSelectedTab("active")}
-                    >
-                      Active
-                    </Button>
-                    <Button
-                      variant={selectedTab === "inactive" ? "default" : "outline"}
-                      size="sm"
-                      onClick={() => setSelectedTab("inactive")}
-                    >
-                      Inactive
-                    </Button>
-                  </div>
-                </div>
-              </CardHeader>
-              
-              <CardContent>
-                {jobsLoading ? (
+          
+          <div className="p-6">
+            <Card>
+              <CardContent className="p-6">
+                {filteredJobs.length > 0 ? (
                   <div className="space-y-4">
-                    {[...Array(3)].map((_, i) => (
-                      <div key={i} className="animate-pulse border border-gray-200 rounded-lg p-6">
-                        <div className="h-4 bg-gray-200 rounded w-3/4 mb-2"></div>
-                        <div className="h-3 bg-gray-200 rounded w-1/2 mb-4"></div>
-                        <div className="h-3 bg-gray-200 rounded w-full mb-2"></div>
-                        <div className="h-8 bg-gray-200 rounded w-1/3"></div>
-                      </div>
-                    ))}
-                  </div>
-                ) : filteredJobs.length > 0 ? (
-                  <div className="space-y-4">
-                    {filteredJobs.map((job) => {
-                      const jobApplications = allApplications.filter(app => app.jobId === job.id);
-                      
-                      return (
-                        <div key={job.id} className="border border-gray-200 rounded-lg p-6">
-                          <div className="flex items-start justify-between">
-                            <div className="flex-1">
-                              <div className="flex items-center space-x-3 mb-2">
-                                <Link href={`/jobs/${job.id}`}>
-                                  <h4 className="text-lg font-semibold text-gray-900 hover:text-blue-600 cursor-pointer transition-colors">
-                                    {job.title}
-                                  </h4>
-                                </Link>
-                                <Badge className={job.isActive ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-800"}>
-                                  {job.isActive ? "Active" : "Inactive"}
-                                </Badge>
-                              </div>
-                              
-                              <div className="flex items-center space-x-6 text-sm text-gray-600 mb-3">
-                                <span className="flex items-center">
-                                  <MapPin className="w-4 h-4 mr-1" />
-                                  {job.location}
-                                </span>
-                                <span className="flex items-center">
-                                  <Calendar className="w-4 h-4 mr-1" />
-                                  Posted {formatRelativeTime(job.createdAt!)}
-                                </span>
-                                <span className="flex items-center">
-                                  <Users className="w-4 h-4 mr-1" />
-                                  {jobApplications.length} Applications
-                                </span>
-                              </div>
-                              
-                              <div className="text-lg font-semibold mb-3" style={{ color: 'var(--moroccan-red)' }}>
-                                {formatSalary(job.averageSalary)}
-                              </div>
-                              
-                              <p className="text-gray-700 mb-4 line-clamp-2">{job.description}</p>
-                              
+                    {filteredJobs.map((job: Job) => (
+                      <div
+                        key={job.id}
+                        className="border border-gray-200 rounded-lg p-6 hover:shadow-md transition-shadow"
+                      >
+                        <div className="flex items-start justify-between">
+                          <div className="flex-1">
+                            <div className="flex items-start space-x-4">
+                              <div className="flex-1">
+                                <div className="flex items-center space-x-3 mb-2">
+                                  <Link href={`/jobs/${job.id}`}>
+                                    <h3 className="text-lg font-semibold text-gray-900 hover:text-blue-600 cursor-pointer">
+                                      {job.title}
+                                    </h3>
+                                  </Link>
+                                  <Badge variant={job.isActive ? "default" : "secondary"}>
+                                    {job.isActive ? "Active" : "Inactive"}
+                                  </Badge>
+                                </div>
+                                
+                                <div className="flex items-center space-x-4 text-sm text-gray-600 mb-3">
+                                  <div className="flex items-center">
+                                    <MapPin className="w-4 h-4 mr-1" />
+                                    {job.location}
+                                  </div>
+                                  <div className="flex items-center">
+                                    <Briefcase className="w-4 h-4 mr-1" />
+                                    {job.type}
+                                  </div>
+                                  <div className="flex items-center">
+                                    <Calendar className="w-4 h-4 mr-1" />
+                                    Posted {formatRelativeTime(job.createdAt)}
+                                  </div>
+                                </div>
 
-                            </div>
-                            
-                            <div className="ml-6 text-right">
-                              <div className="flex items-center justify-end space-x-3">
-                                <DropdownMenu>
-                                  <DropdownMenuTrigger asChild>
-                                    <Button variant="outline" size="sm">
-                                      <MoreVertical className="w-4 h-4" />
-                                    </Button>
-                                  </DropdownMenuTrigger>
-                                  <DropdownMenuContent align="end">
-                                    <DropdownMenuItem
-                                      onClick={() => setLocation(`/employer/edit-job/${job.id}`)}
-                                    >
-                                      <Edit className="w-4 h-4 mr-2" />
-                                      Edit Job
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem
-                                      onClick={() => toggleJobStatusMutation.mutate({ 
-                                        jobId: job.id, 
-                                        isActive: !job.isActive 
-                                      })}
-                                      disabled={toggleJobStatusMutation.isPending}
-                                    >
-                                      {job.isActive ? (
-                                        <>
-                                          <XCircle className="w-4 h-4 mr-2" />
-                                          Mark as Inactive
-                                        </>
-                                      ) : (
-                                        <>
-                                          <CheckCircle className="w-4 h-4 mr-2" />
-                                          Mark as Active
-                                        </>
-                                      )}
-                                    </DropdownMenuItem>
-                                    <DropdownMenuSeparator />
-                                    <DropdownMenuItem
-                                      onClick={() => handleDeleteJob(job)}
-                                      className="text-red-600 focus:text-red-600"
-                                    >
-                                      <Trash2 className="w-4 h-4 mr-2" />
-                                      Delete Job
-                                    </DropdownMenuItem>
-                                  </DropdownMenuContent>
-                                </DropdownMenu>
+                                {job.averageSalary && (
+                                  <p className="text-sm font-medium text-green-600 mb-2">
+                                    {formatSalary(job.averageSalary)}
+                                  </p>
+                                )}
+
+                                <p className="text-gray-700 line-clamp-2">{job.description}</p>
                               </div>
                             </div>
                           </div>
+                          
+                          <div className="flex items-center space-x-2 ml-4">
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" size="sm">
+                                  <MoreVertical className="w-4 h-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end">
+                                <DropdownMenuItem asChild>
+                                  <Link href={`/jobs/${job.id}/edit`} className="flex items-center w-full">
+                                    <Edit className="w-4 h-4 mr-2" />
+                                    Edit Job
+                                  </Link>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  onClick={() => handleToggleJobStatus(job)}
+                                >
+                                  {job.isActive ? (
+                                    <>
+                                      <ToggleLeft className="w-4 h-4 mr-2" />
+                                      Mark as Inactive
+                                    </>
+                                  ) : (
+                                    <>
+                                      <ToggleRight className="w-4 h-4 mr-2" />
+                                      Mark as Active
+                                    </>
+                                  )}
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  onClick={() => setJobToDelete(job)}
+                                  className="text-red-600"
+                                >
+                                  <Trash2 className="w-4 h-4 mr-2" />
+                                  Delete Job
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          </div>
                         </div>
-                      );
-                    })}
+                      </div>
+                    ))}
                   </div>
                 ) : (
                   <div className="text-center py-12">
@@ -451,206 +381,12 @@ export default function EmployerDashboard() {
                         ? "You haven't posted any jobs yet. Create your first job posting to start hiring." 
                         : `You don't have any ${selectedTab} jobs at the moment.`}
                     </p>
-
                   </div>
                 )}
               </CardContent>
             </Card>
           </div>
         </div>
-
-        {/* Applications Details Modal */}
-        <Dialog open={showApplicationsModal} onOpenChange={setShowApplicationsModal}>
-          <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle>Applications for "{selectedJobForApplications?.title}"</DialogTitle>
-              <DialogDescription>
-                Review and manage applications for this position
-              </DialogDescription>
-            </DialogHeader>
-            
-            {selectedJobForApplications && (
-              <div className="space-y-4">
-                {/* Application Status Filters */}
-                <div className="flex space-x-2 mb-4">
-                  <Button
-                    variant={applicationStatusFilter === "all" ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setApplicationStatusFilter("all")}
-                  >
-                    All
-                  </Button>
-                  <Button
-                    variant={applicationStatusFilter === "pending" ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setApplicationStatusFilter("pending")}
-                  >
-                    Pending
-                  </Button>
-
-                  <Button
-                    variant={applicationStatusFilter === "accepted" ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setApplicationStatusFilter("accepted")}
-                  >
-                    Accepted
-                  </Button>
-                  <Button
-                    variant={applicationStatusFilter === "rejected" ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setApplicationStatusFilter("rejected")}
-                  >
-                    Rejected
-                  </Button>
-                </div>
-                
-                {allApplications
-                  .filter(app => app.jobId === selectedJobForApplications.id)
-                  .filter(app => applicationStatusFilter === "all" || (app.status || "pending") === applicationStatusFilter)
-                  .length > 0 ? (
-                  <div className="space-y-4">
-                    {allApplications
-                      .filter(app => app.jobId === selectedJobForApplications.id)
-                      .filter(app => applicationStatusFilter === "all" || (app.status || "pending") === applicationStatusFilter)
-                      .map((application) => (
-                        <Card key={application.id} className="border">
-                          <CardContent className="p-6">
-                            <div className="flex items-start justify-between mb-4">
-                              <div className="flex-1">
-                                <div className="flex items-center space-x-4 mb-4">
-                                  <div className="w-12 h-12 bg-primary rounded-full flex items-center justify-center">
-                                    <Users className="w-6 h-6 text-white" />
-                                  </div>
-                                  <div>
-                                    <Link href={`/profile/${application.userId}`}>
-                                      <h4 className="text-lg font-semibold text-gray-900 hover:text-blue-600 hover:underline cursor-pointer transition-colors">
-                                        {application.firstName} {application.lastName}
-                                      </h4>
-                                    </Link>
-                                    <p className="text-gray-600">{application.email}</p>
-                                    <p className="text-sm text-gray-500">{application.phone}</p>
-                                  </div>
-                                </div>
-                                
-                                {application.coverLetter && (
-                                  <div className="mb-4">
-                                    <h5 className="font-medium text-gray-900 mb-2">Cover Letter</h5>
-                                    <p className="text-gray-700 bg-gray-50 p-3 rounded-lg">
-                                      {application.coverLetter}
-                                    </p>
-                                  </div>
-                                )}
-                                
-                                {application.portfolioUrl && (
-                                  <div className="mb-4">
-                                    <h5 className="font-medium text-gray-900 mb-2">Portfolio</h5>
-                                    <a 
-                                      href={application.portfolioUrl} 
-                                      target="_blank" 
-                                      rel="noopener noreferrer"
-                                      className="text-blue-600 hover:text-blue-800 underline"
-                                    >
-                                      {application.portfolioUrl}
-                                    </a>
-                                  </div>
-                                )}
-                              </div>
-                              
-                              <div className="flex flex-col items-end space-y-2">
-                                <div className="flex items-center space-x-2">
-                                  <Badge className={getStatusColor(application.status || "pending")}>
-                                    {application.status || "pending"}
-                                  </Badge>
-                                  
-                                  <DropdownMenu>
-                                    <DropdownMenuTrigger asChild>
-                                      <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-                                        <MoreVertical className="w-4 h-4" />
-                                      </Button>
-                                    </DropdownMenuTrigger>
-                                    <DropdownMenuContent align="end">
-                                      {application.status !== "pending" && (
-                                        <DropdownMenuItem
-                                          onClick={() => handleUpdateApplicationStatus(application.id, "pending")}
-                                        >
-                                          <Clock className="w-4 h-4 mr-2" />
-                                          Mark as Pending
-                                        </DropdownMenuItem>
-                                      )}
-
-                                      {application.status !== "accepted" && (
-                                        <DropdownMenuItem
-                                          onClick={() => handleUpdateApplicationStatus(application.id, "accepted")}
-                                        >
-                                          <CheckCircle className="w-4 h-4 mr-2" />
-                                          Accept Application
-                                        </DropdownMenuItem>
-                                      )}
-                                      {application.status !== "rejected" && (
-                                        <DropdownMenuItem
-                                          onClick={() => handleUpdateApplicationStatus(application.id, "rejected")}
-                                        >
-                                          <XCircle className="w-4 h-4 mr-2" />
-                                          Reject Application
-                                        </DropdownMenuItem>
-                                      )}
-                                    </DropdownMenuContent>
-                                  </DropdownMenu>
-                                </div>
-                                
-                                <p className="text-sm text-gray-500">
-                                  Applied {application.createdAt ? formatRelativeTime(application.createdAt) : "Unknown"}
-                                </p>
-                              </div>
-                            </div>
-                            
-                            {/* Action buttons at the bottom left */}
-                            <div className="flex justify-start space-x-2 pt-4">
-                              {application.cvUrl && (
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() => {
-                                    const link = document.createElement('a');
-                                    link.href = application.cvUrl!;
-                                    link.download = `${application.firstName}_${application.lastName}_CV.pdf`;
-                                    link.click();
-                                  }}
-                                >
-                                  <FileText className="w-4 h-4 mr-1" />
-                                  Download CV
-                                </Button>
-                              )}
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => handleContactJobSeeker(application)}
-                              >
-                                <MessageCircle className="w-4 h-4 mr-1" />
-                                Contact
-                              </Button>
-                            </div>
-                          </CardContent>
-                        </Card>
-                      ))}
-                  </div>
-                ) : (
-                  <div className="text-center py-8">
-                    <Users className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-                    <h3 className="text-lg font-medium text-gray-900 mb-2">No applications yet</h3>
-                    <p className="text-gray-600">This job hasn't received any applications yet.</p>
-                  </div>
-                )}
-              </div>
-            )}
-            
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setShowApplicationsModal(false)}>
-                Close
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
 
         {/* Delete Confirmation Dialog */}
         <Dialog open={!!jobToDelete} onOpenChange={() => setJobToDelete(null)}>
