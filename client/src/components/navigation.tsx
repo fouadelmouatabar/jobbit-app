@@ -1,5 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/components/auth-provider";
+import { NotificationBell } from "@/components/notification-bell";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -144,6 +145,8 @@ export function Navigation() {
                     </Button>
                   </Link>
                 )}
+
+                <NotificationBell />
 
                 <DropdownMenu>
                 <DropdownMenuTrigger asChild>
