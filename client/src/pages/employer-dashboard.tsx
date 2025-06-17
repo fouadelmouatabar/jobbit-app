@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { JobSeekerProfileModal } from "@/components/job-seeker-profile-modal";
 import {
   Dialog,
   DialogContent,
@@ -63,6 +64,8 @@ export default function EmployerDashboard() {
   const [selectedJobForApplications, setSelectedJobForApplications] = useState<Job | null>(null);
   const [showApplicationsModal, setShowApplicationsModal] = useState(false);
   const [applicationStatusFilter, setApplicationStatusFilter] = useState("all");
+  const [selectedJobSeekerId, setSelectedJobSeekerId] = useState<number | null>(null);
+  const [showJobSeekerModal, setShowJobSeekerModal] = useState(false);
 
   // Redirect if not authenticated or not an employer
   if (!user || user.role !== "employer") {
