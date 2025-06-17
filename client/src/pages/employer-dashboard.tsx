@@ -653,8 +653,7 @@ export default function EmployerDashboard() {
                                     >
                                       {application.firstName} {application.lastName}
                                     </Button>
-                                    <p className="text-gray-600">{application.email}</p>
-                                    <p className="text-sm text-gray-500">{application.phone}</p>
+                                    <p className="text-sm text-gray-500">Click name to view contact details</p>
                                   </div>
                                 </div>
                                 
