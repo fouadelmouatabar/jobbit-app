@@ -178,7 +178,7 @@ export function Navigation() {
                     </div>
                   </div>
                   <DropdownMenuItem asChild>
-                    <Link href="/profile">
+                    <Link href="/settings">
                       <span className="flex items-center">
                         <Settings className="mr-2 h-4 w-4" />
                         Settings

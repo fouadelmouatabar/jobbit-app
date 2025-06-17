@@ -389,7 +389,7 @@ export default function JobDetails() {
                   </Avatar>
                   <div>
                     {canApply && job.employerId ? (
-                      <Link href={`/profile/${job.employerId}`}>
+                      <Link href={`/company/${job.employerId}`}>
                         <h4 className="font-medium text-gray-900 text-lg hover:text-blue-600 hover:underline cursor-pointer transition-colors">
                           {job.company}
                         </h4>
