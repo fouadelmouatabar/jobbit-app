@@ -1,7 +1,6 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useAuth } from "@/components/auth-provider";
-import { JobRecommendations } from "@/components/job-recommendations";
 import { Link, useLocation, useRouter } from "wouter";
 import { Application, Job } from "@shared/schema";
 import { Button } from "@/components/ui/button";
@@ -667,8 +666,6 @@ export default function JobSeekerDashboard() {
               </CardContent>
             </Card>
 
-            {/* Job Recommendations Section */}
-            <JobRecommendations />
 
           </div>
         </div>
