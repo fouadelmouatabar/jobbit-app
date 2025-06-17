@@ -220,6 +220,7 @@ Preferred communication style: Simple, everyday language.
 - June 17, 2025: Enhanced privacy in employer dashboard by hiding job seeker email and phone in Applications Modal, requiring employers to click applicant names to view contact details through the profile modal system
 - June 17, 2025: Streamlined employer dashboard interface by removing "View Job" button from job listings, leaving only the essential "View Applications" button for cleaner job management workflow
 - June 17, 2025: Further simplified employer dashboard by removing Recent Applications preview section and changing "View Applications" to "Applications" for more concise interface design
+- June 17, 2025: Converted Applications Modal to show only job information (title, description, skills, posting details) without listing actual applications, creating a cleaner job-focused view
 
 ## Changelog
 
