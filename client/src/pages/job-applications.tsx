@@ -317,14 +317,24 @@ export default function JobApplications() {
                           <Users className="w-6 h-6 text-white" />
                         </div>
                         <div>
-                          <Button
-                            variant="ghost"
-                            className="p-0 h-auto text-lg font-semibold text-gray-900 hover:text-blue-600 hover:underline cursor-pointer transition-colors"
-                            onClick={() => handleViewJobSeekerProfile(application.userId)}
-                          >
-                            {application.firstName} {application.lastName}
-                          </Button>
-                          <p className="text-sm text-gray-500">Click name to view contact details</p>
+                          <div className="flex items-center space-x-3">
+                            <Button
+                              variant="ghost"
+                              className="p-0 h-auto text-lg font-semibold text-gray-900 hover:text-blue-600 hover:underline cursor-pointer transition-colors"
+                              onClick={() => handleViewJobSeekerProfile(application.userId)}
+                            >
+                              {application.firstName} {application.lastName}
+                            </Button>
+                            <Badge className={getStatusColor(application.status || "pending")}>
+                              <div className="flex items-center">
+                                {getStatusIcon(application.status || "pending")}
+                                <span className="ml-1 capitalize">{application.status || "pending"}</span>
+                              </div>
+                            </Badge>
+                          </div>
+                          <p className="text-sm text-gray-500">
+                            Applied {formatRelativeTime(application.createdAt!)}
+                          </p>
                         </div>
                       </div>
                       
@@ -351,19 +361,7 @@ export default function JobApplications() {
                         </div>
                       )}
                       
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center space-x-4">
-                          <Badge className={getStatusColor(application.status || "pending")}>
-                            <div className="flex items-center">
-                              {getStatusIcon(application.status || "pending")}
-                              <span className="ml-1 capitalize">{application.status || "pending"}</span>
-                            </div>
-                          </Badge>
-                          <span className="text-sm text-gray-500">
-                            Applied {formatRelativeTime(application.createdAt!)}
-                          </span>
-                        </div>
-                        
+                      <div className="flex items-center justify-end">
                         <div className="flex items-center space-x-2">
                           {application.cvUrl && (
                             <Button

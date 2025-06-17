@@ -222,6 +222,8 @@ Preferred communication style: Simple, everyday language.
 - June 17, 2025: Further simplified employer dashboard by removing Recent Applications preview section and changing "View Applications" to "Applications" for more concise interface design
 - June 17, 2025: Converted Applications Modal to show only job information (title, description, skills, posting details) without listing actual applications, creating a cleaner job-focused view
 - June 17, 2025: Restored full applications listing in Applications Modal with status filters, application management, CV downloads, and contact functionality for comprehensive job application review
+- June 17, 2025: Migrated job applications from modal to dedicated page at /employer/jobs/:jobId/applications with comprehensive filtering, application management, and improved user experience for employers reviewing job applications
+- June 17, 2025: Enhanced job applications page layout by moving status badges next to applicant names and showing application dates ("Applied X days ago") instead of contact instruction text for cleaner information display
 
 ## Changelog
 
