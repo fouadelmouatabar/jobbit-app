@@ -212,6 +212,7 @@ export default function EmployerDashboard() {
   };
 
   const handleViewJobSeekerProfile = (userId: number) => {
+    console.log('Opening job seeker profile for userId:', userId);
     setSelectedJobSeekerId(userId);
     setShowJobSeekerModal(true);
   };
