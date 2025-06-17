@@ -16,7 +16,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import {
   DropdownMenu,
@@ -61,9 +60,7 @@ export default function EmployerDashboard() {
   const queryClient = useQueryClient();
   const [selectedTab, setSelectedTab] = useState("all");
   const [jobToDelete, setJobToDelete] = useState<Job | null>(null);
-  const [selectedJobForApplications, setSelectedJobForApplications] = useState<Job | null>(null);
-  const [showApplicationsModal, setShowApplicationsModal] = useState(false);
-  const [applicationStatusFilter, setApplicationStatusFilter] = useState("all");
+
   const [selectedJobSeekerId, setSelectedJobSeekerId] = useState<number | null>(null);
   const [showJobSeekerModal, setShowJobSeekerModal] = useState(false);
 
@@ -124,25 +121,7 @@ export default function EmployerDashboard() {
     },
   });
 
-  const updateApplicationMutation = useMutation({
-    mutationFn: async ({ applicationId, status }: { applicationId: number; status: string }) => {
-      await apiRequest("PUT", `/api/applications/${applicationId}`, { status });
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/applications/all"] });
-      toast({
-        title: "Application updated",
-        description: "The application status has been updated.",
-      });
-    },
-    onError: (error: any) => {
-      toast({
-        title: "Failed to update application",
-        description: error.message || "An error occurred while updating the application.",
-        variant: "destructive",
-      });
-    },
-  });
+
 
   const toggleJobStatusMutation = useMutation({
     mutationFn: async ({ jobId, isActive }: { jobId: number; isActive: boolean }) => {
@@ -207,10 +186,6 @@ export default function EmployerDashboard() {
     }
   };
 
-  const handleUpdateApplicationStatus = (applicationId: number, status: string) => {
-    updateApplicationMutation.mutate({ applicationId, status });
-  };
-
   const handleViewJobSeekerProfile = (userId: number) => {
     console.log('Opening job seeker profile for userId:', userId);
     setSelectedJobSeekerId(userId);
@@ -232,32 +207,6 @@ export default function EmployerDashboard() {
       toast({
         title: "Error",
         description: "Failed to start conversation. Please try again.",
-        variant: "destructive",
-      });
-    }
-  };
-
-  const handleContactJobSeeker = async (application: Application) => {
-    try {
-      // Create or get existing conversation with the job seeker
-      const response = await apiRequest("POST", "/api/conversations", {
-        otherUserId: application.userId,
-        jobId: application.jobId,
-      });
-      
-      const conversation = await response.json();
-      
-      // Navigate to messages page with the conversation
-      setLocation(`/messages?conversation=${conversation.id}`);
-      
-      toast({
-        title: "Opening conversation",
-        description: `Starting conversation with ${application.firstName} ${application.lastName}`,
-      });
-    } catch (error: any) {
-      toast({
-        title: "Failed to start conversation",
-        description: error.message || "Unable to create conversation with the job seeker.",
         variant: "destructive",
       });
     }
@@ -422,17 +371,11 @@ export default function EmployerDashboard() {
                                 <Button 
                                   variant="outline" 
                                   size="sm"
-                                  onClick={() => {
-                                    setSelectedJobForApplications(job);
-                                    setApplicationStatusFilter("all");
-                                    setShowApplicationsModal(true);
-                                  }}
+                                  onClick={() => setLocation(`/employer/jobs/${job.id}/applications`)}
                                 >
                                   <Users className="w-4 h-4 mr-1" />
                                   Applications ({jobApplications.length})
                                 </Button>
-
-
                               </div>
 
 
@@ -508,198 +451,7 @@ export default function EmployerDashboard() {
           </div>
         </div>
 
-        {/* Applications Details Modal */}
-        <Dialog open={showApplicationsModal} onOpenChange={setShowApplicationsModal}>
-          <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle>Applications for "{selectedJobForApplications?.title}"</DialogTitle>
-              <DialogDescription>
-                Review and manage applications for this position
-              </DialogDescription>
-            </DialogHeader>
-            
-            {selectedJobForApplications && (
-              <div className="space-y-4">
-                {/* Application Status Filters */}
-                <div className="flex space-x-2 mb-4">
-                  <Button
-                    variant={applicationStatusFilter === "all" ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setApplicationStatusFilter("all")}
-                  >
-                    All
-                  </Button>
-                  <Button
-                    variant={applicationStatusFilter === "pending" ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setApplicationStatusFilter("pending")}
-                  >
-                    Pending
-                  </Button>
-                  <Button
-                    variant={applicationStatusFilter === "accepted" ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setApplicationStatusFilter("accepted")}
-                  >
-                    Accepted
-                  </Button>
-                  <Button
-                    variant={applicationStatusFilter === "rejected" ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setApplicationStatusFilter("rejected")}
-                  >
-                    Rejected
-                  </Button>
-                </div>
-                
-                {allApplications
-                  .filter(app => app.jobId === selectedJobForApplications.id)
-                  .filter(app => applicationStatusFilter === "all" || (app.status || "pending") === applicationStatusFilter)
-                  .length > 0 ? (
-                  <div className="space-y-4">
-                    {allApplications
-                      .filter(app => app.jobId === selectedJobForApplications.id)
-                      .filter(app => applicationStatusFilter === "all" || (app.status || "pending") === applicationStatusFilter)
-                      .map((application) => (
-                        <Card key={application.id} className="border">
-                          <CardContent className="p-6">
-                            <div className="flex items-start justify-between mb-4">
-                              <div className="flex-1">
-                                <div className="flex items-center space-x-4 mb-4">
-                                  <div className="w-12 h-12 bg-primary rounded-full flex items-center justify-center">
-                                    <Users className="w-6 h-6 text-white" />
-                                  </div>
-                                  <div>
-                                    <Button
-                                      variant="ghost"
-                                      className="p-0 h-auto text-lg font-semibold text-gray-900 hover:text-blue-600 hover:underline cursor-pointer transition-colors"
-                                      onClick={() => handleViewJobSeekerProfile(application.userId)}
-                                    >
-                                      {application.firstName} {application.lastName}
-                                    </Button>
-                                    <p className="text-sm text-gray-500">Click name to view contact details</p>
-                                  </div>
-                                </div>
-                                
-                                {application.coverLetter && (
-                                  <div className="mb-4">
-                                    <h5 className="font-medium text-gray-900 mb-2">Cover Letter</h5>
-                                    <p className="text-gray-700 bg-gray-50 p-3 rounded-lg">
-                                      {application.coverLetter}
-                                    </p>
-                                  </div>
-                                )}
-                                
-                                {application.portfolioUrl && (
-                                  <div className="mb-4">
-                                    <h5 className="font-medium text-gray-900 mb-2">Portfolio</h5>
-                                    <a 
-                                      href={application.portfolioUrl} 
-                                      target="_blank" 
-                                      rel="noopener noreferrer"
-                                      className="text-blue-600 hover:text-blue-800 underline"
-                                    >
-                                      {application.portfolioUrl}
-                                    </a>
-                                  </div>
-                                )}
-                              </div>
-                              
-                              <div className="flex flex-col items-end space-y-2">
-                                <div className="flex items-center space-x-2">
-                                  <Badge className={getStatusColor(application.status || "pending")}>
-                                    {application.status || "pending"}
-                                  </Badge>
-                                  
-                                  <DropdownMenu>
-                                    <DropdownMenuTrigger asChild>
-                                      <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-                                        <MoreVertical className="w-4 h-4" />
-                                      </Button>
-                                    </DropdownMenuTrigger>
-                                    <DropdownMenuContent align="end">
-                                      {application.status !== "pending" && (
-                                        <DropdownMenuItem
-                                          onClick={() => handleUpdateApplicationStatus(application.id, "pending")}
-                                        >
-                                          <Clock className="w-4 h-4 mr-2" />
-                                          Mark as Pending
-                                        </DropdownMenuItem>
-                                      )}
 
-                                      {application.status !== "accepted" && (
-                                        <DropdownMenuItem
-                                          onClick={() => handleUpdateApplicationStatus(application.id, "accepted")}
-                                        >
-                                          <CheckCircle className="w-4 h-4 mr-2" />
-                                          Accept Application
-                                        </DropdownMenuItem>
-                                      )}
-                                      {application.status !== "rejected" && (
-                                        <DropdownMenuItem
-                                          onClick={() => handleUpdateApplicationStatus(application.id, "rejected")}
-                                        >
-                                          <XCircle className="w-4 h-4 mr-2" />
-                                          Reject Application
-                                        </DropdownMenuItem>
-                                      )}
-                                    </DropdownMenuContent>
-                                  </DropdownMenu>
-                                </div>
-                                
-                                <p className="text-sm text-gray-500">
-                                  Applied {application.createdAt ? formatRelativeTime(application.createdAt) : "Unknown"}
-                                </p>
-                              </div>
-                            </div>
-                            
-                            {/* Action buttons at the bottom left */}
-                            <div className="flex justify-start space-x-2 pt-4">
-                              {application.cvUrl && (
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() => {
-                                    const link = document.createElement('a');
-                                    link.href = application.cvUrl!;
-                                    link.download = `${application.firstName}_${application.lastName}_CV.pdf`;
-                                    link.click();
-                                  }}
-                                >
-                                  <FileText className="w-4 h-4 mr-1" />
-                                  Download CV
-                                </Button>
-                              )}
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => handleContactJobSeeker(application)}
-                              >
-                                <MessageCircle className="w-4 h-4 mr-1" />
-                                Contact
-                              </Button>
-                            </div>
-                          </CardContent>
-                        </Card>
-                      ))}
-                  </div>
-                ) : (
-                  <div className="text-center py-8">
-                    <Users className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-                    <h3 className="text-lg font-medium text-gray-900 mb-2">No applications yet</h3>
-                    <p className="text-gray-600">This job hasn't received any applications yet.</p>
-                  </div>
-                )}
-              </div>
-            )}
-            
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setShowApplicationsModal(false)}>
-                Close
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
 
         {/* Delete Confirmation Dialog */}
         <Dialog open={!!jobToDelete} onOpenChange={() => setJobToDelete(null)}>
