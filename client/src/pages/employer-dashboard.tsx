@@ -60,9 +60,6 @@ export default function EmployerDashboard() {
   const queryClient = useQueryClient();
   const [selectedTab, setSelectedTab] = useState("all");
   const [jobToDelete, setJobToDelete] = useState<Job | null>(null);
-  const [selectedJobForApplications, setSelectedJobForApplications] = useState<Job | null>(null);
-  const [showApplicationsModal, setShowApplicationsModal] = useState(false);
-  const [applicationStatusFilter, setApplicationStatusFilter] = useState("all");
 
   // Redirect if not authenticated or not an employer
   if (!user || user.role !== "employer") {
@@ -389,99 +386,7 @@ export default function EmployerDashboard() {
                               
                               <p className="text-gray-700 mb-4 line-clamp-2">{job.description}</p>
                               
-                              <div className="flex items-center space-x-4 mb-4">
-                                <Link href={`/jobs/${job.id}`}>
-                                  <Button variant="outline" size="sm">
-                                    <Eye className="w-4 h-4 mr-1" />
-                                    View Job
-                                  </Button>
-                                </Link>
-                                
-                                <Button 
-                                  variant="outline" 
-                                  size="sm"
-                                  onClick={() => {
-                                    setSelectedJobForApplications(job);
-                                    setApplicationStatusFilter("all");
-                                    setShowApplicationsModal(true);
-                                  }}
-                                >
-                                  <Users className="w-4 h-4 mr-1" />
-                                  View Applications ({jobApplications.length})
-                                </Button>
 
-
-                              </div>
-
-                              {/* Recent Applications */}
-                              {jobApplications.length > 0 && (
-                                <div className="mt-4 pt-4 border-t border-gray-200">
-                                  <h5 className="text-sm font-medium text-gray-900 mb-2">Recent Applications</h5>
-                                  <div className="space-y-2">
-                                    {jobApplications.slice(0, 3).map((application) => (
-                                      <div key={application.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                                        <div className="flex items-center space-x-3">
-                                          <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
-                                            <Users className="w-4 h-4 text-white" />
-                                          </div>
-                                          <div>
-                                            <Link href={`/profile/${application.userId}`}>
-                                              <p className="text-sm font-medium text-gray-900 hover:text-blue-600 hover:underline cursor-pointer transition-colors">
-                                                {application.firstName} {application.lastName}
-                                              </p>
-                                            </Link>
-                                            <p className="text-xs text-gray-600">{application.email}</p>
-                                          </div>
-                                        </div>
-                                        <div className="flex items-center space-x-2">
-                                          {application.cvUrl && (
-                                            <Button
-                                              variant="outline"
-                                              size="sm"
-                                              onClick={() => {
-                                                const link = document.createElement('a');
-                                                link.href = application.cvUrl!;
-                                                link.download = `${application.firstName}_${application.lastName}_CV.pdf`;
-                                                link.click();
-                                              }}
-                                            >
-                                              <FileText className="w-4 h-4 mr-1" />
-                                              CV
-                                            </Button>
-                                          )}
-                                          <Badge className={getStatusColor(application.status!)}>
-                                            {application.status}
-                                          </Badge>
-                                          {application.status === "pending" && (
-                                            <DropdownMenu>
-                                              <DropdownMenuTrigger asChild>
-                                                <Button variant="ghost" size="sm">
-                                                  <MoreVertical className="w-4 h-4" />
-                                                </Button>
-                                              </DropdownMenuTrigger>
-                                              <DropdownMenuContent align="end">
-
-                                                <DropdownMenuItem
-                                                  onClick={() => handleUpdateApplicationStatus(application.id, "accepted")}
-                                                >
-                                                  <UserCheck className="w-4 h-4 mr-2" />
-                                                  Accept
-                                                </DropdownMenuItem>
-                                                <DropdownMenuItem
-                                                  onClick={() => handleUpdateApplicationStatus(application.id, "rejected")}
-                                                >
-                                                  <UserX className="w-4 h-4 mr-2" />
-                                                  Reject
-                                                </DropdownMenuItem>
-                                              </DropdownMenuContent>
-                                            </DropdownMenu>
-                                          )}
-                                        </div>
-                                      </div>
-                                    ))}
-                                  </div>
-                                </div>
-                              )}
                             </div>
                             
                             <div className="ml-6 text-right">
