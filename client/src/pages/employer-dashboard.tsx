@@ -520,47 +520,176 @@ export default function EmployerDashboard() {
             
             {selectedJobForApplications && (
               <div className="space-y-4">
-                <Card>
-                  <CardContent className="p-6">
-                    <div className="space-y-4">
-                      <div>
-                        <h3 className="text-lg font-semibold text-gray-900 mb-2">{selectedJobForApplications.title}</h3>
-                        <div className="flex items-center space-x-4 text-sm text-gray-600">
-                          <span className="flex items-center">
-                            <MapPin className="w-4 h-4 mr-1" />
-                            {selectedJobForApplications.location}
-                          </span>
-                          <span className="flex items-center">
-                            <Building className="w-4 h-4 mr-1" />
-                            {selectedJobForApplications.type}
-                          </span>
-                          <span className="flex items-center">
-                            <Calendar className="w-4 h-4 mr-1" />
-                            {formatRelativeTime(selectedJobForApplications.createdAt!)}
-                          </span>
-                        </div>
-                      </div>
-                      
-                      <div>
-                        <h4 className="font-medium text-gray-900 mb-2">Job Description</h4>
-                        <p className="text-gray-700">{selectedJobForApplications.description}</p>
-                      </div>
-                      
-                      {selectedJobForApplications.skills && selectedJobForApplications.skills.length > 0 && (
-                        <div>
-                          <h4 className="font-medium text-gray-900 mb-2">Required Skills</h4>
-                          <div className="flex flex-wrap gap-2">
-                            {selectedJobForApplications.skills.map((skill) => (
-                              <Badge key={skill} variant="outline" className="px-3 py-1 bg-blue-50 text-blue-700 border-blue-200">
-                                {skill}
-                              </Badge>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  </CardContent>
-                </Card>
+                {/* Application Status Filters */}
+                <div className="flex space-x-2 mb-4">
+                  <Button
+                    variant={applicationStatusFilter === "all" ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setApplicationStatusFilter("all")}
+                  >
+                    All
+                  </Button>
+                  <Button
+                    variant={applicationStatusFilter === "pending" ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setApplicationStatusFilter("pending")}
+                  >
+                    Pending
+                  </Button>
+                  <Button
+                    variant={applicationStatusFilter === "accepted" ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setApplicationStatusFilter("accepted")}
+                  >
+                    Accepted
+                  </Button>
+                  <Button
+                    variant={applicationStatusFilter === "rejected" ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setApplicationStatusFilter("rejected")}
+                  >
+                    Rejected
+                  </Button>
+                </div>
+                
+                {allApplications
+                  .filter(app => app.jobId === selectedJobForApplications.id)
+                  .filter(app => applicationStatusFilter === "all" || (app.status || "pending") === applicationStatusFilter)
+                  .length > 0 ? (
+                  <div className="space-y-4">
+                    {allApplications
+                      .filter(app => app.jobId === selectedJobForApplications.id)
+                      .filter(app => applicationStatusFilter === "all" || (app.status || "pending") === applicationStatusFilter)
+                      .map((application) => (
+                        <Card key={application.id} className="border">
+                          <CardContent className="p-6">
+                            <div className="flex items-start justify-between mb-4">
+                              <div className="flex-1">
+                                <div className="flex items-center space-x-4 mb-4">
+                                  <div className="w-12 h-12 bg-primary rounded-full flex items-center justify-center">
+                                    <Users className="w-6 h-6 text-white" />
+                                  </div>
+                                  <div>
+                                    <Button
+                                      variant="ghost"
+                                      className="p-0 h-auto text-lg font-semibold text-gray-900 hover:text-blue-600 hover:underline cursor-pointer transition-colors"
+                                      onClick={() => handleViewJobSeekerProfile(application.userId)}
+                                    >
+                                      {application.firstName} {application.lastName}
+                                    </Button>
+                                    <p className="text-sm text-gray-500">Click name to view contact details</p>
+                                  </div>
+                                </div>
+                                
+                                {application.coverLetter && (
+                                  <div className="mb-4">
+                                    <h5 className="font-medium text-gray-900 mb-2">Cover Letter</h5>
+                                    <p className="text-gray-700 bg-gray-50 p-3 rounded-lg">
+                                      {application.coverLetter}
+                                    </p>
+                                  </div>
+                                )}
+                                
+                                {application.portfolioUrl && (
+                                  <div className="mb-4">
+                                    <h5 className="font-medium text-gray-900 mb-2">Portfolio</h5>
+                                    <a 
+                                      href={application.portfolioUrl} 
+                                      target="_blank" 
+                                      rel="noopener noreferrer"
+                                      className="text-blue-600 hover:text-blue-800 underline"
+                                    >
+                                      {application.portfolioUrl}
+                                    </a>
+                                  </div>
+                                )}
+                              </div>
+                              
+                              <div className="flex flex-col items-end space-y-2">
+                                <div className="flex items-center space-x-2">
+                                  <Badge className={getStatusColor(application.status || "pending")}>
+                                    {application.status || "pending"}
+                                  </Badge>
+                                  
+                                  <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                      <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                                        <MoreVertical className="w-4 h-4" />
+                                      </Button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent align="end">
+                                      {application.status !== "pending" && (
+                                        <DropdownMenuItem
+                                          onClick={() => handleUpdateApplicationStatus(application.id, "pending")}
+                                        >
+                                          <Clock className="w-4 h-4 mr-2" />
+                                          Mark as Pending
+                                        </DropdownMenuItem>
+                                      )}
+
+                                      {application.status !== "accepted" && (
+                                        <DropdownMenuItem
+                                          onClick={() => handleUpdateApplicationStatus(application.id, "accepted")}
+                                        >
+                                          <CheckCircle className="w-4 h-4 mr-2" />
+                                          Accept Application
+                                        </DropdownMenuItem>
+                                      )}
+                                      {application.status !== "rejected" && (
+                                        <DropdownMenuItem
+                                          onClick={() => handleUpdateApplicationStatus(application.id, "rejected")}
+                                        >
+                                          <XCircle className="w-4 h-4 mr-2" />
+                                          Reject Application
+                                        </DropdownMenuItem>
+                                      )}
+                                    </DropdownMenuContent>
+                                  </DropdownMenu>
+                                </div>
+                                
+                                <p className="text-sm text-gray-500">
+                                  Applied {application.createdAt ? formatRelativeTime(application.createdAt) : "Unknown"}
+                                </p>
+                              </div>
+                            </div>
+                            
+                            {/* Action buttons at the bottom left */}
+                            <div className="flex justify-start space-x-2 pt-4">
+                              {application.cvUrl && (
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => {
+                                    const link = document.createElement('a');
+                                    link.href = application.cvUrl!;
+                                    link.download = `${application.firstName}_${application.lastName}_CV.pdf`;
+                                    link.click();
+                                  }}
+                                >
+                                  <FileText className="w-4 h-4 mr-1" />
+                                  Download CV
+                                </Button>
+                              )}
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => handleContactJobSeeker(application)}
+                              >
+                                <MessageCircle className="w-4 h-4 mr-1" />
+                                Contact
+                              </Button>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-8">
+                    <Users className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                    <h3 className="text-lg font-medium text-gray-900 mb-2">No applications yet</h3>
+                    <p className="text-gray-600">This job hasn't received any applications yet.</p>
+                  </div>
+                )}
               </div>
             )}
             
