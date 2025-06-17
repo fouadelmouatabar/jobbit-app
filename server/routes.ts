@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 import { storage } from "./storage";
+import { jobMatchingEngine } from "./job-matching";
 import { insertUserSchema, insertJobSchema, insertApplicationSchema, loginSchema, insertMessageSchema } from "@shared/schema";
 
 const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key";
@@ -498,6 +499,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ message: "Duplicate conversations cleaned up successfully" });
     } catch (error: any) {
       res.status(400).json({ message: error.message });
+    }
+  });
+
+  // Job matching and recommendations
+  app.get("/api/jobs/recommendations", authenticateToken, requireRole("job_seeker"), async (req: AuthRequest, res) => {
+    try {
+      const limit = parseInt(req.query.limit as string) || 10;
+      const matches = await jobMatchingEngine.findMatchingJobs(req.user!.id, limit);
+      res.json(matches);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
     }
   });
 
