@@ -419,13 +419,6 @@ export default function EmployerDashboard() {
                               <p className="text-gray-700 mb-4 line-clamp-2">{job.description}</p>
                               
                               <div className="flex items-center space-x-4 mb-4">
-                                <Link href={`/jobs/${job.id}`}>
-                                  <Button variant="outline" size="sm">
-                                    <Eye className="w-4 h-4 mr-1" />
-                                    View Job
-                                  </Button>
-                                </Link>
-                                
                                 <Button 
                                   variant="outline" 
                                   size="sm"
