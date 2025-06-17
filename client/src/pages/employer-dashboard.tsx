@@ -211,6 +211,31 @@ export default function EmployerDashboard() {
     updateApplicationMutation.mutate({ applicationId, status });
   };
 
+  const handleViewJobSeekerProfile = (userId: number) => {
+    setSelectedJobSeekerId(userId);
+    setShowJobSeekerModal(true);
+  };
+
+  const handleStartConversation = async (userId: number) => {
+    try {
+      // Create or get existing conversation with the job seeker
+      const response = await apiRequest("POST", "/api/conversations", {
+        otherUserId: userId,
+      });
+      setLocation("/messages");
+      toast({
+        title: "Conversation started",
+        description: "Redirecting to messages...",
+      });
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: "Failed to start conversation. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
   const handleContactJobSeeker = async (application: Application) => {
     try {
       // Create or get existing conversation with the job seeker
@@ -620,11 +645,13 @@ export default function EmployerDashboard() {
                                     <Users className="w-6 h-6 text-white" />
                                   </div>
                                   <div>
-                                    <Link href={`/profile/${application.userId}`}>
-                                      <h4 className="text-lg font-semibold text-gray-900 hover:text-blue-600 hover:underline cursor-pointer transition-colors">
-                                        {application.firstName} {application.lastName}
-                                      </h4>
-                                    </Link>
+                                    <Button
+                                      variant="ghost"
+                                      className="p-0 h-auto text-lg font-semibold text-gray-900 hover:text-blue-600 hover:underline cursor-pointer transition-colors"
+                                      onClick={() => handleViewJobSeekerProfile(application.userId)}
+                                    >
+                                      {application.firstName} {application.lastName}
+                                    </Button>
                                     <p className="text-gray-600">{application.email}</p>
                                     <p className="text-sm text-gray-500">{application.phone}</p>
                                   </div>
@@ -773,6 +800,14 @@ export default function EmployerDashboard() {
             </DialogFooter>
           </DialogContent>
         </Dialog>
+
+        {/* Job Seeker Profile Modal */}
+        <JobSeekerProfileModal
+          userId={selectedJobSeekerId}
+          isOpen={showJobSeekerModal}
+          onClose={() => setShowJobSeekerModal(false)}
+          onStartConversation={handleStartConversation}
+        />
       </div>
     </div>
   );

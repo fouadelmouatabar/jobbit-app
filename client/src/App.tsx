@@ -55,7 +55,7 @@ function Router() {
         <Route path="/employer/post-job" component={PostJob} />
         <Route path="/employer/edit-job/:id" component={PostJob} />
         <Route path="/settings" component={Profile} />
-        <Route path="/profile/:id" component={PublicProfile} />
+        <Route path="/company/:id" component={PublicProfile} />
         <Route path="/about" component={About} />
         <Route path="/contact" component={Contact} />
         <Route path="/messages" component={Messages} />
