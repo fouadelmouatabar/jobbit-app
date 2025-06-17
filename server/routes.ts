@@ -251,6 +251,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Employer job routes
   app.get("/api/employer/jobs", authenticateToken, requireRole("employer"), async (req: AuthRequest, res) => {
     try {
+      // Prevent caching to ensure fresh data
+      res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+      res.set('Pragma', 'no-cache');
+      res.set('Expires', '0');
+      
       const jobs = await storage.getJobs({ employerId: req.user!.id });
       res.json(jobs);
     } catch (error: any) {
