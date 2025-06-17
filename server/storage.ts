@@ -257,10 +257,7 @@ export class DatabaseStorage implements IStorage {
         query = query.where(conditions);
       }
 
-      const result = await query;
-      console.log(`[DEBUG] getJobs called with filters:`, filters);
-      console.log(`[DEBUG] getJobs result:`, result.map(j => ({ id: j.id, title: j.title, employerId: j.employerId })));
-      return result;
+      return await query;
     } catch (error) {
       handleDatabaseError(error, "fetch jobs");
       return [];
