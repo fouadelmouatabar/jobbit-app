@@ -16,6 +16,7 @@ import ApplyJob from "@/pages/apply-job";
 import JobSeekerDashboard from "@/pages/job-seeker-dashboard";
 import EmployerDashboard from "@/pages/employer-dashboard";
 import PostJob from "@/pages/post-job";
+import JobApplications from "@/pages/job-applications";
 import Profile from "@/pages/profile";
 import PublicProfile from "@/pages/public-profile";
 import About from "@/pages/about";
@@ -49,6 +50,7 @@ function Router() {
         <Route path="/jobs" component={Jobs} />
         <Route path="/jobs/:id" component={JobDetails} />
         <Route path="/jobs/:id/apply" component={ApplyJob} />
+        <Route path="/jobs/:id/applications" component={JobApplications} />
         <Route path="/apply/:id" component={ApplyJob} />
         <Route path="/dashboard" component={JobSeekerDashboard} />
         <Route path="/employer/dashboard" component={EmployerDashboard} />

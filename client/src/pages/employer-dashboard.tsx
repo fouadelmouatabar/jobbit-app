@@ -61,9 +61,6 @@ export default function EmployerDashboard() {
   const queryClient = useQueryClient();
   const [selectedTab, setSelectedTab] = useState("all");
   const [jobToDelete, setJobToDelete] = useState<Job | null>(null);
-  const [selectedJobForApplications, setSelectedJobForApplications] = useState<Job | null>(null);
-  const [showApplicationsModal, setShowApplicationsModal] = useState(false);
-  const [applicationStatusFilter, setApplicationStatusFilter] = useState("all");
   const [selectedJobSeekerId, setSelectedJobSeekerId] = useState<number | null>(null);
   const [showJobSeekerModal, setShowJobSeekerModal] = useState(false);
 
@@ -426,18 +423,12 @@ export default function EmployerDashboard() {
                                   </Button>
                                 </Link>
                                 
-                                <Button 
-                                  variant="outline" 
-                                  size="sm"
-                                  onClick={() => {
-                                    setSelectedJobForApplications(job);
-                                    setApplicationStatusFilter("all");
-                                    setShowApplicationsModal(true);
-                                  }}
-                                >
-                                  <Users className="w-4 h-4 mr-1" />
-                                  View Applications ({jobApplications.length})
-                                </Button>
+                                <Link href={`/jobs/${job.id}/applications`}>
+                                  <Button variant="outline" size="sm">
+                                    <Users className="w-4 h-4 mr-1" />
+                                    View Applications ({jobApplications.length})
+                                  </Button>
+                                </Link>
 
 
                               </div>
@@ -454,11 +445,9 @@ export default function EmployerDashboard() {
                                             <Users className="w-4 h-4 text-white" />
                                           </div>
                                           <div>
-                                            <Link href={`/profile/${application.userId}`}>
-                                              <p className="text-sm font-medium text-gray-900 hover:text-blue-600 hover:underline cursor-pointer transition-colors">
-                                                {application.firstName} {application.lastName}
-                                              </p>
-                                            </Link>
+                                            <p className="text-sm font-medium text-gray-900">
+                                              {application.firstName} {application.lastName}
+                                            </p>
                                             <p className="text-xs text-gray-600">{application.email}</p>
                                           </div>
                                         </div>
