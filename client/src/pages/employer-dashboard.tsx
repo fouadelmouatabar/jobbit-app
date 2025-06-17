@@ -312,7 +312,7 @@ export default function EmployerDashboard() {
                                   </div>
                                   <div className="flex items-center">
                                     <Calendar className="w-4 h-4 mr-1" />
-                                    Posted {formatRelativeTime(job.createdAt)}
+                                    Posted {job.createdAt ? formatRelativeTime(new Date(job.createdAt)) : "Unknown"}
                                   </div>
                                 </div>
 
