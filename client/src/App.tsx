@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/components/theme-provider";
 import { AuthProvider, useAuth } from "@/components/auth-provider";
+import { NotificationProvider } from "@/components/notification-provider";
 import { Navigation } from "@/components/navigation";
 
 import Home from "@/pages/home";
@@ -50,12 +51,12 @@ function Router() {
         <Route path="/jobs" component={Jobs} />
         <Route path="/jobs/:id" component={JobDetails} />
         <Route path="/jobs/:id/apply" component={ApplyJob} />
-        <Route path="/jobs/:id/applications" component={JobApplications} />
         <Route path="/apply/:id" component={ApplyJob} />
         <Route path="/dashboard" component={JobSeekerDashboard} />
         <Route path="/employer/dashboard" component={EmployerDashboard} />
         <Route path="/employer/post-job" component={PostJob} />
         <Route path="/employer/edit-job/:id" component={PostJob} />
+        <Route path="/jobs/:jobId/applications" component={JobApplications} />
         <Route path="/settings" component={Profile} />
         <Route path="/company/:id" component={PublicProfile} />
         <Route path="/about" component={About} />
@@ -72,10 +73,12 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider defaultTheme="light" storageKey="jobconnect-theme">
         <AuthProvider>
-          <TooltipProvider>
-            <Toaster />
-            <Router />
-          </TooltipProvider>
+          <NotificationProvider>
+            <TooltipProvider>
+              <Toaster />
+              <Router />
+            </TooltipProvider>
+          </NotificationProvider>
         </AuthProvider>
       </ThemeProvider>
     </QueryClientProvider>
