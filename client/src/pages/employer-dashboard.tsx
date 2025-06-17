@@ -61,7 +61,9 @@ export default function EmployerDashboard() {
   const queryClient = useQueryClient();
   const [selectedTab, setSelectedTab] = useState("all");
   const [jobToDelete, setJobToDelete] = useState<Job | null>(null);
-
+  const [selectedJobForApplications, setSelectedJobForApplications] = useState<Job | null>(null);
+  const [showApplicationsModal, setShowApplicationsModal] = useState(false);
+  const [applicationStatusFilter, setApplicationStatusFilter] = useState("all");
   const [selectedJobSeekerId, setSelectedJobSeekerId] = useState<number | null>(null);
   const [showJobSeekerModal, setShowJobSeekerModal] = useState(false);
 
@@ -420,7 +422,11 @@ export default function EmployerDashboard() {
                                 <Button 
                                   variant="outline" 
                                   size="sm"
-                                  onClick={() => setLocation(`/employer/jobs/${job.id}/applications`)}
+                                  onClick={() => {
+                                    setSelectedJobForApplications(job);
+                                    setApplicationStatusFilter("all");
+                                    setShowApplicationsModal(true);
+                                  }}
                                 >
                                   <Users className="w-4 h-4 mr-1" />
                                   Applications ({jobApplications.length})
@@ -502,7 +508,69 @@ export default function EmployerDashboard() {
           </div>
         </div>
 
-
+        {/* Applications Details Modal */}
+        <Dialog open={showApplicationsModal} onOpenChange={setShowApplicationsModal}>
+          <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Applications for "{selectedJobForApplications?.title}"</DialogTitle>
+              <DialogDescription>
+                Review and manage applications for this position
+              </DialogDescription>
+            </DialogHeader>
+            
+            {selectedJobForApplications && (
+              <div className="space-y-4">
+                <Card>
+                  <CardContent className="p-6">
+                    <div className="space-y-4">
+                      <div>
+                        <h3 className="text-lg font-semibold text-gray-900 mb-2">{selectedJobForApplications.title}</h3>
+                        <div className="flex items-center space-x-4 text-sm text-gray-600">
+                          <span className="flex items-center">
+                            <MapPin className="w-4 h-4 mr-1" />
+                            {selectedJobForApplications.location}
+                          </span>
+                          <span className="flex items-center">
+                            <Building className="w-4 h-4 mr-1" />
+                            {selectedJobForApplications.type}
+                          </span>
+                          <span className="flex items-center">
+                            <Calendar className="w-4 h-4 mr-1" />
+                            {formatRelativeTime(selectedJobForApplications.createdAt!)}
+                          </span>
+                        </div>
+                      </div>
+                      
+                      <div>
+                        <h4 className="font-medium text-gray-900 mb-2">Job Description</h4>
+                        <p className="text-gray-700">{selectedJobForApplications.description}</p>
+                      </div>
+                      
+                      {selectedJobForApplications.skills && selectedJobForApplications.skills.length > 0 && (
+                        <div>
+                          <h4 className="font-medium text-gray-900 mb-2">Required Skills</h4>
+                          <div className="flex flex-wrap gap-2">
+                            {selectedJobForApplications.skills.map((skill) => (
+                              <Badge key={skill} variant="outline" className="px-3 py-1 bg-blue-50 text-blue-700 border-blue-200">
+                                {skill}
+                              </Badge>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            )}
+            
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setShowApplicationsModal(false)}>
+                Close
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
 
         {/* Delete Confirmation Dialog */}
         <Dialog open={!!jobToDelete} onOpenChange={() => setJobToDelete(null)}>
