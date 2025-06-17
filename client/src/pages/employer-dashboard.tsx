@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/components/auth-provider";
 import { Link, useLocation } from "wouter";
@@ -75,13 +75,17 @@ export default function EmployerDashboard() {
     queryKey: ["/api/employer/jobs"],
   });
 
-  const { data: allApplications = [] } = useQuery<Application[]>({
-    queryKey: ["/api/applications/all"],
-    queryFn: async () => {
-      // Get applications for all employer's jobs
-      const applications: Application[] = [];
-      for (const job of jobs) {
-        try {
+  // For stats calculation, we'll get a simple count without infinite loops
+  const [allApplications, setAllApplications] = useState<Application[]>([]);
+
+  // Fetch applications for stats when jobs change
+  useEffect(() => {
+    if (jobs.length === 0) return;
+    
+    const fetchApplications = async () => {
+      try {
+        const applications: Application[] = [];
+        for (const job of jobs) {
           const response = await fetch(`/api/applications/job/${job.id}`, {
             headers: {
               Authorization: `Bearer ${localStorage.getItem("token")}`,
@@ -89,16 +93,17 @@ export default function EmployerDashboard() {
           });
           if (response.ok) {
             const jobApplications = await response.json();
-            applications.push(...jobApplications.map((app: Application) => ({ ...app, jobId: job.id })));
+            applications.push(...jobApplications);
           }
-        } catch (error) {
-          console.error(`Failed to fetch applications for job ${job.id}:`, error);
         }
+        setAllApplications(applications);
+      } catch (error) {
+        console.error('Failed to fetch applications:', error);
       }
-      return applications;
-    },
-    enabled: jobs.length > 0,
-  });
+    };
+
+    fetchApplications();
+  }, [jobs]);
 
   const deleteJobMutation = useMutation({
     mutationFn: async (jobId: number) => {
