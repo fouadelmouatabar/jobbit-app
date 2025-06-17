@@ -74,7 +74,7 @@ export function JobCard({ job, onBookmark, isBookmarked = false, hasApplied = fa
                 </h3>
               </Link>
               {canViewCompanyProfile && job.employerId ? (
-                <Link href={`/company/${job.employerId}`}>
+                <Link href={`/profile/${job.employerId}`}>
                   <p className="text-gray-600 hover:text-blue-600 hover:underline cursor-pointer transition-colors">
                     {job.company}
                   </p>

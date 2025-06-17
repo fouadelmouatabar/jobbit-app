@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { JobSeekerProfileModal } from "@/components/job-seeker-profile-modal";
 import {
   Dialog,
   DialogContent,
@@ -64,8 +63,6 @@ export default function EmployerDashboard() {
   const [selectedJobForApplications, setSelectedJobForApplications] = useState<Job | null>(null);
   const [showApplicationsModal, setShowApplicationsModal] = useState(false);
   const [applicationStatusFilter, setApplicationStatusFilter] = useState("all");
-  const [selectedJobSeekerId, setSelectedJobSeekerId] = useState<number | null>(null);
-  const [showJobSeekerModal, setShowJobSeekerModal] = useState(false);
 
   // Redirect if not authenticated or not an employer
   if (!user || user.role !== "employer") {
@@ -209,32 +206,6 @@ export default function EmployerDashboard() {
 
   const handleUpdateApplicationStatus = (applicationId: number, status: string) => {
     updateApplicationMutation.mutate({ applicationId, status });
-  };
-
-  const handleViewJobSeekerProfile = (userId: number) => {
-    console.log('Opening job seeker profile for userId:', userId);
-    setSelectedJobSeekerId(userId);
-    setShowJobSeekerModal(true);
-  };
-
-  const handleStartConversation = async (userId: number) => {
-    try {
-      // Create or get existing conversation with the job seeker
-      const response = await apiRequest("POST", "/api/conversations", {
-        otherUserId: userId,
-      });
-      setLocation("/messages");
-      toast({
-        title: "Conversation started",
-        description: "Redirecting to messages...",
-      });
-    } catch (error: any) {
-      toast({
-        title: "Error",
-        description: "Failed to start conversation. Please try again.",
-        variant: "destructive",
-      });
-    }
   };
 
   const handleContactJobSeeker = async (application: Application) => {
@@ -419,6 +390,13 @@ export default function EmployerDashboard() {
                               <p className="text-gray-700 mb-4 line-clamp-2">{job.description}</p>
                               
                               <div className="flex items-center space-x-4 mb-4">
+                                <Link href={`/jobs/${job.id}`}>
+                                  <Button variant="outline" size="sm">
+                                    <Eye className="w-4 h-4 mr-1" />
+                                    View Job
+                                  </Button>
+                                </Link>
+                                
                                 <Button 
                                   variant="outline" 
                                   size="sm"
@@ -429,13 +407,81 @@ export default function EmployerDashboard() {
                                   }}
                                 >
                                   <Users className="w-4 h-4 mr-1" />
-                                  Applications ({jobApplications.length})
+                                  View Applications ({jobApplications.length})
                                 </Button>
 
 
                               </div>
 
+                              {/* Recent Applications */}
+                              {jobApplications.length > 0 && (
+                                <div className="mt-4 pt-4 border-t border-gray-200">
+                                  <h5 className="text-sm font-medium text-gray-900 mb-2">Recent Applications</h5>
+                                  <div className="space-y-2">
+                                    {jobApplications.slice(0, 3).map((application) => (
+                                      <div key={application.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                        <div className="flex items-center space-x-3">
+                                          <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+                                            <Users className="w-4 h-4 text-white" />
+                                          </div>
+                                          <div>
+                                            <Link href={`/profile/${application.userId}`}>
+                                              <p className="text-sm font-medium text-gray-900 hover:text-blue-600 hover:underline cursor-pointer transition-colors">
+                                                {application.firstName} {application.lastName}
+                                              </p>
+                                            </Link>
+                                            <p className="text-xs text-gray-600">{application.email}</p>
+                                          </div>
+                                        </div>
+                                        <div className="flex items-center space-x-2">
+                                          {application.cvUrl && (
+                                            <Button
+                                              variant="outline"
+                                              size="sm"
+                                              onClick={() => {
+                                                const link = document.createElement('a');
+                                                link.href = application.cvUrl!;
+                                                link.download = `${application.firstName}_${application.lastName}_CV.pdf`;
+                                                link.click();
+                                              }}
+                                            >
+                                              <FileText className="w-4 h-4 mr-1" />
+                                              CV
+                                            </Button>
+                                          )}
+                                          <Badge className={getStatusColor(application.status!)}>
+                                            {application.status}
+                                          </Badge>
+                                          {application.status === "pending" && (
+                                            <DropdownMenu>
+                                              <DropdownMenuTrigger asChild>
+                                                <Button variant="ghost" size="sm">
+                                                  <MoreVertical className="w-4 h-4" />
+                                                </Button>
+                                              </DropdownMenuTrigger>
+                                              <DropdownMenuContent align="end">
 
+                                                <DropdownMenuItem
+                                                  onClick={() => handleUpdateApplicationStatus(application.id, "accepted")}
+                                                >
+                                                  <UserCheck className="w-4 h-4 mr-2" />
+                                                  Accept
+                                                </DropdownMenuItem>
+                                                <DropdownMenuItem
+                                                  onClick={() => handleUpdateApplicationStatus(application.id, "rejected")}
+                                                >
+                                                  <UserX className="w-4 h-4 mr-2" />
+                                                  Reject
+                                                </DropdownMenuItem>
+                                              </DropdownMenuContent>
+                                            </DropdownMenu>
+                                          )}
+                                        </div>
+                                      </div>
+                                    ))}
+                                  </div>
+                                </div>
+                              )}
                             </div>
                             
                             <div className="ml-6 text-right">
@@ -536,6 +582,7 @@ export default function EmployerDashboard() {
                   >
                     Pending
                   </Button>
+
                   <Button
                     variant={applicationStatusFilter === "accepted" ? "default" : "outline"}
                     size="sm"
@@ -570,14 +617,13 @@ export default function EmployerDashboard() {
                                     <Users className="w-6 h-6 text-white" />
                                   </div>
                                   <div>
-                                    <Button
-                                      variant="ghost"
-                                      className="p-0 h-auto text-lg font-semibold text-gray-900 hover:text-blue-600 hover:underline cursor-pointer transition-colors"
-                                      onClick={() => handleViewJobSeekerProfile(application.userId)}
-                                    >
-                                      {application.firstName} {application.lastName}
-                                    </Button>
-                                    <p className="text-sm text-gray-500">Click name to view contact details</p>
+                                    <Link href={`/profile/${application.userId}`}>
+                                      <h4 className="text-lg font-semibold text-gray-900 hover:text-blue-600 hover:underline cursor-pointer transition-colors">
+                                        {application.firstName} {application.lastName}
+                                      </h4>
+                                    </Link>
+                                    <p className="text-gray-600">{application.email}</p>
+                                    <p className="text-sm text-gray-500">{application.phone}</p>
                                   </div>
                                 </div>
                                 
@@ -724,14 +770,6 @@ export default function EmployerDashboard() {
             </DialogFooter>
           </DialogContent>
         </Dialog>
-
-        {/* Job Seeker Profile Modal */}
-        <JobSeekerProfileModal
-          userId={selectedJobSeekerId}
-          isOpen={showJobSeekerModal}
-          onClose={() => setShowJobSeekerModal(false)}
-          onStartConversation={handleStartConversation}
-        />
       </div>
     </div>
   );
