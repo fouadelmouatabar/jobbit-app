@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { JobSeekerProfileModal } from "@/components/job-seeker-profile-modal";
 import {
   Dialog,
   DialogContent,
@@ -16,7 +15,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import {
   DropdownMenu,
@@ -27,7 +25,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
 import { 
-  Plus, 
   Briefcase, 
   Users, 
   Clock, 
@@ -38,15 +35,10 @@ import {
   MoreVertical,
   Building,
   Calendar,
-  UserCheck,
-  UserX,
   TrendingUp,
   FileText,
-  CheckCircle,
-  XCircle,
   ToggleLeft,
   ToggleRight,
-  MessageCircle
 } from "lucide-react";
 import { formatSalary, formatRelativeTime } from "@/lib/constants";
 
@@ -61,8 +53,6 @@ export default function EmployerDashboard() {
   const queryClient = useQueryClient();
   const [selectedTab, setSelectedTab] = useState("all");
   const [jobToDelete, setJobToDelete] = useState<Job | null>(null);
-  const [selectedJobSeekerId, setSelectedJobSeekerId] = useState<number | null>(null);
-  const [showJobSeekerModal, setShowJobSeekerModal] = useState(false);
 
   // Redirect if not authenticated or not an employer
   if (!user || user.role !== "employer") {
@@ -99,99 +89,66 @@ export default function EmployerDashboard() {
     enabled: jobs.length > 0,
   });
 
+  // Job actions mutations
+  const toggleJobMutation = useMutation({
+    mutationFn: async ({ jobId, isActive }: { jobId: number; isActive: boolean }) => {
+      return apiRequest("PUT", `/api/jobs/${jobId}`, { isActive });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/employer/jobs"] });
+      toast({
+        title: "Job updated",
+        description: "Job status has been updated successfully",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to update job status",
+        variant: "destructive",
+      });
+    },
+  });
+
   const deleteJobMutation = useMutation({
     mutationFn: async (jobId: number) => {
-      await apiRequest("DELETE", `/api/jobs/${jobId}`);
+      return apiRequest("DELETE", `/api/jobs/${jobId}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/employer/jobs"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/applications/all"] });
+      setJobToDelete(null);
       toast({
         title: "Job deleted",
-        description: "The job posting has been successfully deleted.",
+        description: "Job posting has been deleted successfully",
       });
-      setJobToDelete(null);
     },
     onError: (error: any) => {
       toast({
-        title: "Failed to delete job",
-        description: error.message || "An error occurred while deleting the job.",
+        title: "Error", 
+        description: error.message || "Failed to delete job",
         variant: "destructive",
       });
     },
   });
 
-  const updateApplicationMutation = useMutation({
-    mutationFn: async ({ applicationId, status }: { applicationId: number; status: string }) => {
-      await apiRequest("PUT", `/api/applications/${applicationId}`, { status });
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/applications/all"] });
-      toast({
-        title: "Application updated",
-        description: "The application status has been updated.",
-      });
-    },
-    onError: (error: any) => {
-      toast({
-        title: "Failed to update application",
-        description: error.message || "An error occurred while updating the application.",
-        variant: "destructive",
-      });
-    },
-  });
-
-  const toggleJobStatusMutation = useMutation({
-    mutationFn: async ({ jobId, isActive }: { jobId: number; isActive: boolean }) => {
-      await apiRequest("PUT", `/api/jobs/${jobId}`, { isActive });
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/employer/jobs"] });
-      toast({
-        title: "Job status updated",
-        description: "The job posting status has been updated.",
-      });
-    },
-    onError: (error: any) => {
-      toast({
-        title: "Failed to update job status",
-        description: error.message || "An error occurred while updating the job status.",
-        variant: "destructive",
-      });
-    },
-  });
-
-  const filteredJobs = jobs.filter(job => {
-    switch (selectedTab) {
-      case "active":
-        return job.isActive;
-      case "inactive":
-        return !job.isActive;
-      default:
-        return true;
-    }
-  });
-
+  // Calculate stats
   const stats = {
     activeJobs: jobs.filter(job => job.isActive).length,
     totalApplications: allApplications.length,
-    pendingApplications: allApplications.filter(app => app.status === "pending").length,
+    pendingApplications: allApplications.filter(app => app.status === "pending" || !app.status).length,
     acceptedApplications: allApplications.filter(app => app.status === "accepted").length,
   };
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "pending":
-        return "bg-yellow-100 text-yellow-800";
-      case "reviewed":
-        return "bg-blue-100 text-blue-800";
-      case "accepted":
-        return "bg-green-100 text-green-800";
-      case "rejected":
-        return "bg-red-100 text-red-800";
-      default:
-        return "bg-gray-100 text-gray-800";
-    }
+  // Filter jobs based on selected tab
+  const filteredJobs = jobs.filter(job => {
+    if (selectedTab === "all") return true;
+    if (selectedTab === "active") return job.isActive;
+    if (selectedTab === "inactive") return !job.isActive;
+    return true;
+  });
+
+  const handleToggleJob = (job: Job) => {
+    toggleJobMutation.mutate({ jobId: job.id, isActive: !job.isActive });
   };
 
   const handleDeleteJob = (job: Job) => {
@@ -201,62 +158,6 @@ export default function EmployerDashboard() {
   const confirmDeleteJob = () => {
     if (jobToDelete) {
       deleteJobMutation.mutate(jobToDelete.id);
-    }
-  };
-
-  const handleUpdateApplicationStatus = (applicationId: number, status: string) => {
-    updateApplicationMutation.mutate({ applicationId, status });
-  };
-
-  const handleViewJobSeekerProfile = (userId: number) => {
-    console.log('Opening job seeker profile for userId:', userId);
-    setSelectedJobSeekerId(userId);
-    setShowJobSeekerModal(true);
-  };
-
-  const handleStartConversation = async (userId: number) => {
-    try {
-      // Create or get existing conversation with the job seeker
-      const response = await apiRequest("POST", "/api/conversations", {
-        otherUserId: userId,
-      });
-      setLocation("/messages");
-      toast({
-        title: "Conversation started",
-        description: "Redirecting to messages...",
-      });
-    } catch (error: any) {
-      toast({
-        title: "Error",
-        description: "Failed to start conversation. Please try again.",
-        variant: "destructive",
-      });
-    }
-  };
-
-  const handleContactJobSeeker = async (application: Application) => {
-    try {
-      // Create or get existing conversation with the job seeker
-      const response = await apiRequest("POST", "/api/conversations", {
-        otherUserId: application.userId,
-        jobId: application.jobId,
-      });
-      
-      const conversation = await response.json();
-      
-      // Navigate to messages page with the conversation
-      setLocation(`/messages?conversation=${conversation.id}`);
-      
-      toast({
-        title: "Opening conversation",
-        description: `Starting conversation with ${application.firstName} ${application.lastName}`,
-      });
-    } catch (error: any) {
-      toast({
-        title: "Failed to start conversation",
-        description: error.message || "Unable to create conversation with the job seeker.",
-        variant: "destructive",
-      });
     }
   };
 
@@ -400,21 +301,20 @@ export default function EmployerDashboard() {
                                   {job.location}
                                 </span>
                                 <span className="flex items-center">
-                                  <Calendar className="w-4 h-4 mr-1" />
-                                  Posted {formatRelativeTime(job.createdAt!)}
+                                  <Building className="w-4 h-4 mr-1" />
+                                  {job.type}
                                 </span>
                                 <span className="flex items-center">
-                                  <Users className="w-4 h-4 mr-1" />
-                                  {jobApplications.length} Applications
+                                  <Calendar className="w-4 h-4 mr-1" />
+                                  {job.createdAt ? formatRelativeTime(job.createdAt) : "Unknown"}
                                 </span>
+                                {job.averageSalary && (
+                                  <span className="text-primary font-medium">
+                                    {formatSalary(job.averageSalary)}
+                                  </span>
+                                )}
                               </div>
-                              
-                              <div className="text-lg font-semibold mb-3" style={{ color: 'var(--moroccan-red)' }}>
-                                {formatSalary(job.averageSalary)}
-                              </div>
-                              
-                              <p className="text-gray-700 mb-4 line-clamp-2">{job.description}</p>
-                              
+
                               <div className="flex items-center space-x-4 mb-4">
                                 <Link href={`/jobs/${job.id}`}>
                                   <Button variant="outline" size="sm">
@@ -429,8 +329,6 @@ export default function EmployerDashboard() {
                                     View Applications ({jobApplications.length})
                                   </Button>
                                 </Link>
-
-
                               </div>
 
                               {/* Recent Applications */}
@@ -463,90 +361,75 @@ export default function EmployerDashboard() {
                                                 link.click();
                                               }}
                                             >
-                                              <FileText className="w-4 h-4 mr-1" />
+                                              <FileText className="w-3 h-3 mr-1" />
                                               CV
                                             </Button>
                                           )}
-                                          <Badge className={getStatusColor(application.status!)}>
-                                            {application.status}
+                                          <Badge 
+                                            variant="outline" 
+                                            className={
+                                              application.status === "accepted" 
+                                                ? "bg-green-100 text-green-800 border-green-200" 
+                                                : application.status === "rejected"
+                                                  ? "bg-red-100 text-red-800 border-red-200"
+                                                  : "bg-orange-100 text-orange-800 border-orange-200"
+                                            }
+                                          >
+                                            {application.status || "pending"}
                                           </Badge>
-                                          {application.status === "pending" && (
-                                            <DropdownMenu>
-                                              <DropdownMenuTrigger asChild>
-                                                <Button variant="ghost" size="sm">
-                                                  <MoreVertical className="w-4 h-4" />
-                                                </Button>
-                                              </DropdownMenuTrigger>
-                                              <DropdownMenuContent align="end">
-
-                                                <DropdownMenuItem
-                                                  onClick={() => handleUpdateApplicationStatus(application.id, "accepted")}
-                                                >
-                                                  <UserCheck className="w-4 h-4 mr-2" />
-                                                  Accept
-                                                </DropdownMenuItem>
-                                                <DropdownMenuItem
-                                                  onClick={() => handleUpdateApplicationStatus(application.id, "rejected")}
-                                                >
-                                                  <UserX className="w-4 h-4 mr-2" />
-                                                  Reject
-                                                </DropdownMenuItem>
-                                              </DropdownMenuContent>
-                                            </DropdownMenu>
-                                          )}
                                         </div>
                                       </div>
                                     ))}
+                                    {jobApplications.length > 3 && (
+                                      <Link href={`/jobs/${job.id}/applications`}>
+                                        <p className="text-sm text-primary hover:underline cursor-pointer text-center pt-2">
+                                          View all {jobApplications.length} applications →
+                                        </p>
+                                      </Link>
+                                    )}
                                   </div>
                                 </div>
                               )}
                             </div>
-                            
-                            <div className="ml-6 text-right">
-                              <div className="flex items-center justify-end space-x-3">
-                                <DropdownMenu>
-                                  <DropdownMenuTrigger asChild>
-                                    <Button variant="outline" size="sm">
-                                      <MoreVertical className="w-4 h-4" />
-                                    </Button>
-                                  </DropdownMenuTrigger>
-                                  <DropdownMenuContent align="end">
-                                    <DropdownMenuItem
-                                      onClick={() => setLocation(`/employer/edit-job/${job.id}`)}
-                                    >
+
+                            {/* Job Actions */}
+                            <div className="flex items-center space-x-2">
+                              <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                  <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                                    <MoreVertical className="w-4 h-4" />
+                                  </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end">
+                                  <Link href={`/employer/edit-job/${job.id}`}>
+                                    <DropdownMenuItem>
                                       <Edit className="w-4 h-4 mr-2" />
                                       Edit Job
                                     </DropdownMenuItem>
-                                    <DropdownMenuItem
-                                      onClick={() => toggleJobStatusMutation.mutate({ 
-                                        jobId: job.id, 
-                                        isActive: !job.isActive 
-                                      })}
-                                      disabled={toggleJobStatusMutation.isPending}
-                                    >
-                                      {job.isActive ? (
-                                        <>
-                                          <XCircle className="w-4 h-4 mr-2" />
-                                          Mark as Inactive
-                                        </>
-                                      ) : (
-                                        <>
-                                          <CheckCircle className="w-4 h-4 mr-2" />
-                                          Mark as Active
-                                        </>
-                                      )}
-                                    </DropdownMenuItem>
-                                    <DropdownMenuSeparator />
-                                    <DropdownMenuItem
-                                      onClick={() => handleDeleteJob(job)}
-                                      className="text-red-600 focus:text-red-600"
-                                    >
-                                      <Trash2 className="w-4 h-4 mr-2" />
-                                      Delete Job
-                                    </DropdownMenuItem>
-                                  </DropdownMenuContent>
-                                </DropdownMenu>
-                              </div>
+                                  </Link>
+                                  <DropdownMenuItem onClick={() => handleToggleJob(job)}>
+                                    {job.isActive ? (
+                                      <>
+                                        <ToggleLeft className="w-4 h-4 mr-2" />
+                                        Mark as Inactive
+                                      </>
+                                    ) : (
+                                      <>
+                                        <ToggleRight className="w-4 h-4 mr-2" />
+                                        Mark as Active
+                                      </>
+                                    )}
+                                  </DropdownMenuItem>
+                                  <DropdownMenuSeparator />
+                                  <DropdownMenuItem 
+                                    onClick={() => handleDeleteJob(job)}
+                                    className="text-red-600 hover:text-red-800"
+                                  >
+                                    <Trash2 className="w-4 h-4 mr-2" />
+                                    Delete Job
+                                  </DropdownMenuItem>
+                                </DropdownMenuContent>
+                              </DropdownMenu>
                             </div>
                           </div>
                         </div>
@@ -555,217 +438,33 @@ export default function EmployerDashboard() {
                   </div>
                 ) : (
                   <div className="text-center py-12">
-                    <Building className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                    <Briefcase className="w-12 h-12 text-gray-400 mx-auto mb-4" />
                     <h3 className="text-lg font-medium text-gray-900 mb-2">
-                      {selectedTab === "all" ? "No job postings" : `No ${selectedTab} jobs`}
-                    </h3>
-                    <p className="text-gray-600 mb-4">
                       {selectedTab === "all" 
-                        ? "You haven't posted any jobs yet. Create your first job posting to start hiring." 
-                        : `You don't have any ${selectedTab} jobs at the moment.`}
+                        ? "No job postings yet" 
+                        : `No ${selectedTab} jobs found`
+                      }
+                    </h3>
+                    <p className="text-gray-600 mb-6">
+                      {selectedTab === "all" 
+                        ? "Create your first job posting to start hiring talented candidates." 
+                        : `You don't have any ${selectedTab} job postings at the moment.`
+                      }
                     </p>
-
+                    {selectedTab === "all" && (
+                      <Link href="/employer/post-job">
+                        <Button>
+                          <Briefcase className="w-4 h-4 mr-2" />
+                          Post Your First Job
+                        </Button>
+                      </Link>
+                    )}
                   </div>
                 )}
               </CardContent>
             </Card>
           </div>
         </div>
-
-        {/* Applications Details Modal */}
-        <Dialog open={showApplicationsModal} onOpenChange={setShowApplicationsModal}>
-          <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle>Applications for "{selectedJobForApplications?.title}"</DialogTitle>
-              <DialogDescription>
-                Review and manage applications for this position
-              </DialogDescription>
-            </DialogHeader>
-            
-            {selectedJobForApplications && (
-              <div className="space-y-4">
-                {/* Application Status Filters */}
-                <div className="flex space-x-2 mb-4">
-                  <Button
-                    variant={applicationStatusFilter === "all" ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setApplicationStatusFilter("all")}
-                  >
-                    All
-                  </Button>
-                  <Button
-                    variant={applicationStatusFilter === "pending" ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setApplicationStatusFilter("pending")}
-                  >
-                    Pending
-                  </Button>
-
-                  <Button
-                    variant={applicationStatusFilter === "accepted" ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setApplicationStatusFilter("accepted")}
-                  >
-                    Accepted
-                  </Button>
-                  <Button
-                    variant={applicationStatusFilter === "rejected" ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setApplicationStatusFilter("rejected")}
-                  >
-                    Rejected
-                  </Button>
-                </div>
-                
-                {allApplications
-                  .filter(app => app.jobId === selectedJobForApplications.id)
-                  .filter(app => applicationStatusFilter === "all" || (app.status || "pending") === applicationStatusFilter)
-                  .length > 0 ? (
-                  <div className="space-y-4">
-                    {allApplications
-                      .filter(app => app.jobId === selectedJobForApplications.id)
-                      .filter(app => applicationStatusFilter === "all" || (app.status || "pending") === applicationStatusFilter)
-                      .map((application) => (
-                        <Card key={application.id} className="border">
-                          <CardContent className="p-6">
-                            <div className="flex items-start justify-between mb-4">
-                              <div className="flex-1">
-                                <div className="flex items-center space-x-4 mb-4">
-                                  <div className="w-12 h-12 bg-primary rounded-full flex items-center justify-center">
-                                    <Users className="w-6 h-6 text-white" />
-                                  </div>
-                                  <div>
-                                    <Button
-                                      variant="ghost"
-                                      className="p-0 h-auto text-lg font-semibold text-gray-900 hover:text-blue-600 hover:underline cursor-pointer transition-colors"
-                                      onClick={() => handleViewJobSeekerProfile(application.userId)}
-                                    >
-                                      {application.firstName} {application.lastName}
-                                    </Button>
-                                    <p className="text-gray-600">{application.email}</p>
-                                    <p className="text-sm text-gray-500">{application.phone}</p>
-                                  </div>
-                                </div>
-                                
-                                {application.coverLetter && (
-                                  <div className="mb-4">
-                                    <h5 className="font-medium text-gray-900 mb-2">Cover Letter</h5>
-                                    <p className="text-gray-700 bg-gray-50 p-3 rounded-lg">
-                                      {application.coverLetter}
-                                    </p>
-                                  </div>
-                                )}
-                                
-                                {application.portfolioUrl && (
-                                  <div className="mb-4">
-                                    <h5 className="font-medium text-gray-900 mb-2">Portfolio</h5>
-                                    <a 
-                                      href={application.portfolioUrl} 
-                                      target="_blank" 
-                                      rel="noopener noreferrer"
-                                      className="text-blue-600 hover:text-blue-800 underline"
-                                    >
-                                      {application.portfolioUrl}
-                                    </a>
-                                  </div>
-                                )}
-                              </div>
-                              
-                              <div className="flex flex-col items-end space-y-2">
-                                <div className="flex items-center space-x-2">
-                                  <Badge className={getStatusColor(application.status || "pending")}>
-                                    {application.status || "pending"}
-                                  </Badge>
-                                  
-                                  <DropdownMenu>
-                                    <DropdownMenuTrigger asChild>
-                                      <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-                                        <MoreVertical className="w-4 h-4" />
-                                      </Button>
-                                    </DropdownMenuTrigger>
-                                    <DropdownMenuContent align="end">
-                                      {application.status !== "pending" && (
-                                        <DropdownMenuItem
-                                          onClick={() => handleUpdateApplicationStatus(application.id, "pending")}
-                                        >
-                                          <Clock className="w-4 h-4 mr-2" />
-                                          Mark as Pending
-                                        </DropdownMenuItem>
-                                      )}
-
-                                      {application.status !== "accepted" && (
-                                        <DropdownMenuItem
-                                          onClick={() => handleUpdateApplicationStatus(application.id, "accepted")}
-                                        >
-                                          <CheckCircle className="w-4 h-4 mr-2" />
-                                          Accept Application
-                                        </DropdownMenuItem>
-                                      )}
-                                      {application.status !== "rejected" && (
-                                        <DropdownMenuItem
-                                          onClick={() => handleUpdateApplicationStatus(application.id, "rejected")}
-                                        >
-                                          <XCircle className="w-4 h-4 mr-2" />
-                                          Reject Application
-                                        </DropdownMenuItem>
-                                      )}
-                                    </DropdownMenuContent>
-                                  </DropdownMenu>
-                                </div>
-                                
-                                <p className="text-sm text-gray-500">
-                                  Applied {application.createdAt ? formatRelativeTime(application.createdAt) : "Unknown"}
-                                </p>
-                              </div>
-                            </div>
-                            
-                            {/* Action buttons at the bottom left */}
-                            <div className="flex justify-start space-x-2 pt-4">
-                              {application.cvUrl && (
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() => {
-                                    const link = document.createElement('a');
-                                    link.href = application.cvUrl!;
-                                    link.download = `${application.firstName}_${application.lastName}_CV.pdf`;
-                                    link.click();
-                                  }}
-                                >
-                                  <FileText className="w-4 h-4 mr-1" />
-                                  Download CV
-                                </Button>
-                              )}
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => handleContactJobSeeker(application)}
-                              >
-                                <MessageCircle className="w-4 h-4 mr-1" />
-                                Contact
-                              </Button>
-                            </div>
-                          </CardContent>
-                        </Card>
-                      ))}
-                  </div>
-                ) : (
-                  <div className="text-center py-8">
-                    <Users className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-                    <h3 className="text-lg font-medium text-gray-900 mb-2">No applications yet</h3>
-                    <p className="text-gray-600">This job hasn't received any applications yet.</p>
-                  </div>
-                )}
-              </div>
-            )}
-            
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setShowApplicationsModal(false)}>
-                Close
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
 
         {/* Delete Confirmation Dialog */}
         <Dialog open={!!jobToDelete} onOpenChange={() => setJobToDelete(null)}>
@@ -790,14 +489,6 @@ export default function EmployerDashboard() {
             </DialogFooter>
           </DialogContent>
         </Dialog>
-
-        {/* Job Seeker Profile Modal */}
-        <JobSeekerProfileModal
-          userId={selectedJobSeekerId}
-          isOpen={showJobSeekerModal}
-          onClose={() => setShowJobSeekerModal(false)}
-          onStartConversation={handleStartConversation}
-        />
       </div>
     </div>
   );
