@@ -23,7 +23,6 @@ const applicationSchema = z.object({
   email: z.string().email("Invalid email address"),
   phone: z.string().min(10, "Phone number must be at least 10 characters"),
   coverLetter: z.string().optional(),
-  portfolioUrl: z.string().url("Invalid URL").optional().or(z.literal("")),
   cvUrl: z.string().optional(),
   agreeToTerms: z.boolean().refine(val => val === true, "You must agree to the terms"),
 });
@@ -58,7 +57,6 @@ export default function ApplyJob() {
       email: user?.email || "",
       phone: user?.phone || "",
       coverLetter: "",
-      portfolioUrl: "",
       cvUrl: "",
       agreeToTerms: false,
     },
@@ -294,39 +292,6 @@ export default function ApplyJob() {
               </div>
 
               <div>
-                <Label htmlFor="coverLetter">Cover Letter</Label>
-                <Textarea
-                  id="coverLetter"
-                  {...form.register("coverLetter")}
-                  className="mt-1"
-                  rows={6}
-                  placeholder="Tell us why you're interested in this position and how your skills match our requirements..."
-                />
-                <p className="text-sm text-gray-500 mt-1">
-                  Optional: Explain why you're the perfect fit for this role
-                </p>
-              </div>
-
-              <div>
-                <Label htmlFor="portfolioUrl">Portfolio/LinkedIn URL</Label>
-                <Input
-                  id="portfolioUrl"
-                  type="url"
-                  {...form.register("portfolioUrl")}
-                  className="mt-1"
-                  placeholder="https://..."
-                />
-                {form.formState.errors.portfolioUrl && (
-                  <p className="text-sm text-red-600 mt-1">
-                    {form.formState.errors.portfolioUrl.message}
-                  </p>
-                )}
-                <p className="text-sm text-gray-500 mt-1">
-                  Optional: Share your portfolio, LinkedIn profile, or personal website
-                </p>
-              </div>
-
-              <div>
                 <Label htmlFor="cv">CV/Resume *</Label>
                 <div className="mt-1">
                   <div className="flex items-center justify-center w-full">
@@ -362,6 +327,20 @@ export default function ApplyJob() {
                 </div>
                 <p className="text-sm text-gray-500 mt-1">
                   Upload your CV or resume in PDF or Word format
+                </p>
+              </div>
+
+              <div>
+                <Label htmlFor="coverLetter">Cover Letter</Label>
+                <Textarea
+                  id="coverLetter"
+                  {...form.register("coverLetter")}
+                  className="mt-1"
+                  rows={6}
+                  placeholder="Tell us why you're interested in this position and how your skills match our requirements..."
+                />
+                <p className="text-sm text-gray-500 mt-1">
+                  Optional: Explain why you're the perfect fit for this role
                 </p>
               </div>
 

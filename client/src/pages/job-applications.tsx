@@ -419,19 +419,7 @@ export default function JobApplications() {
                         </div>
                       )}
                       
-                      {application.portfolioUrl && (
-                        <div className="mb-4">
-                          <h5 className="font-medium text-gray-900 mb-2">Portfolio</h5>
-                          <a 
-                            href={application.portfolioUrl} 
-                            target="_blank" 
-                            rel="noopener noreferrer"
-                            className="text-blue-600 hover:text-blue-800 underline"
-                          >
-                            {application.portfolioUrl}
-                          </a>
-                        </div>
-                      )}
+
 
                     </div>
                   </div>

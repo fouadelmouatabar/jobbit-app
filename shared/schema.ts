@@ -45,7 +45,6 @@ export const applications = pgTable("applications", {
   email: text("email").notNull(),
   phone: text("phone").notNull(),
   coverLetter: text("cover_letter"),
-  portfolioUrl: text("portfolio_url"),
   cvUrl: text("cv_url"),
   status: text("status").default("pending"), // 'pending', 'reviewed', 'accepted', 'rejected'
   createdAt: timestamp("created_at").defaultNow(),
