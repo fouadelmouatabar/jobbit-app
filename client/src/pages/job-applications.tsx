@@ -312,56 +312,33 @@ export default function JobApplications() {
                 <CardContent className="p-6">
                   <div className="flex items-start justify-between mb-4">
                     <div className="flex-1">
-                      <div className="flex items-center space-x-4 mb-4">
-                        <div className="w-12 h-12 bg-primary rounded-full flex items-center justify-center">
-                          <Users className="w-6 h-6 text-white" />
-                        </div>
-                        <div>
-                          <div className="flex items-center space-x-3">
-                            <Button
-                              variant="ghost"
-                              className="p-0 h-auto text-lg font-semibold text-gray-900 hover:text-blue-600 hover:underline cursor-pointer transition-colors"
-                              onClick={() => handleViewJobSeekerProfile(application.userId)}
-                            >
-                              {application.firstName} {application.lastName}
-                            </Button>
-                            <Badge className={getStatusColor(application.status || "pending")}>
-                              <div className="flex items-center">
-                                {getStatusIcon(application.status || "pending")}
-                                <span className="ml-1 capitalize">{application.status || "pending"}</span>
-                              </div>
-                            </Badge>
+                      <div className="flex items-center justify-between mb-4">
+                        <div className="flex items-center space-x-4">
+                          <div className="w-12 h-12 bg-primary rounded-full flex items-center justify-center">
+                            <Users className="w-6 h-6 text-white" />
                           </div>
-                          <p className="text-sm text-gray-500">
-                            Applied {formatRelativeTime(application.createdAt!)}
-                          </p>
+                          <div>
+                            <div className="flex items-center space-x-3">
+                              <Button
+                                variant="ghost"
+                                className="p-0 h-auto text-lg font-semibold text-gray-900 hover:text-blue-600 hover:underline cursor-pointer transition-colors"
+                                onClick={() => handleViewJobSeekerProfile(application.userId)}
+                              >
+                                {application.firstName} {application.lastName}
+                              </Button>
+                              <Badge className={getStatusColor(application.status || "pending")}>
+                                <div className="flex items-center">
+                                  {getStatusIcon(application.status || "pending")}
+                                  <span className="ml-1 capitalize">{application.status || "pending"}</span>
+                                </div>
+                              </Badge>
+                            </div>
+                            <p className="text-sm text-gray-500">
+                              Applied {formatRelativeTime(application.createdAt!)}
+                            </p>
+                          </div>
                         </div>
-                      </div>
-                      
-                      {application.coverLetter && (
-                        <div className="mb-4">
-                          <h5 className="font-medium text-gray-900 mb-2">Cover Letter</h5>
-                          <p className="text-gray-700 bg-gray-50 p-3 rounded-lg">
-                            {application.coverLetter}
-                          </p>
-                        </div>
-                      )}
-                      
-                      {application.portfolioUrl && (
-                        <div className="mb-4">
-                          <h5 className="font-medium text-gray-900 mb-2">Portfolio</h5>
-                          <a 
-                            href={application.portfolioUrl} 
-                            target="_blank" 
-                            rel="noopener noreferrer"
-                            className="text-blue-600 hover:text-blue-800 underline"
-                          >
-                            {application.portfolioUrl}
-                          </a>
-                        </div>
-                      )}
-                      
-                      <div className="flex items-center justify-end">
+                        
                         <div className="flex items-center space-x-2">
                           {application.cvUrl && (
                             <Button
@@ -417,6 +394,30 @@ export default function JobApplications() {
                           </DropdownMenu>
                         </div>
                       </div>
+                      
+                      {application.coverLetter && (
+                        <div className="mb-4">
+                          <h5 className="font-medium text-gray-900 mb-2">Cover Letter</h5>
+                          <p className="text-gray-700 bg-gray-50 p-3 rounded-lg">
+                            {application.coverLetter}
+                          </p>
+                        </div>
+                      )}
+                      
+                      {application.portfolioUrl && (
+                        <div className="mb-4">
+                          <h5 className="font-medium text-gray-900 mb-2">Portfolio</h5>
+                          <a 
+                            href={application.portfolioUrl} 
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            className="text-blue-600 hover:text-blue-800 underline"
+                          >
+                            {application.portfolioUrl}
+                          </a>
+                        </div>
+                      )}
+
                     </div>
                   </div>
                 </CardContent>

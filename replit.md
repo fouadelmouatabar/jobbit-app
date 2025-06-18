@@ -224,6 +224,7 @@ Preferred communication style: Simple, everyday language.
 - June 17, 2025: Restored full applications listing in Applications Modal with status filters, application management, CV downloads, and contact functionality for comprehensive job application review
 - June 17, 2025: Migrated job applications from modal to dedicated page at /employer/jobs/:jobId/applications with comprehensive filtering, application management, and improved user experience for employers reviewing job applications
 - June 17, 2025: Enhanced job applications page layout by moving status badges next to applicant names and showing application dates ("Applied X days ago") instead of contact instruction text for cleaner information display
+- June 18, 2025: Repositioned Download CV and Contact buttons to the top-right of application cards in the job applications page for better accessibility and improved workflow efficiency
 
 ## Changelog
 
