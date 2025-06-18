@@ -13,7 +13,7 @@ import {
   Heart, 
   MapPin, 
   Mail, 
-  Briefcase, 
+  Phone, 
   UserPen,
   Clock,
   CheckCircle,
@@ -317,8 +317,8 @@ export default function JobSeekerDashboard() {
                     <span>{user.email}</span>
                   </div>
                   <div className="flex items-center text-sm text-gray-600">
-                    <Briefcase className="w-4 h-4 mr-3 text-gray-400" />
-                    <span>{user.experience || "Experience not specified"}</span>
+                    <Phone className="w-4 h-4 mr-3 text-gray-400" />
+                    <span>{user.phone || "Phone not specified"}</span>
                   </div>
                 </div>
                 

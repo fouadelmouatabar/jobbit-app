@@ -232,6 +232,7 @@ Preferred communication style: Simple, everyday language.
 - June 18, 2025: Removed "Cover Letter" label from applications page, showing cover letter content directly without section header for cleaner display
 - June 18, 2025: Enhanced messaging functionality to automatically select conversations when redirected from applications page, improving user workflow by directly opening the relevant conversation
 - June 18, 2025: Fixed conversation auto-selection issue by updating all "Message" and "Contact" buttons across company profiles and job seeker dashboard to include conversation ID in URL parameters when redirecting to messages page
+- June 18, 2025: Updated job seeker dashboard profile card to display phone number instead of experience field for more relevant contact information
 
 ## Changelog
 
