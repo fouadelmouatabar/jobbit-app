@@ -247,13 +247,13 @@ export default function JobSeekerDashboard() {
         jobId
       });
     },
-    onSuccess: () => {
+    onSuccess: (conversation: any) => {
       toast({
         title: "Conversation started",
         description: "Redirecting to messages...",
       });
-      // Navigate to messages page
-      setLocation("/messages");
+      // Navigate to messages page with conversation ID
+      setLocation(`/messages?conversation=${conversation.id}`);
     },
     onError: (error: any) => {
       toast({

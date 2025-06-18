@@ -58,7 +58,7 @@ export default function PublicProfile() {
     },
     onSuccess: (conversation: any) => {
       queryClient.invalidateQueries({ queryKey: ["/api/conversations"] });
-      setLocation("/messages");
+      setLocation(`/messages?conversation=${conversation.id}`);
       toast({
         title: "Success",
         description: "Message conversation started",
