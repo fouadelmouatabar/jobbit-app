@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/components/auth-provider";
+import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -49,6 +50,7 @@ export default function Messages() {
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [location] = useLocation();
   const [selectedConversation, setSelectedConversation] = useState<number | null>(null);
   const [messageText, setMessageText] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -116,6 +118,21 @@ export default function Messages() {
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
+
+  // Handle URL parameter for auto-selecting conversation
+  useEffect(() => {
+    const urlParams = new URLSearchParams(location.split('?')[1] || '');
+    const conversationParam = urlParams.get('conversation');
+    
+    if (conversationParam && conversations.length > 0) {
+      const conversationId = parseInt(conversationParam);
+      const conversationExists = conversations.some(conv => conv.id === conversationId);
+      
+      if (conversationExists && selectedConversation !== conversationId) {
+        setSelectedConversation(conversationId);
+      }
+    }
+  }, [location, conversations, selectedConversation]);
 
   // Mark messages as read when conversation is selected
   useEffect(() => {
