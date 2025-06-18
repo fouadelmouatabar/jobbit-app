@@ -191,9 +191,16 @@ export default function JobApplications() {
     }
   };
 
-  const filteredApplications = applications.filter(app => 
-    applicationStatusFilter === "all" || (app.status || "pending") === applicationStatusFilter
-  );
+  const filteredApplications = applications
+    .filter(app => 
+      applicationStatusFilter === "all" || (app.status || "pending") === applicationStatusFilter
+    )
+    .sort((a, b) => {
+      // Sort by creation date (most recent first)
+      const dateA = new Date(a.createdAt || 0).getTime();
+      const dateB = new Date(b.createdAt || 0).getTime();
+      return dateB - dateA;
+    });
 
   if (jobLoading || applicationsLoading) {
     return (
