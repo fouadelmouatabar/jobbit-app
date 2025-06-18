@@ -367,20 +367,24 @@ export default function JobApplications() {
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
-                              <DropdownMenuItem
-                                onClick={() => handleUpdateApplicationStatus(application.id, "accepted")}
-                                disabled={updateApplicationMutation.isPending}
-                              >
-                                <CheckCircle className="w-4 h-4 mr-2 text-green-600" />
-                                Accept Application
-                              </DropdownMenuItem>
-                              <DropdownMenuItem
-                                onClick={() => handleUpdateApplicationStatus(application.id, "rejected")}
-                                disabled={updateApplicationMutation.isPending}
-                              >
-                                <XCircle className="w-4 h-4 mr-2 text-red-600" />
-                                Reject Application
-                              </DropdownMenuItem>
+                              {application.status !== "accepted" && (
+                                <DropdownMenuItem
+                                  onClick={() => handleUpdateApplicationStatus(application.id, "accepted")}
+                                  disabled={updateApplicationMutation.isPending}
+                                >
+                                  <CheckCircle className="w-4 h-4 mr-2 text-green-600" />
+                                  Accept Application
+                                </DropdownMenuItem>
+                              )}
+                              {application.status !== "rejected" && (
+                                <DropdownMenuItem
+                                  onClick={() => handleUpdateApplicationStatus(application.id, "rejected")}
+                                  disabled={updateApplicationMutation.isPending}
+                                >
+                                  <XCircle className="w-4 h-4 mr-2 text-red-600" />
+                                  Reject Application
+                                </DropdownMenuItem>
+                              )}
                               {application.status !== "pending" && (
                                 <DropdownMenuItem
                                   onClick={() => handleUpdateApplicationStatus(application.id, "pending")}
