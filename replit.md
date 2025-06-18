@@ -229,6 +229,7 @@ Preferred communication style: Simple, everyday language.
 - June 18, 2025: Added chronological sorting to job applications page, displaying most recently applied applications first with stable order that persists after status changes
 - June 18, 2025: Made job title clickable in applications page header, enabling direct navigation to job details page for quick reference
 - June 18, 2025: Removed Portfolio/LinkedIn URL field from job application form and database schema, reordered form fields so Cover Letter section appears after Resume upload for improved user flow
+- June 18, 2025: Removed "Cover Letter" label from applications page, showing cover letter content directly without section header for cleaner display
 
 ## Changelog
 

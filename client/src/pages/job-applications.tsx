@@ -412,7 +412,6 @@ export default function JobApplications() {
                       
                       {application.coverLetter && (
                         <div className="mb-4">
-                          <h5 className="font-medium text-gray-900 mb-2">Cover Letter</h5>
                           <p className="text-gray-700 bg-gray-50 p-3 rounded-lg">
                             {application.coverLetter}
                           </p>
