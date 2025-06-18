@@ -310,7 +310,7 @@ export default function JobApplications() {
             {filteredApplications.map((application) => (
               <Card key={application.id} className="shadow-sm">
                 <CardContent className="p-6">
-                  <div className="flex items-start justify-between mb-4">
+                  <div className="flex items-start justify-between">
                     <div className="flex-1">
                       <div className="flex items-center justify-between mb-4">
                         <div className="flex items-center space-x-4">
