@@ -227,6 +227,7 @@ Preferred communication style: Simple, everyday language.
 - June 18, 2025: Repositioned Download CV and Contact buttons to the top-right of application cards in the job applications page for better accessibility and improved workflow efficiency
 - June 18, 2025: Improved status management dropdown in job applications page by hiding redundant options - "Accept Application" is hidden for accepted applications and "Reject Application" is hidden for rejected applications
 - June 18, 2025: Added chronological sorting to job applications page, displaying most recently applied applications first with stable order that persists after status changes
+- June 18, 2025: Made job title clickable in applications page header, enabling direct navigation to job details page for quick reference
 
 ## Changelog
 

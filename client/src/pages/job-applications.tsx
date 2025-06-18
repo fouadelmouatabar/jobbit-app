@@ -246,7 +246,11 @@ export default function JobApplications() {
           <CardHeader>
             <div className="flex items-start justify-between">
               <div>
-                <CardTitle className="text-2xl mb-2">{job.title}</CardTitle>
+                <Link href={`/jobs/${job.id}`}>
+                  <CardTitle className="text-2xl mb-2 hover:text-blue-600 cursor-pointer transition-colors">
+                    {job.title}
+                  </CardTitle>
+                </Link>
                 <div className="flex items-center space-x-6 text-sm text-gray-600">
                   <span className="flex items-center">
                     <MapPin className="w-4 h-4 mr-1" />
