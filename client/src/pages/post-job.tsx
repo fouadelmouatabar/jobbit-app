@@ -66,7 +66,7 @@ export default function PostJob() {
   });
 
   // Fetch existing job data if editing
-  const { data: existingJob } = useQuery({
+  const { data: existingJob, isLoading: loadingJob, error: jobError } = useQuery({
     queryKey: ["/api/jobs", jobId],
     enabled: isEditing && !!jobId,
   });
@@ -94,6 +94,36 @@ export default function PostJob() {
   if (!isAuthenticated || user?.role !== "employer") {
     setLocation("/login");
     return null;
+  }
+
+  // Show loading state while fetching job data for editing
+  if (isEditing && loadingJob) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading job details...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Show error if job not found
+  if (isEditing && jobError) {
+    return (
+      <div className="min-h-screen bg-gray-50">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="text-center">
+            <h1 className="text-2xl font-bold text-gray-900 mb-4">Job Not Found</h1>
+            <p className="text-gray-600 mb-6">The job you're trying to edit could not be found.</p>
+            <Button onClick={() => setLocation("/employer/dashboard")}>
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Back to Dashboard
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   const jobMutation = useMutation({
