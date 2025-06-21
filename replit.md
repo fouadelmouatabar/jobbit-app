@@ -246,6 +246,7 @@ Preferred communication style: Simple, everyday language.
 - June 21, 2025: Fixed getAvatarColor and getCompanyInitials undefined errors in job seeker dashboard by replacing with standardized getAvatarFallback utility function for consistent avatar behavior across all job listing and application displays
 - June 21, 2025: Updated dashboard profile avatar to use consistent colored fallback system instead of static primary color, ensuring all avatars throughout the application use the same getAvatarFallback utility with name-based color generation
 - June 21, 2025: Redesigned message input form to match clean design with "Message Agent..." placeholder, integrated paperclip icon, "Have feedback?" text, and streamlined send button in single-line layout with gray background styling
+- June 21, 2025: Restructured message input layout with textarea on top and attachment/send controls positioned at the bottom for improved multi-line message composition
 - June 18, 2025: Simplified conversation auto-selection logic to properly handle URL parameters and automatically select the most recent conversation when no specific conversation is requested, fixing the issue where contact buttons didn't auto-select conversations
 
 ## Changelog
