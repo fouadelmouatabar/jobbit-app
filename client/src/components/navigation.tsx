@@ -29,7 +29,7 @@ export function Navigation() {
         <div className="flex justify-between items-center h-16">
           <div className="flex items-center">
             <Link href="/" className="flex-shrink-0">
-              <h1 className="text-2xl font-bold text-primary">JobConnect</h1>
+              <h1 className="text-2xl font-bold text-primary">Jobbit</h1>
             </Link>
             <div className="hidden md:block ml-10">
               <div className="flex items-baseline space-x-8">

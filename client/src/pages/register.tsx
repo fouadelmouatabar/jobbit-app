@@ -106,7 +106,7 @@ export default function Register() {
       
       toast({
         title: "Account created successfully!",
-        description: "Welcome to JobConnect. Your account has been created.",
+        description: "Welcome to Jobbit. Your account has been created.",
       });
       
       // Redirect based on user role will happen automatically via AuthProvider
@@ -121,7 +121,7 @@ export default function Register() {
     <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
       <Card className="w-full max-w-2xl">
         <CardHeader className="text-center">
-          <CardTitle className="text-2xl font-bold text-gray-900">Join JobConnect</CardTitle>
+          <CardTitle className="text-2xl font-bold text-gray-900">Join Jobbit</CardTitle>
           <p className="text-gray-600 mt-2">Create your account to get started</p>
         </CardHeader>
         

@@ -31,7 +31,7 @@ export function Footer() {
           {/* Company Info */}
           <div className="col-span-1 lg:col-span-2">
             <div className="flex items-center mb-4">
-              <h3 className="text-2xl font-bold text-moroccan-red">JobConnect</h3>
+              <h3 className="text-2xl font-bold text-moroccan-red">Jobbit</h3>
             </div>
             <p className="text-gray-300 mb-6 max-w-md">
               Connecting talented professionals with leading employers across Morocco, 
@@ -143,7 +143,7 @@ export function Footer() {
               </div>
             </div>
             <div className="flex items-center text-gray-300 text-sm">
-              <span>© {currentYear} JobConnect. Made with</span>
+              <span>© {currentYear} Jobbit. Made with</span>
               <Heart className="w-4 h-4 mx-1 text-moroccan-red fill-current" />
               <span>in Morocco</span>
             </div>

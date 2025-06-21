@@ -136,7 +136,7 @@ export default function Contact() {
       value: "partnership",
       icon: Users,
       title: "Business Partnership",
-      description: "Interested in partnering with JobConnect"
+      description: "Interested in partnering with Jobbit"
     },
     {
       value: "feedback",
@@ -155,7 +155,7 @@ export default function Contact() {
             Get in Touch
           </h1>
           <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-            Have questions about JobConnect? We're here to help. Reach out to us 
+            Have questions about Jobbit? We're here to help. Reach out to us 
             and we'll respond as soon as possible.
           </p>
         </div>
