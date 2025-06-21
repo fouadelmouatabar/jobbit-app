@@ -238,6 +238,7 @@ Preferred communication style: Simple, everyday language.
 - June 18, 2025: Reduced spacing between text input and send button in messages interface for more compact layout
 - June 18, 2025: Fixed salary range filtering in Advanced Job Search by updating parseSalaryRange function to handle frontend format ("5,000 - 10,000 MAD") and added proper handling of default filter values ("Any Salary", "All Cities", "All Categories")
 - June 18, 2025: Fixed contact button in employer dashboard job applications page by removing duplicate JSON parsing in handleContactJobSeeker function since apiRequest already handles response parsing
+- June 18, 2025: Enhanced conversation auto-selection in messages page by improving URL parameter handling, removing selectedConversation dependency from useEffect to prevent conflicts, and adding fallback logic to auto-select recent conversations when redirected from contact buttons
 
 ## Changelog
 

@@ -128,11 +128,35 @@ export default function Messages() {
       const conversationId = parseInt(conversationParam);
       const conversationExists = conversations.some(conv => conv.id === conversationId);
       
-      if (conversationExists && selectedConversation !== conversationId) {
+      if (conversationExists) {
         setSelectedConversation(conversationId);
+        // Clear URL parameter after selecting conversation to clean up URL
+        setTimeout(() => {
+          const newUrl = location.split('?')[0];
+          window.history.replaceState({}, '', newUrl);
+        }, 100);
       }
     }
-  }, [location, conversations, selectedConversation]);
+  }, [location, conversations]);
+
+  // Auto-select first conversation if redirected to messages without specific conversation
+  useEffect(() => {
+    const urlParams = new URLSearchParams(location.split('?')[1] || '');
+    const conversationParam = urlParams.get('conversation');
+    
+    if (!conversationParam && conversations.length > 0 && !selectedConversation) {
+      // Only auto-select if we came from a redirect (check if there are conversations but none selected)
+      const hasRecentConversation = conversations.some(conv => {
+        const convDate = new Date(conv.createdAt || '');
+        const fiveMinutesAgo = new Date(Date.now() - 5 * 60 * 1000);
+        return convDate > fiveMinutesAgo;
+      });
+      
+      if (hasRecentConversation) {
+        setSelectedConversation(conversations[0].id);
+      }
+    }
+  }, [conversations, selectedConversation, location]);
 
   // Mark messages as read when conversation is selected
   useEffect(() => {
