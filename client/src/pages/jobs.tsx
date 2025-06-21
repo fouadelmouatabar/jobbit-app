@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Job } from "@shared/schema";
 import { JobGrid } from "@/components/job-grid";
@@ -9,13 +9,30 @@ import { apiRequest } from "@/lib/queryClient";
 export default function Jobs() {
   const { user, isAuthenticated } = useAuth();
   const queryClient = useQueryClient();
-  const [filters, setFilters] = useState({
-    search: "",
-    location: "All Cities",
-    category: "All Categories",
-    salaryRange: "Any Salary",
-  });
+  
+  // Initialize filters from URL parameters
+  const getInitialFilters = () => {
+    const params = new URLSearchParams(window.location.search);
+    return {
+      search: params.get('search') || "",
+      location: params.get('location') || "All Cities",
+      category: params.get('category') || "All Categories",
+      salaryRange: params.get('salaryRange') || "Any Salary",
+    };
+  };
+  
+  const [filters, setFilters] = useState(getInitialFilters);
   const [sortBy, setSortBy] = useState("recent");
+  
+  // Update filters when URL changes
+  useEffect(() => {
+    const handlePopState = () => {
+      setFilters(getInitialFilters());
+    };
+    
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   const { data: jobs = [], isLoading } = useQuery<Job[]>({
     queryKey: ["/api/jobs", filters],
@@ -98,6 +115,7 @@ export default function Jobs() {
         
         <div className="space-y-8">
           <JobFilters
+            initialFilters={filters}
             onFiltersChange={setFilters}
             onSort={setSortBy}
           />

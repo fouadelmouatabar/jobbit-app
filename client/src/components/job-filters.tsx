@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,6 +14,12 @@ import { Search, RotateCcw } from "lucide-react";
 import { MOROCCAN_CITIES, JOB_CATEGORIES, SALARY_RANGES } from "@/lib/constants";
 
 interface JobFiltersProps {
+  initialFilters?: {
+    search: string;
+    location: string;
+    category: string;
+    salaryRange: string;
+  };
   onFiltersChange: (filters: {
     search: string;
     location: string;
@@ -23,13 +29,20 @@ interface JobFiltersProps {
   onSort: (sortBy: string) => void;
 }
 
-export function JobFilters({ onFiltersChange, onSort }: JobFiltersProps) {
-  const [filters, setFilters] = useState({
+export function JobFilters({ initialFilters, onFiltersChange, onSort }: JobFiltersProps) {
+  const [filters, setFilters] = useState(initialFilters || {
     search: "",
     location: "All Cities",
     category: "All Categories",
     salaryRange: "Any Salary",
   });
+
+  // Update filters when initialFilters change
+  useEffect(() => {
+    if (initialFilters) {
+      setFilters(initialFilters);
+    }
+  }, [initialFilters]);
 
   const handleFilterChange = (key: string, value: string) => {
     const newFilters = { ...filters, [key]: value };
