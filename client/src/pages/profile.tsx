@@ -249,6 +249,17 @@ export default function Profile() {
                         </Popover>
                       </div>
                     </div>
+                    
+                    <div className="mt-6">
+                      <Label htmlFor="companyDescription">Company Description</Label>
+                      <Textarea
+                        id="companyDescription"
+                        {...form.register("companyDescription")}
+                        className="mt-1"
+                        rows={4}
+                        placeholder="Describe your company, its mission, values, and what makes it a great place to work..."
+                      />
+                    </div>
                   </div>
 
                   {/* Contact Information */}
@@ -420,19 +431,7 @@ export default function Profile() {
                 </>
               )}
 
-              {/* Employer Company Description */}
-              {user.role === "employer" && (
-                <div>
-                  <Label htmlFor="companyDescription">Company Description</Label>
-                  <Textarea
-                    id="companyDescription"
-                    {...form.register("companyDescription")}
-                    className="mt-1"
-                    rows={4}
-                    placeholder="Describe your company, its mission, values, and what makes it a great place to work..."
-                  />
-                </div>
-              )}
+
 
               {profileMutation.error && (
                 <Alert variant="destructive">
