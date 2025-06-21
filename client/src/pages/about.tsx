@@ -196,23 +196,7 @@ export default function About() {
           </div>
         </div>
 
-        {/* Call to Action */}
-        <Card className="bg-moroccan-red text-white shadow-xl">
-          <CardContent className="p-8 text-center">
-            <h2 className="text-3xl font-bold mb-4">Our Impact</h2>
-            <p className="text-xl mb-6 opacity-90">
-              Join thousands of professionals who have found their dream jobs through JobConnect.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Badge variant="secondary" className="bg-white text-moroccan-red hover:bg-gray-100 px-6 py-2 text-base">
-                For Job Seekers
-              </Badge>
-              <Badge variant="secondary" className="bg-white text-moroccan-red hover:bg-gray-100 px-6 py-2 text-base">
-                For Employers
-              </Badge>
-            </div>
-          </CardContent>
-        </Card>
+
       </div>
       <Footer />
     </div>
