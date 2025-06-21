@@ -276,8 +276,8 @@ export default function JobSeekerDashboard() {
                 <div className="text-center mb-6">
                   <Avatar className="w-20 h-20 mx-auto mb-4">
                     <AvatarImage src={user.avatar} alt={`${user.firstName} ${user.lastName}`} />
-                    <AvatarFallback className="bg-primary text-white text-2xl">
-                      {getInitials(`${user.firstName} ${user.lastName}`)}
+                    <AvatarFallback className={`${getAvatarFallback(`${user.firstName} ${user.lastName}`).className} text-2xl`}>
+                      {getAvatarFallback(`${user.firstName} ${user.lastName}`).initials}
                     </AvatarFallback>
                   </Avatar>
                   <h3 className="text-xl font-semibold text-gray-900">{`${user.firstName} ${user.lastName}`}</h3>
