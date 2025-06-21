@@ -10,7 +10,7 @@ export default function Jobs() {
   const { user, isAuthenticated } = useAuth();
   const queryClient = useQueryClient();
   
-  // Initialize filters from URL parameters
+  // Get filters from URL if any
   const getInitialFilters = () => {
     const params = new URLSearchParams(window.location.search);
     return {
@@ -24,7 +24,7 @@ export default function Jobs() {
   const [filters, setFilters] = useState(getInitialFilters);
   const [sortBy, setSortBy] = useState("recent");
   
-  // Update filters when URL changes
+  // Listen for browser back/forward navigation
   useEffect(() => {
     const handlePopState = () => {
       setFilters(getInitialFilters());

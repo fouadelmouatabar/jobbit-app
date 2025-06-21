@@ -17,10 +17,13 @@ export function Navigation() {
   const { user, logout, isAuthenticated } = useAuth();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
+  // Simple logout handler
   const handleLogout = () => {
     logout();
   };
 
+  // Helper to get user initials - keeping this for backwards compatibility
+  // even though we now use getAvatarFallback from utils
   const getInitials = (name: string) => {
     return name.split(" ").map(n => n[0]).join("").toUpperCase();
   };

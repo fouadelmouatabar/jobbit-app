@@ -29,10 +29,7 @@ import { buildJobConditions, type JobFilters, handleDatabaseError } from "./quer
  * Defines the contract for all storage operations across the application
  */
 export interface IStorage {
-  /* ===================================
-   * USER MANAGEMENT METHODS
-   * ===================================
-   */
+  // User management
   getUser(id: number): Promise<User | undefined>;
   getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
@@ -53,7 +50,7 @@ export interface IStorage {
   updateApplication(id: number, updates: Partial<Application>): Promise<Application | undefined>;
   deleteApplication(id: number): Promise<boolean>;
 
-  // Bookmark methods
+  // Bookmarks
   getBookmarksByUser(userId: number): Promise<number[]>;
   isBookmarked(userId: number, jobId: number): Promise<boolean>;
   addBookmark(bookmark: InsertBookmark): Promise<Bookmark>;

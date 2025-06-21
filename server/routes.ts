@@ -1,32 +1,12 @@
-/* ===================================
- * API ROUTES CONFIGURATION
- * ===================================
- * Main server routes for the Jobbit application.
- * Handles authentication, jobs, applications, bookmarks, and messaging.
- */
-
-// Core dependencies
+// Main routes file for the job board application
 import type { Express } from "express";
 import { createServer, type Server } from "http";
-
-// Authentication and security
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
-
-// Database and validation
 import { storage } from "./storage";
 import { insertUserSchema, insertJobSchema, insertApplicationSchema, loginSchema, insertMessageSchema } from "@shared/schema";
 
-/* ===================================
- * CONFIGURATION
- * ===================================
- */
 const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key";
-
-/* ===================================
- * TYPE DEFINITIONS
- * ===================================
- */
 interface AuthRequest extends Express.Request {
   user?: { id: number; email: string; role: string };
 }

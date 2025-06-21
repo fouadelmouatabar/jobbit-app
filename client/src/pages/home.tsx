@@ -16,11 +16,12 @@ export default function Home() {
   const [searchTerm, setSearchTerm] = useState("");
   const [locationTerm, setLocationTerm] = useState("");
   
+  // Get all jobs for the featured section
   const { data: jobs = [], isLoading } = useQuery<Job[]>({
     queryKey: ["/api/jobs"],
   });
 
-  // Fetch user applications
+  // Get user's applications if they're a job seeker
   const { data: userApplications } = useQuery<Array<{ jobId: number; [key: string]: any }>>({
     queryKey: ['/api/applications/user'],
     enabled: isAuthenticated && user?.role === 'job_seeker',
