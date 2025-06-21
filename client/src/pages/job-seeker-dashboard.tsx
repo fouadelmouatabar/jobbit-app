@@ -264,7 +264,7 @@ export default function JobSeekerDashboard() {
           <div className="lg:col-span-1">
             <Card className="shadow-lg border">
               <CardContent className="p-6 relative">
-                <Link href="/profile">
+                <Link href="/settings">
                   <Button 
                     variant="ghost" 
                     size="sm"
