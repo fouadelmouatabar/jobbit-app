@@ -165,7 +165,7 @@ export default function Messages() {
     if ((!messageText.trim() && !attachedFile) || !selectedConversation) return;
     
     let content = messageText.trim();
-    let messageData: any = { content: content || "File attachment" };
+    let messageData: any = { content: content || "" };
     
     if (attachedFile) {
       // Convert file to base64 for storage
