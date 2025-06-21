@@ -1,8 +1,8 @@
-# JobConnect - Moroccan Job Portal
+# Jobbit - Moroccan Job Portal
 
 ## Overview
 
-JobConnect is a full-stack web application designed to connect job seekers with employers in Morocco. Built with a modern tech stack, it provides a comprehensive platform for job posting, searching, and application management with role-based access control.
+Jobbit is a full-stack web application designed to connect job seekers with employers in Morocco. Built with a modern tech stack, it provides a comprehensive platform for job posting, searching, and application management with role-based access control.
 
 ## System Architecture
 

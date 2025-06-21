@@ -1,7 +1,7 @@
 /* ===================================
  * API ROUTES CONFIGURATION
  * ===================================
- * Main server routes for the JobConnect application.
+ * Main server routes for the Jobbit application.
  * Handles authentication, jobs, applications, bookmarks, and messaging.
  */
 

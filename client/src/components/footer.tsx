@@ -44,7 +44,7 @@ export function Footer() {
               </div>
               <div className="flex items-center text-gray-300">
                 <Mail className="w-4 h-4 mr-3 text-moroccan-red" />
-                <span>info@jobconnect.ma</span>
+                <span>info@jobbit.ma</span>
               </div>
               <div className="flex items-center text-gray-300">
                 <Phone className="w-4 h-4 mr-3 text-moroccan-red" />

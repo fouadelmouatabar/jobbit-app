@@ -94,9 +94,9 @@ export default function Contact() {
       icon: Mail,
       title: "Email Us",
       details: [
-        "info@jobconnect.ma",
-        "support@jobconnect.ma",
-        "careers@jobconnect.ma"
+        "info@jobbit.ma",
+        "support@jobbit.ma",
+        "careers@jobbit.ma"
       ]
     },
     {
