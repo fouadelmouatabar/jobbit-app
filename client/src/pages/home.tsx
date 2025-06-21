@@ -94,7 +94,7 @@ export default function Home() {
                       </div>
                       <Button 
                         type="submit"
-                        className="bg-moroccan-red text-white px-8 py-4 rounded-xl font-semibold text-lg hover:bg-red-700 transition-colors flex items-center space-x-2"
+                        className="bg-moroccan-red text-white px-8 py-4 rounded-xl font-semibold text-base hover:bg-red-700 transition-colors flex items-center space-x-2"
                       >
                         <Briefcase className="w-5 h-5" />
                         <span>Find Jobs</span>
