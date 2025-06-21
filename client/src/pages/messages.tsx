@@ -526,33 +526,41 @@ export default function Messages() {
                       
                       {/* Textarea with integrated controls */}
                       <div className="bg-gray-100 rounded-lg border border-gray-200 focus-within:border-gray-300">
-                        <textarea
-                          value={messageText}
-                          onChange={(e) => setMessageText(e.target.value)}
-                          placeholder="Message Agent..."
-                          disabled={sendMessageMutation.isPending}
-                          rows={2}
-                          className="w-full p-2 pb-10 border-0 bg-transparent resize-none focus:outline-none text-gray-900 placeholder:text-gray-500 text-sm"
-                        />
-                        
-                        {/* Controls inside the box */}
-                        <div className="flex items-center justify-between px-2 pb-2">
+                        <div className="flex items-end">
                           <Button
                             type="button"
                             variant="ghost"
                             size="sm"
                             onClick={() => fileInputRef.current?.click()}
                             disabled={sendMessageMutation.isPending}
-                            className="p-1.5 text-gray-500 hover:text-gray-700 hover:bg-gray-200"
+                            className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-200 flex-shrink-0"
                           >
                             <Paperclip className="w-4 h-4" />
                           </Button>
+                          
+                          <textarea
+                            value={messageText}
+                            onChange={(e) => setMessageText(e.target.value)}
+                            placeholder="Message Agent..."
+                            disabled={sendMessageMutation.isPending}
+                            rows={1}
+                            className="flex-1 p-2 border-0 bg-transparent resize-none focus:outline-none text-gray-900 placeholder:text-gray-500 text-sm min-h-[20px] max-h-32 overflow-y-auto"
+                            style={{
+                              height: 'auto',
+                              minHeight: '20px'
+                            }}
+                            onInput={(e) => {
+                              const target = e.target as HTMLTextAreaElement;
+                              target.style.height = 'auto';
+                              target.style.height = Math.min(target.scrollHeight, 128) + 'px';
+                            }}
+                          />
                           
                           <Button 
                             type="submit" 
                             disabled={(!messageText.trim() && !attachedFile) || sendMessageMutation.isPending}
                             size="sm"
-                            className="bg-gray-300 hover:bg-gray-400 text-gray-700 p-1.5 rounded-md"
+                            className="bg-gray-300 hover:bg-gray-400 text-gray-700 p-2 rounded-md flex-shrink-0 m-1"
                           >
                             {sendMessageMutation.isPending ? (
                               <div className="w-3.5 h-3.5 border-2 border-gray-600 border-t-transparent rounded-full animate-spin" />
