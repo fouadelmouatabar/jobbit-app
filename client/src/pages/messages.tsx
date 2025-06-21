@@ -61,6 +61,7 @@ export default function Messages() {
   const [attachedFile, setAttachedFile] = useState<File | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   // Fetch conversations
   const { data: conversations = [], isLoading: loadingConversations } = useQuery<ConversationWithUsers[]>({
@@ -206,6 +207,22 @@ export default function Messages() {
     setAttachedFile(null);
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
+    }
+  };
+
+  // Auto-resize textarea based on content
+  const handleTextareaChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    setMessageText(e.target.value);
+    
+    // Reset height to auto to get the correct scrollHeight
+    if (textareaRef.current) {
+      textareaRef.current.style.height = 'auto';
+      // Set height based on scrollHeight, with min and max constraints
+      const scrollHeight = textareaRef.current.scrollHeight;
+      const minHeight = 40; // Minimum height for single line
+      const maxHeight = 120; // Maximum height for about 4-5 lines
+      const newHeight = Math.min(Math.max(scrollHeight, minHeight), maxHeight);
+      textareaRef.current.style.height = `${newHeight}px`;
     }
   };
 
@@ -527,12 +544,13 @@ export default function Messages() {
                       {/* Enhanced message input */}
                       <div className="relative bg-gray-50 rounded-xl border border-gray-200 focus-within:border-blue-300 focus-within:ring-2 focus-within:ring-blue-100 transition-all duration-200 shadow-sm hover:shadow-md">
                         <textarea
+                          ref={textareaRef}
                           value={messageText}
-                          onChange={(e) => setMessageText(e.target.value)}
+                          onChange={handleTextareaChange}
                           placeholder="Message Agent..."
                           disabled={sendMessageMutation.isPending}
                           rows={1}
-                          className="w-full px-4 py-3 pr-20 border-0 bg-transparent resize-none focus:outline-none text-gray-900 placeholder:text-gray-500 text-sm leading-relaxed"
+                          className="w-full px-4 py-3 pr-20 border-0 bg-transparent resize-none focus:outline-none text-gray-900 placeholder:text-gray-500 text-sm leading-relaxed min-h-[40px] max-h-[120px] overflow-y-auto"
                         />
                         
                         {/* Controls positioned absolutely */}
