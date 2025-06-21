@@ -36,7 +36,8 @@ import {
   MoreVertical,
   Paperclip,
   Image,
-  File
+  File,
+  Download
 } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -164,12 +165,24 @@ export default function Messages() {
     if ((!messageText.trim() && !attachedFile) || !selectedConversation) return;
     
     let content = messageText.trim();
-    if (attachedFile) {
-      content = content || `📎 ${attachedFile.name}`;
-    }
+    let messageData: any = { content: content || "File attachment" };
     
-    sendMessageMutation.mutate({ content });
-    setAttachedFile(null);
+    if (attachedFile) {
+      // Convert file to base64 for storage
+      const reader = new FileReader();
+      reader.onload = () => {
+        const base64Data = reader.result as string;
+        messageData.attachmentUrl = base64Data;
+        messageData.attachmentName = attachedFile.name;
+        messageData.attachmentType = attachedFile.type;
+        
+        sendMessageMutation.mutate(messageData);
+        setAttachedFile(null);
+      };
+      reader.readAsDataURL(attachedFile);
+    } else {
+      sendMessageMutation.mutate(messageData);
+    }
   };
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -389,6 +402,7 @@ export default function Messages() {
                     <div className="space-y-3">
                       {messages.map((message) => {
                         const isOwn = message.senderId === user?.id;
+                        const hasAttachment = message.attachmentUrl && message.attachmentName;
                         
                         return (
                           <div
@@ -402,7 +416,58 @@ export default function Messages() {
                                   : 'bg-gray-100 text-gray-900'
                               }`}
                             >
-                              <p className="text-sm leading-relaxed">{message.content}</p>
+                              {message.content && (
+                                <p className="text-sm leading-relaxed">{message.content}</p>
+                              )}
+                              
+                              {hasAttachment && (
+                                <div className={`mt-2 ${message.content ? 'pt-2 border-t' : ''} ${
+                                  isOwn ? 'border-blue-500' : 'border-gray-300'
+                                }`}>
+                                  <div className="flex items-center justify-between">
+                                    <div className="flex items-center space-x-2">
+                                      <div className={`p-1.5 rounded-lg ${
+                                        isOwn ? 'bg-blue-500' : 'bg-gray-200'
+                                      }`}>
+                                        {message.attachmentType?.startsWith('image/') ? (
+                                          <Image className={`w-3 h-3 ${
+                                            isOwn ? 'text-white' : 'text-gray-600'
+                                          }`} />
+                                        ) : (
+                                          <File className={`w-3 h-3 ${
+                                            isOwn ? 'text-white' : 'text-gray-600'
+                                          }`} />
+                                        )}
+                                      </div>
+                                      <p className={`text-xs truncate max-w-32 ${
+                                        isOwn ? 'text-blue-100' : 'text-gray-600'
+                                      }`}>
+                                        {message.attachmentName}
+                                      </p>
+                                    </div>
+                                    <Button
+                                      variant="ghost"
+                                      size="sm"
+                                      onClick={() => {
+                                        const link = document.createElement('a');
+                                        link.href = message.attachmentUrl!;
+                                        link.download = message.attachmentName!;
+                                        document.body.appendChild(link);
+                                        link.click();
+                                        document.body.removeChild(link);
+                                      }}
+                                      className={`p-1 h-auto ${
+                                        isOwn 
+                                          ? 'text-blue-100 hover:text-white hover:bg-blue-500' 
+                                          : 'text-gray-500 hover:text-gray-700 hover:bg-gray-200'
+                                      }`}
+                                    >
+                                      <Download className="w-3 h-3" />
+                                    </Button>
+                                  </div>
+                                </div>
+                              )}
+                              
                               <p className={`text-xs mt-1 ${
                                 isOwn ? 'text-blue-100' : 'text-gray-500'
                               }`}>
