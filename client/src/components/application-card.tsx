@@ -2,7 +2,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Calendar, MapPin, Building2, DollarSign, User } from "lucide-react";
-import { formatDate, formatSalary } from "@/lib/constants";
+import { formatRelativeTime, formatCurrency } from "@/lib/utils";
 import { Link } from "wouter";
 
 interface ApplicationCardProps {
@@ -78,7 +78,7 @@ export function ApplicationCard({
                   <div className="flex items-center mt-2">
                     <DollarSign className="w-4 h-4 mr-1 text-primary" />
                     <span className="font-medium text-primary text-sm">
-                      {formatSalary(application.job.averageSalary)}
+                      {formatCurrency(application.job.averageSalary)}
                     </span>
                   </div>
                 )}

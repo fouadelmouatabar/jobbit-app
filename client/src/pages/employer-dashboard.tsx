@@ -47,7 +47,7 @@ import {
   ToggleRight,
   MessageCircle
 } from "lucide-react";
-import { formatSalary, formatRelativeTime } from "@/lib/constants";
+import { formatRelativeTime, formatCurrency } from "@/lib/utils";
 
 interface ApplicationWithJob extends Application {
   job?: Job;
@@ -362,7 +362,7 @@ export default function EmployerDashboard() {
                               </div>
                               
                               <div className="text-lg font-semibold mb-3" style={{ color: 'var(--moroccan-red)' }}>
-                                {formatSalary(job.averageSalary)}
+                                {formatCurrency(job.averageSalary)}
                               </div>
                               
                               <p className="text-gray-700 mb-4 line-clamp-2">{job.description}</p>

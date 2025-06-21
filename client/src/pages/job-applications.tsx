@@ -28,7 +28,7 @@ import {
   CheckCircle,
   XCircle
 } from "lucide-react";
-import { formatRelativeTime, formatSalary } from "@/lib/constants";
+import { formatRelativeTime, formatCurrency } from "@/lib/utils";
 import { PageHeader } from "@/components/page-header";
 import { LoadingSkeleton } from "@/components/loading-skeleton";
 import { EmptyState } from "@/components/empty-state";
@@ -265,7 +265,7 @@ export default function JobApplications() {
                 </div>
                 {job.averageSalary && (
                   <div className="text-lg font-semibold mt-2" style={{ color: 'var(--moroccan-red)' }}>
-                    {formatSalary(job.averageSalary)}
+                    {formatCurrency(job.averageSalary)}
                   </div>
                 )}
               </div>

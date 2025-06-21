@@ -19,7 +19,8 @@ import {
   Bookmark,
   Monitor
 } from "lucide-react";
-import { formatSalary, formatRelativeTime, WORK_ARRANGEMENTS } from "@/lib/constants";
+import { formatRelativeTime, formatCurrency } from "@/lib/utils";
+import { WORK_ARRANGEMENTS } from "@/lib/constants";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
@@ -187,7 +188,7 @@ export default function JobDetails() {
                     </div>
                     <div className="flex items-center space-x-4 mb-4">
                       <span className="text-2xl font-bold moroccan-red">
-                        {formatSalary(job.averageSalary)}
+                        {formatCurrency(job.averageSalary)}
                       </span>
                       <Badge variant="secondary" className="bg-green-100 text-green-800">
                         {job.isActive ? "Active" : "Closed"}

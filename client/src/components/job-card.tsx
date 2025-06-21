@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { MapPin, Clock, Bookmark, Monitor } from "lucide-react";
-import { formatSalary, formatRelativeTime, WORK_ARRANGEMENTS } from "@/lib/constants";
+import { formatRelativeTime, formatCurrency } from "@/lib/utils";
+import { WORK_ARRANGEMENTS } from "@/lib/constants";
 import { useAuth } from "@/components/auth-provider";
 
 interface JobCardProps {
@@ -118,7 +119,7 @@ export function JobCard({ job, onBookmark, isBookmarked = false, hasApplied = fa
 
         <div className="flex items-center justify-between mb-4">
           <div className="text-lg font-semibold moroccan-red">
-            {formatSalary(job.averageSalary)}
+            {formatCurrency(job.averageSalary)}
           </div>
           {user?.role === "employer" ? (
             <Link href={`/jobs/${job.id}`}>

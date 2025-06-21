@@ -23,7 +23,8 @@ import {
   Undo2,
   MessageCircle
 } from "lucide-react";
-import { formatRelativeTime, formatSalary, WORK_ARRANGEMENTS } from "@/lib/constants";
+import { formatRelativeTime, formatCurrency } from "@/lib/utils";
+import { WORK_ARRANGEMENTS } from "@/lib/constants";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 
@@ -473,7 +474,7 @@ export default function JobSeekerDashboard() {
                             </div>
                             <div className="text-right">
                               <p className="font-semibold text-sm" style={{ color: 'var(--moroccan-red)' }}>
-                                {application.job?.averageSalary ? formatSalary(application.job.averageSalary) : "Salary not specified"}
+                                {application.job?.averageSalary ? formatCurrency(application.job.averageSalary) : "Salary not specified"}
                               </p>
                               
                               {/* Action buttons based on application status */}

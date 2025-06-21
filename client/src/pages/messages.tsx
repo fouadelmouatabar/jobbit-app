@@ -42,7 +42,7 @@ import {
 } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { formatRelativeTime } from "@/lib/constants";
+import { formatRelativeTime } from "@/lib/utils";
 import type { Conversation, Message, User as UserType } from "@shared/schema";
 
 interface ConversationWithUsers extends Conversation {

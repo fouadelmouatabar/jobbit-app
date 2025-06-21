@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft, MapPin, Phone, Mail, Building, Calendar, User as UserIcon, Globe, Users, Award, MessageCircle, Briefcase } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/components/auth-provider";
-import { formatDate, formatSalary } from "@/lib/constants";
+import { formatRelativeTime, formatCurrency } from "@/lib/utils";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { getAvatarFallback } from "@/lib/utils";
@@ -309,7 +309,7 @@ export default function PublicProfile() {
                           {job.averageSalary && (
                             <div className="flex items-center">
                               <span className="font-medium text-blue-600">
-                                {formatSalary(job.averageSalary)}
+                                {formatCurrency(job.averageSalary)}
                               </span>
                             </div>
                           )}
