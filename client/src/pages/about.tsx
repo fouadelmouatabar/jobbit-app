@@ -40,9 +40,9 @@ export default function About() {
             </CardHeader>
             <CardContent>
               <p className="text-gray-600 leading-relaxed">
-                To revolutionize the job market in the MENA region by providing a modern, 
-                efficient platform that connects job seekers with their ideal opportunities 
-                while helping employers find the perfect talent for their teams.
+                To revolutionize the job market in Morocco by providing a modern, 
+                efficient platform that connects Moroccan job seekers with their ideal opportunities 
+                while helping local employers find the perfect talent for their teams.
               </p>
             </CardContent>
           </Card>
@@ -56,9 +56,9 @@ export default function About() {
             </CardHeader>
             <CardContent>
               <p className="text-gray-600 leading-relaxed">
-                To become the leading job portal in North Africa and Southern Europe, 
-                fostering economic growth and career development by bridging the gap 
-                between talent and opportunity across cultural and geographical boundaries.
+                To become the leading job portal in Morocco, 
+                fostering economic growth and career development by connecting 
+                local talent with opportunities across all regions and industries within the kingdom.
               </p>
             </CardContent>
           </Card>
