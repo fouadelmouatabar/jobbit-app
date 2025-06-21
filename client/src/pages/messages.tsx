@@ -514,7 +514,7 @@ export default function Messages() {
                   )}
                   
                   {/* Input Area */}
-                  <div className="p-4">
+                  <div className="p-3">
                     <form onSubmit={handleSendMessage} className="space-y-3">
                       <input
                         ref={fileInputRef}
@@ -531,33 +531,33 @@ export default function Messages() {
                           onChange={(e) => setMessageText(e.target.value)}
                           placeholder="Message Agent..."
                           disabled={sendMessageMutation.isPending}
-                          rows={3}
-                          className="w-full p-3 pb-12 border-0 bg-transparent resize-none focus:outline-none text-gray-900 placeholder:text-gray-500"
+                          rows={2}
+                          className="w-full p-2 pb-10 border-0 bg-transparent resize-none focus:outline-none text-gray-900 placeholder:text-gray-500 text-sm"
                         />
                         
                         {/* Controls inside the box */}
-                        <div className="flex items-center justify-between px-3 pb-3">
+                        <div className="flex items-center justify-between px-2 pb-2">
                           <Button
                             type="button"
                             variant="ghost"
                             size="sm"
                             onClick={() => fileInputRef.current?.click()}
                             disabled={sendMessageMutation.isPending}
-                            className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-200"
+                            className="p-1.5 text-gray-500 hover:text-gray-700 hover:bg-gray-200"
                           >
-                            <Paperclip className="w-5 h-5" />
+                            <Paperclip className="w-4 h-4" />
                           </Button>
                           
                           <Button 
                             type="submit" 
                             disabled={(!messageText.trim() && !attachedFile) || sendMessageMutation.isPending}
                             size="sm"
-                            className="bg-gray-300 hover:bg-gray-400 text-gray-700 p-2 rounded-md"
+                            className="bg-gray-300 hover:bg-gray-400 text-gray-700 p-1.5 rounded-md"
                           >
                             {sendMessageMutation.isPending ? (
-                              <div className="w-4 h-4 border-2 border-gray-600 border-t-transparent rounded-full animate-spin" />
+                              <div className="w-3.5 h-3.5 border-2 border-gray-600 border-t-transparent rounded-full animate-spin" />
                             ) : (
-                              <Send className="w-4 h-4" />
+                              <Send className="w-3.5 h-3.5" />
                             )}
                           </Button>
                         </div>
