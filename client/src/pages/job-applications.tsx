@@ -129,12 +129,10 @@ export default function JobApplications() {
 
   const handleContactJobSeeker = async (application: Application) => {
     try {
-      const response = await apiRequest("POST", "/api/conversations", {
+      const conversation = await apiRequest("POST", "/api/conversations", {
         otherUserId: application.userId,
         jobId: application.jobId,
       });
-      
-      const conversation = await response.json();
       
       setLocation(`/messages?conversation=${conversation.id}`);
       

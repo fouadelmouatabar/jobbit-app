@@ -237,6 +237,7 @@ Preferred communication style: Simple, everyday language.
 - June 18, 2025: Updated job cards and job listings to display company avatars from employer profiles instead of fallback placeholders, including database schema changes to include employer avatar in job queries with left join to users table
 - June 18, 2025: Reduced spacing between text input and send button in messages interface for more compact layout
 - June 18, 2025: Fixed salary range filtering in Advanced Job Search by updating parseSalaryRange function to handle frontend format ("5,000 - 10,000 MAD") and added proper handling of default filter values ("Any Salary", "All Cities", "All Categories")
+- June 18, 2025: Fixed contact button in employer dashboard job applications page by removing duplicate JSON parsing in handleContactJobSeeker function since apiRequest already handles response parsing
 
 ## Changelog
 
