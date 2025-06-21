@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { 
   MapPin, 
   Clock, 
@@ -384,6 +384,7 @@ export default function JobDetails() {
               <CardContent className="space-y-4">
                 <div className="flex items-center space-x-4">
                   <Avatar className="w-16 h-16">
+                    <AvatarImage src={job.employerAvatar} alt={job.company} />
                     <AvatarFallback className={`${getAvatarColor(job.company)} text-white font-semibold text-lg`}>
                       {getCompanyInitials(job.company)}
                     </AvatarFallback>
