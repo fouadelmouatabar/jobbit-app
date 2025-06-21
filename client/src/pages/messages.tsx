@@ -515,7 +515,7 @@ export default function Messages() {
                   
                   {/* Input Area */}
                   <div className="p-3">
-                    <form onSubmit={handleSendMessage} className="space-y-3">
+                    <form onSubmit={handleSendMessage}>
                       <input
                         ref={fileInputRef}
                         type="file"
@@ -532,11 +532,11 @@ export default function Messages() {
                           placeholder="Message Agent..."
                           disabled={sendMessageMutation.isPending}
                           rows={1}
-                          className="w-full p-2 pb-8 border-0 bg-transparent resize-none focus:outline-none text-gray-900 placeholder:text-gray-500 text-sm"
+                          className="w-full p-2 pb-6 border-0 bg-transparent resize-none focus:outline-none text-gray-900 placeholder:text-gray-500 text-sm"
                         />
                         
                         {/* Controls inside the box */}
-                        <div className="flex items-center justify-between px-2 pb-2">
+                        <div className="flex items-center justify-between px-2 pb-1">
                           <Button
                             type="button"
                             variant="ghost"
