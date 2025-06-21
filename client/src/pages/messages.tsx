@@ -273,11 +273,8 @@ export default function Messages() {
                         {otherUser.avatar ? (
                           <AvatarImage src={otherUser.avatar} alt={otherUser.role === 'employer' && otherUser.company ? otherUser.company : `${otherUser.firstName} ${otherUser.lastName}`} />
                         ) : null}
-                        <AvatarFallback>
-                          {otherUser.role === 'employer' && otherUser.company 
-                            ? otherUser.company.split(' ').map(word => word.charAt(0)).join('').toUpperCase().slice(0, 2)
-                            : getInitials(`${otherUser.firstName} ${otherUser.lastName}`)
-                          }
+                        <AvatarFallback className={getAvatarFallback(otherUser.role === 'employer' && otherUser.company ? otherUser.company : `${otherUser.firstName} ${otherUser.lastName}`).className}>
+                          {getAvatarFallback(otherUser.role === 'employer' && otherUser.company ? otherUser.company : `${otherUser.firstName} ${otherUser.lastName}`).initials}
                         </AvatarFallback>
                       </Avatar>
                       <div className="flex-1 min-w-0">
@@ -365,11 +362,8 @@ export default function Messages() {
                           {otherUser.avatar ? (
                             <AvatarImage src={otherUser.avatar} alt={otherUser.role === 'employer' && otherUser.company ? otherUser.company : `${otherUser.firstName} ${otherUser.lastName}`} />
                           ) : null}
-                          <AvatarFallback className="bg-blue-100 text-blue-600">
-                            {otherUser.role === 'employer' && otherUser.company 
-                              ? otherUser.company.split(' ').map(word => word.charAt(0)).join('').toUpperCase().slice(0, 2)
-                              : getInitials(`${otherUser.firstName} ${otherUser.lastName}`)
-                            }
+                          <AvatarFallback className={getAvatarFallback(otherUser.role === 'employer' && otherUser.company ? otherUser.company : `${otherUser.firstName} ${otherUser.lastName}`).className}>
+                            {getAvatarFallback(otherUser.role === 'employer' && otherUser.company ? otherUser.company : `${otherUser.firstName} ${otherUser.lastName}`).initials}
                           </AvatarFallback>
                         </Avatar>
                         <div>

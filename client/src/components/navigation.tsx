@@ -152,8 +152,8 @@ export function Navigation() {
                       {user.avatar ? (
                         <AvatarImage src={user.avatar} alt={user.role === "employer" ? (user.company || "Company") : `${user.firstName} ${user.lastName}`} />
                       ) : null}
-                      <AvatarFallback>
-                        {getInitials(user.role === "employer" ? user.company || "Company" : `${user.firstName} ${user.lastName}`)}
+                      <AvatarFallback className={getAvatarFallback(user.role === "employer" ? user.company || "Company" : `${user.firstName} ${user.lastName}`).className}>
+                        {getAvatarFallback(user.role === "employer" ? user.company || "Company" : `${user.firstName} ${user.lastName}`).initials}
                       </AvatarFallback>
                     </Avatar>
                   </Button>
@@ -164,8 +164,8 @@ export function Navigation() {
                       {user.avatar ? (
                         <AvatarImage src={user.avatar} alt={user.role === "employer" ? (user.company || "Company") : `${user.firstName} ${user.lastName}`} />
                       ) : null}
-                      <AvatarFallback className="rounded-lg">
-                        {getInitials(user.role === "employer" ? user.company || "Company" : `${user.firstName} ${user.lastName}`)}
+                      <AvatarFallback className={`rounded-lg ${getAvatarFallback(user.role === "employer" ? user.company || "Company" : `${user.firstName} ${user.lastName}`).className}`}>
+                        {getAvatarFallback(user.role === "employer" ? user.company || "Company" : `${user.firstName} ${user.lastName}`).initials}
                       </AvatarFallback>
                     </Avatar>
                     <div className="flex flex-col space-y-1 leading-none">
