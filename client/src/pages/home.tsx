@@ -57,28 +57,32 @@ export default function Home() {
                   Connect with top employers and discover opportunities that match your skills and ambitions.
                 </p>
                 
-                <div className="flex flex-col sm:flex-row justify-center items-center space-y-4 sm:space-y-0 sm:space-x-4 mb-12">
-                  <div className="relative flex-1 max-w-md">
-                    <Search className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
-                    <Input
-                      type="text"
-                      placeholder="Job title, keywords..."
-                      className="pl-10 pr-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-white focus:border-transparent"
-                    />
+                <div className="max-w-4xl mx-auto mb-12">
+                  <div className="bg-white/95 backdrop-blur-sm rounded-2xl shadow-2xl p-6 border border-white/20">
+                    <div className="flex flex-col lg:flex-row items-center space-y-4 lg:space-y-0 lg:space-x-4">
+                      <div className="relative flex-1 w-full">
+                        <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-500" />
+                        <Input
+                          type="text"
+                          placeholder="Job title, keywords, or company..."
+                          className="pl-12 pr-4 py-4 text-lg rounded-xl border-2 border-gray-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all duration-300 bg-white shadow-sm hover:shadow-md"
+                        />
+                      </div>
+                      <div className="relative flex-1 w-full">
+                        <MapPin className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-500" />
+                        <Input
+                          type="text"
+                          placeholder="City, region, or remote"
+                          className="pl-12 pr-4 py-4 text-lg rounded-xl border-2 border-gray-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all duration-300 bg-white shadow-sm hover:shadow-md"
+                        />
+                      </div>
+                      <Link href="/jobs" className="w-full lg:w-auto">
+                        <Button className="w-full lg:w-auto bg-gradient-to-r from-moroccan-red to-red-600 text-white px-8 py-4 text-lg rounded-xl font-semibold hover:from-red-600 hover:to-red-700 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
+                          Search Jobs
+                        </Button>
+                      </Link>
+                    </div>
                   </div>
-                  <div className="relative flex-1 max-w-md">
-                    <MapPin className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
-                    <Input
-                      type="text"
-                      placeholder="Location"
-                      className="pl-10 pr-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-white focus:border-transparent"
-                    />
-                  </div>
-                  <Link href="/jobs">
-                    <Button className="bg-moroccan-red text-white px-8 py-3 rounded-lg font-semibold hover:bg-red-700 transition-colors">
-                      Search Jobs
-                    </Button>
-                  </Link>
                 </div>
               </>
             )}
