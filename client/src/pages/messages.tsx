@@ -531,8 +531,8 @@ export default function Messages() {
                           onChange={(e) => setMessageText(e.target.value)}
                           placeholder="Message Agent..."
                           disabled={sendMessageMutation.isPending}
-                          rows={2}
-                          className="w-full p-2 pb-10 border-0 bg-transparent resize-none focus:outline-none text-gray-900 placeholder:text-gray-500 text-sm"
+                          rows={1}
+                          className="w-full p-2 pb-8 border-0 bg-transparent resize-none focus:outline-none text-gray-900 placeholder:text-gray-500 text-sm"
                         />
                         
                         {/* Controls inside the box */}
