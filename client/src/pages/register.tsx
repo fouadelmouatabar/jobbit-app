@@ -299,28 +299,16 @@ export default function Register() {
             </div>
             
             {selectedRole === "employer" && (
-              <>
-                <div>
-                  <Label htmlFor="company">Company Name</Label>
-                  <Input
-                    id="company"
-                    {...form.register("company")}
-                    className="mt-1"
-                    placeholder="Enter your company name"
-                  />
-                </div>
-                
-                <div>
-                  <Label htmlFor="companyDescription">Company Description (Optional)</Label>
-                  <Textarea
-                    id="companyDescription"
-                    {...form.register("companyDescription")}
-                    className="mt-1"
-                    placeholder="Tell us about your company..."
-                    rows={3}
-                  />
-                </div>
-              </>
+              <div>
+                <Label htmlFor="companyDescription">Company Description (Optional)</Label>
+                <Textarea
+                  id="companyDescription"
+                  {...form.register("companyDescription")}
+                  className="mt-1"
+                  placeholder="Tell us about your company..."
+                  rows={3}
+                />
+              </div>
             )}
             
             {selectedRole === "job_seeker" && (
