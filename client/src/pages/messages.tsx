@@ -515,7 +515,7 @@ export default function Messages() {
                   
                   {/* Input Area */}
                   <div className="p-4">
-                    <form onSubmit={handleSendMessage} className="flex items-end space-x-2">
+                    <form onSubmit={handleSendMessage} className="relative">
                       <input
                         ref={fileInputRef}
                         type="file"
@@ -524,38 +524,42 @@ export default function Messages() {
                         accept="image/*,.pdf,.doc,.docx,.txt"
                       />
                       
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => fileInputRef.current?.click()}
-                        disabled={sendMessageMutation.isPending}
-                        className="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50"
-                      >
-                        <Paperclip className="w-5 h-5" />
-                      </Button>
-                      
-                      <div className="flex-1 relative">
+                      <div className="flex items-center bg-gray-100 rounded-lg border border-gray-200 focus-within:border-gray-300">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => fileInputRef.current?.click()}
+                          disabled={sendMessageMutation.isPending}
+                          className="p-3 text-gray-500 hover:text-gray-700 hover:bg-transparent"
+                        >
+                          <Paperclip className="w-5 h-5" />
+                        </Button>
+                        
                         <Input
                           value={messageText}
                           onChange={(e) => setMessageText(e.target.value)}
-                          placeholder="Type your message..."
+                          placeholder="Message Agent..."
                           disabled={sendMessageMutation.isPending}
-                          className="pr-12 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          className="flex-1 border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 text-gray-900 placeholder:text-gray-500"
                         />
+                        
+                        <div className="flex items-center px-3">
+                          <span className="text-sm text-gray-500 mr-3">Have feedback?</span>
+                          <Button 
+                            type="submit" 
+                            disabled={(!messageText.trim() && !attachedFile) || sendMessageMutation.isPending}
+                            size="sm"
+                            className="bg-gray-300 hover:bg-gray-400 text-gray-700 p-2 rounded-md"
+                          >
+                            {sendMessageMutation.isPending ? (
+                              <div className="w-4 h-4 border-2 border-gray-600 border-t-transparent rounded-full animate-spin" />
+                            ) : (
+                              <Send className="w-4 h-4" />
+                            )}
+                          </Button>
+                        </div>
                       </div>
-                      
-                      <Button 
-                        type="submit" 
-                        disabled={(!messageText.trim() && !attachedFile) || sendMessageMutation.isPending}
-                        className="bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-lg"
-                      >
-                        {sendMessageMutation.isPending ? (
-                          <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                        ) : (
-                          <Send className="w-5 h-5" />
-                        )}
-                      </Button>
                     </form>
                   </div>
                 </div>
