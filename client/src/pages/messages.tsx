@@ -74,7 +74,7 @@ export default function Messages() {
 
   // Send message mutation
   const sendMessageMutation = useMutation({
-    mutationFn: async (data: { content: string }) => {
+    mutationFn: async (data: { content: string; attachmentUrl?: string; attachmentName?: string; attachmentType?: string }) => {
       return apiRequest("POST", `/api/conversations/${selectedConversation}/messages`, data);
     },
     onSuccess: () => {

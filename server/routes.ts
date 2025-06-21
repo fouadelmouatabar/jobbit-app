@@ -438,6 +438,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         conversationId,
         senderId: req.user!.id,
         content: req.body.content,
+        attachmentUrl: req.body.attachmentUrl,
+        attachmentName: req.body.attachmentName,
+        attachmentType: req.body.attachmentType,
         isRead: false
       });
 
