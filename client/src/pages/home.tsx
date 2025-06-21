@@ -167,18 +167,18 @@ export default function Home() {
       </section>
 
       {/* Featured Jobs Section */}
-      <section className="py-16 bg-white">
+      <section className="py-12 sm:py-16 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
+          <div className="text-center mb-8 sm:mb-12">
             {isAuthenticated && user?.role === "employer" ? (
               <>
-                <h2 className="text-3xl font-bold text-gray-900 mb-4">Hiring Success Stories</h2>
-                <p className="text-lg text-gray-600">See how other companies found their perfect candidates</p>
+                <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-3 sm:mb-4">Hiring Success Stories</h2>
+                <p className="text-base sm:text-lg text-gray-600">See how other companies found their perfect candidates</p>
               </>
             ) : (
               <>
-                <h2 className="text-3xl font-bold text-gray-900 mb-4">Featured Job Opportunities</h2>
-                <p className="text-lg text-gray-600">Discover hand-picked opportunities from top employers</p>
+                <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-3 sm:mb-4">Featured Job Opportunities</h2>
+                <p className="text-base sm:text-lg text-gray-600">Discover hand-picked opportunities from top employers</p>
               </>
             )}
           </div>
@@ -191,9 +191,9 @@ export default function Home() {
             emptyStateMessage="No jobs available at the moment."
           />
 
-          <div className="text-center mt-12">
+          <div className="text-center mt-8 sm:mt-12">
             <Link href="/jobs">
-              <Button className="bg-moroccan-red text-white px-8 py-3 rounded-lg font-semibold hover:bg-red-700 transition-colors">
+              <Button className="bg-moroccan-red text-white px-6 sm:px-8 py-3 rounded-lg font-semibold hover:bg-red-700 transition-colors">
                 View All Jobs
               </Button>
             </Link>

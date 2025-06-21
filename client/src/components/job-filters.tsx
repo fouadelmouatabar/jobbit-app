@@ -63,8 +63,8 @@ export function JobFilters({ initialFilters, onFiltersChange, onSort }: JobFilte
 
   return (
     <Card className="shadow-lg">
-      <CardContent className="p-8">
-        <h2 className="text-2xl font-bold text-gray-900 mb-6">Advanced Job Search</h2>
+      <CardContent className="p-4 sm:p-6 lg:p-8">
+        <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4 sm:mb-6">Advanced Job Search</h2>
         
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
           <div className="relative">
