@@ -372,7 +372,7 @@ export default function Messages() {
 
                 {/* Message Input */}
                 <div className="border-t p-4 bg-gray-50">
-                  <form onSubmit={handleSendMessage} className="flex space-x-3">
+                  <form onSubmit={handleSendMessage} className="flex space-x-2">
                     <Input
                       value={messageText}
                       onChange={(e) => setMessageText(e.target.value)}
