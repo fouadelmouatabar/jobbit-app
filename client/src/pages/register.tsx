@@ -19,8 +19,8 @@ import { MOROCCAN_CITIES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 const registerSchema = z.object({
-  firstName: z.string().min(2, "First name must be at least 2 characters"),
-  lastName: z.string().min(2, "Last name must be at least 2 characters"),
+  firstName: z.string().optional(),
+  lastName: z.string().optional(), 
   email: z.string().email("Invalid email address"),
   password: z.string().min(6, "Password must be at least 6 characters"),
   role: z.enum(["job_seeker", "employer"]),
@@ -29,6 +29,33 @@ const registerSchema = z.object({
   bio: z.string().optional(),
   company: z.string().optional(),
   companyDescription: z.string().optional(),
+}).refine((data) => {
+  if (data.role === "job_seeker") {
+    return data.firstName && data.firstName.length >= 2 && data.lastName && data.lastName.length >= 2;
+  }
+  if (data.role === "employer") {
+    return data.company && data.company.length >= 2;
+  }
+  return true;
+}, {
+  message: "Required fields must be filled",
+  path: ["firstName"],
+}).refine((data) => {
+  if (data.role === "job_seeker" && (!data.lastName || data.lastName.length < 2)) {
+    return false;
+  }
+  return true;
+}, {
+  message: "Last name must be at least 2 characters",
+  path: ["lastName"],
+}).refine((data) => {
+  if (data.role === "employer" && (!data.company || data.company.length < 2)) {
+    return false;
+  }
+  return true;
+}, {
+  message: "Company name must be at least 2 characters",
+  path: ["company"],
 });
 
 type RegisterForm = z.infer<typeof registerSchema>;
@@ -131,38 +158,54 @@ export default function Register() {
           </div>
           
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {selectedRole === "employer" ? (
               <div>
-                <Label htmlFor="firstName">First Name</Label>
+                <Label htmlFor="company">Company Name</Label>
                 <Input
-                  id="firstName"
-                  {...form.register("firstName")}
+                  id="company"
+                  {...form.register("company")}
                   className="mt-1"
-                  placeholder="Enter your first name"
+                  placeholder="Enter your company name"
                 />
-                {form.formState.errors.firstName && (
+                {form.formState.errors.company && (
                   <p className="text-sm text-red-600 mt-1">
-                    {form.formState.errors.firstName.message}
+                    {form.formState.errors.company.message}
                   </p>
                 )}
               </div>
-              
-              <div>
-                <Label htmlFor="lastName">Last Name</Label>
-                <Input
-                  id="lastName"
-                  {...form.register("lastName")}
-                  className="mt-1"
-                  placeholder="Enter your last name"
-                />
-                {form.formState.errors.lastName && (
-                  <p className="text-sm text-red-600 mt-1">
-                    {form.formState.errors.lastName.message}
-                  </p>
-                )}
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="firstName">First Name</Label>
+                  <Input
+                    id="firstName"
+                    {...form.register("firstName")}
+                    className="mt-1"
+                    placeholder="Enter your first name"
+                  />
+                  {form.formState.errors.firstName && (
+                    <p className="text-sm text-red-600 mt-1">
+                      {form.formState.errors.firstName.message}
+                    </p>
+                  )}
+                </div>
+                
+                <div>
+                  <Label htmlFor="lastName">Last Name</Label>
+                  <Input
+                    id="lastName"
+                    {...form.register("lastName")}
+                    className="mt-1"
+                    placeholder="Enter your last name"
+                  />
+                  {form.formState.errors.lastName && (
+                    <p className="text-sm text-red-600 mt-1">
+                      {form.formState.errors.lastName.message}
+                    </p>
+                  )}
+                </div>
               </div>
-              
-            </div>
+            )}
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
