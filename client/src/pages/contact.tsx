@@ -317,8 +317,8 @@ export default function Contact() {
                 <div className="space-y-6">
                   {contactInfo.map((info, index) => (
                     <div key={index} className="flex items-start space-x-4">
-                      <div className="w-12 h-12 bg-moroccan-red bg-opacity-10 rounded-lg flex items-center justify-center flex-shrink-0">
-                        <info.icon className="w-6 h-6 text-moroccan-red" />
+                      <div className="w-12 h-12 bg-moroccan-red rounded-lg flex items-center justify-center flex-shrink-0">
+                        <info.icon className="w-6 h-6 text-white" />
                       </div>
                       <div>
                         <h3 className="font-semibold text-gray-900 mb-2">{info.title}</h3>
