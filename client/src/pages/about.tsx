@@ -24,8 +24,8 @@ export default function About() {
             About Jobbit
           </h1>
           <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-            Connecting talented professionals with leading employers across Morocco, 
-            Spain, and France to build successful careers and thriving businesses.
+            Connecting talented professionals with leading employers across Morocco 
+            to build successful careers and thriving businesses.
           </p>
         </div>
 
@@ -103,7 +103,7 @@ export default function About() {
                 </div>
                 <h3 className="text-xl font-semibold mb-3">Multi-Regional</h3>
                 <p className="text-gray-600">
-                  Access opportunities across Morocco, Spain, and France with 
+                  Access opportunities across Morocco with 
                   localized content and cultural understanding.
                 </p>
               </CardContent>

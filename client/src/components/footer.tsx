@@ -34,8 +34,8 @@ export function Footer() {
               <h3 className="text-2xl font-bold text-moroccan-red">Jobbit</h3>
             </div>
             <p className="text-gray-300 mb-6 max-w-md">
-              Connecting talented professionals with leading employers across Morocco, 
-              Spain, and France. Your gateway to career opportunities and business growth.
+              Connecting talented professionals with leading employers across Morocco. 
+              Your gateway to career opportunities and business growth.
             </p>
             <div className="space-y-3">
               <div className="flex items-center text-gray-300">
