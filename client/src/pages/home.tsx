@@ -103,7 +103,7 @@ export default function Home() {
                     
                     {/* Quick search suggestions */}
                     <div className="mt-4 flex flex-wrap gap-2 justify-center">
-                      <span className="text-sm text-gray-500">Popular searches:</span>
+                      <span className="text-sm text-gray-500 mr-2">Popular searches:</span>
                       {['React Developer', 'Marketing Manager', 'Data Analyst', 'Sales Representative'].map((term) => (
                         <button
                           key={term}
@@ -115,7 +115,7 @@ export default function Home() {
                             if (locationTerm.trim()) params.set('location', locationTerm.trim());
                             setLocation(`/jobs?${params.toString()}`);
                           }}
-                          className="text-sm bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1 rounded-full transition-colors"
+                          className="px-3 py-1 bg-blue-50 text-blue-700 border border-blue-200 rounded-full text-sm hover:bg-blue-100 transition-colors"
                         >
                           {term}
                         </button>
