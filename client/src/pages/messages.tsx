@@ -121,42 +121,31 @@ export default function Messages() {
 
   // Handle URL parameter for auto-selecting conversation
   useEffect(() => {
+    if (conversations.length === 0) return;
+    
     const urlParams = new URLSearchParams(location.split('?')[1] || '');
     const conversationParam = urlParams.get('conversation');
     
-    if (conversationParam && conversations.length > 0) {
+    if (conversationParam) {
       const conversationId = parseInt(conversationParam);
       const conversationExists = conversations.some(conv => conv.id === conversationId);
       
-      if (conversationExists) {
+      if (conversationExists && selectedConversation !== conversationId) {
         setSelectedConversation(conversationId);
-        // Clear URL parameter after selecting conversation to clean up URL
+        // Clear URL parameter after selecting conversation
         setTimeout(() => {
           const newUrl = location.split('?')[0];
           window.history.replaceState({}, '', newUrl);
-        }, 100);
+        }, 500);
       }
+    } else if (!selectedConversation && conversations.length > 0) {
+      // Auto-select most recent conversation when no specific conversation is requested
+      const sortedConversations = [...conversations].sort((a, b) => 
+        new Date(b.createdAt || '').getTime() - new Date(a.createdAt || '').getTime()
+      );
+      setSelectedConversation(sortedConversations[0].id);
     }
-  }, [location, conversations]);
-
-  // Auto-select first conversation if redirected to messages without specific conversation
-  useEffect(() => {
-    const urlParams = new URLSearchParams(location.split('?')[1] || '');
-    const conversationParam = urlParams.get('conversation');
-    
-    if (!conversationParam && conversations.length > 0 && !selectedConversation) {
-      // Only auto-select if we came from a redirect (check if there are conversations but none selected)
-      const hasRecentConversation = conversations.some(conv => {
-        const convDate = new Date(conv.createdAt || '');
-        const fiveMinutesAgo = new Date(Date.now() - 5 * 60 * 1000);
-        return convDate > fiveMinutesAgo;
-      });
-      
-      if (hasRecentConversation) {
-        setSelectedConversation(conversations[0].id);
-      }
-    }
-  }, [conversations, selectedConversation, location]);
+  }, [conversations, location]);
 
   // Mark messages as read when conversation is selected
   useEffect(() => {
