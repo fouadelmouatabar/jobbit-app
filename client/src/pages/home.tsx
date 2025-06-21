@@ -70,16 +70,16 @@ export default function Home() {
                 </p>
                 
                 <form onSubmit={handleSearch} className="mb-12">
-                  <div className="bg-white rounded-2xl shadow-xl p-6 max-w-4xl mx-auto">
-                    <div className="flex flex-col lg:flex-row gap-4">
+                  <div className="bg-white rounded-2xl shadow-xl p-4 sm:p-6 max-w-4xl mx-auto">
+                    <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
                       <div className="relative flex-1">
                         <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
                         <Input
                           type="text"
                           value={searchTerm}
                           onChange={(e) => setSearchTerm(e.target.value)}
-                          placeholder="Job title, keywords, or company..."
-                          className="pl-12 pr-4 py-4 text-lg border-0 bg-gray-50 rounded-xl focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all"
+                          placeholder="Job title, keywords..."
+                          className="pl-12 pr-4 py-3 sm:py-4 text-base sm:text-lg border-0 bg-gray-50 rounded-xl focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all"
                         />
                       </div>
                       <div className="relative flex-1">
@@ -88,22 +88,24 @@ export default function Home() {
                           type="text"
                           value={locationTerm}
                           onChange={(e) => setLocationTerm(e.target.value)}
-                          placeholder="City, region, or remote..."
-                          className="pl-12 pr-4 py-4 text-lg border-0 bg-gray-50 rounded-xl focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all"
+                          placeholder="City or remote..."
+                          className="pl-12 pr-4 py-3 sm:py-4 text-base sm:text-lg border-0 bg-gray-50 rounded-xl focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all"
                         />
                       </div>
                       <Button 
                         type="submit"
-                        className="bg-moroccan-red text-white px-8 py-4 rounded-xl font-semibold text-base hover:bg-red-700 transition-colors flex items-center space-x-2"
+                        className="bg-moroccan-red text-white px-6 sm:px-8 py-3 sm:py-4 rounded-xl font-semibold text-sm sm:text-base hover:bg-red-700 transition-colors flex items-center justify-center space-x-2"
                       >
-                        <Briefcase className="w-5 h-5" />
-                        <span>Find Jobs</span>
+                        <Briefcase className="w-4 h-4 sm:w-5 sm:h-5" />
+                        <span className="hidden sm:inline">Find Jobs</span>
+                        <span className="sm:hidden">Search</span>
                       </Button>
                     </div>
                     
                     {/* Quick search suggestions */}
                     <div className="mt-4 flex flex-wrap gap-2 justify-center">
-                      <span className="text-sm text-gray-500 mr-2">Popular searches:</span>
+                      <span className="text-xs sm:text-sm text-gray-500 mr-2 hidden sm:inline">Popular searches:</span>
+                      <span className="text-xs text-gray-500 mr-2 sm:hidden">Popular:</span>
                       {['React Developer', 'Marketing Manager', 'Data Analyst', 'Sales Representative'].map((term) => (
                         <button
                           key={term}
@@ -117,7 +119,8 @@ export default function Home() {
                           }}
                           className="px-2 py-1 bg-blue-50 text-blue-700 border border-blue-200 rounded-full text-xs font-semibold hover:bg-blue-100 transition-colors"
                         >
-                          {term}
+                          <span className="hidden sm:inline">{term}</span>
+                          <span className="sm:hidden">{term.split(' ')[0]}</span>
                         </button>
                       ))}
                     </div>

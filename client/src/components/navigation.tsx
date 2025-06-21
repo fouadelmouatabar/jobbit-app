@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/components/auth-provider";
 import { Button } from "@/components/ui/button";
@@ -8,12 +9,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { User, LogOut, Settings, Briefcase, Plus, MessageCircle } from "lucide-react";
+import { User, LogOut, Settings, Briefcase, Plus, MessageCircle, Menu, X } from "lucide-react";
 import { getAvatarFallback } from "@/lib/utils";
 
 export function Navigation() {
   const [location] = useLocation();
   const { user, logout, isAuthenticated } = useAuth();
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const handleLogout = () => {
     logout();
@@ -29,10 +31,10 @@ export function Navigation() {
         <div className="flex justify-between items-center h-16">
           <div className="flex items-center">
             <Link href="/" className="flex-shrink-0">
-              <h1 className="text-2xl font-bold text-primary">Jobbit</h1>
+              <h1 className="text-xl sm:text-2xl font-bold text-primary">Jobbit</h1>
             </Link>
-            <div className="hidden md:block ml-10">
-              <div className="flex items-baseline space-x-8">
+            <div className="hidden lg:block ml-10">
+              <div className="flex items-baseline space-x-6 xl:space-x-8">
                 {!isAuthenticated && (
                   <Link href="/">
                     <span className={`px-3 py-2 text-sm font-medium transition-colors cursor-pointer ${
@@ -134,16 +136,35 @@ export function Navigation() {
             </div>
           </div>
           
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-2 sm:space-x-4">
+            {/* Mobile menu button */}
+            <button
+              className="lg:hidden inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 transition-colors"
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            >
+              {isMobileMenuOpen ? (
+                <X className="h-6 w-6" />
+              ) : (
+                <Menu className="h-6 w-6" />
+              )}
+            </button>
+
             {isAuthenticated && user ? (
               <>
                 {user.role === "employer" && (
-                  <Link href="/employer/post-job">
-                    <Button size="sm" className="bg-primary text-white hover:bg-blue-700 rounded-full">
-                      <Plus className="w-4 h-4 mr-2" />
-                      Add Job
-                    </Button>
-                  </Link>
+                  <>
+                    <Link href="/employer/post-job" className="hidden sm:block">
+                      <Button size="sm" className="bg-primary text-white hover:bg-blue-700 rounded-full">
+                        <Plus className="w-4 h-4 mr-2" />
+                        Add Job
+                      </Button>
+                    </Link>
+                    <Link href="/employer/post-job" className="sm:hidden">
+                      <Button size="sm" className="bg-primary text-white hover:bg-blue-700 rounded-full p-2">
+                        <Plus className="w-4 h-4" />
+                      </Button>
+                    </Link>
+                  </>
                 )}
 
                 <DropdownMenu>
@@ -207,6 +228,115 @@ export function Navigation() {
             )}
           </div>
         </div>
+
+        {/* Mobile menu */}
+        {isMobileMenuOpen && (
+          <div className="lg:hidden border-t border-gray-200 bg-white">
+            <div className="px-4 py-6 space-y-4">
+              {!isAuthenticated && (
+                <>
+                  <Link href="/" onClick={() => setIsMobileMenuOpen(false)}>
+                    <span className={`block px-3 py-2 text-base font-medium transition-colors ${
+                      location === "/" 
+                        ? "text-primary bg-blue-50" 
+                        : "text-gray-600 hover:text-primary hover:bg-gray-50"
+                    } rounded-md`}>
+                      Home
+                    </span>
+                  </Link>
+                  <Link href="/jobs" onClick={() => setIsMobileMenuOpen(false)}>
+                    <span className={`block px-3 py-2 text-base font-medium transition-colors ${
+                      location === "/jobs" 
+                        ? "text-primary bg-blue-50" 
+                        : "text-gray-600 hover:text-primary hover:bg-gray-50"
+                    } rounded-md`}>
+                      Find Jobs
+                    </span>
+                  </Link>
+                  <Link href="/about" onClick={() => setIsMobileMenuOpen(false)}>
+                    <span className={`block px-3 py-2 text-base font-medium transition-colors ${
+                      location === "/about" 
+                        ? "text-primary bg-blue-50" 
+                        : "text-gray-600 hover:text-primary hover:bg-gray-50"
+                    } rounded-md`}>
+                      About Us
+                    </span>
+                  </Link>
+                </>
+              )}
+
+              {isAuthenticated && user?.role === "employer" && (
+                <>
+                  <Link href="/employer/dashboard" onClick={() => setIsMobileMenuOpen(false)}>
+                    <span className={`block px-3 py-2 text-base font-medium transition-colors ${
+                      location.startsWith("/employer") 
+                        ? "text-primary bg-blue-50" 
+                        : "text-gray-600 hover:text-primary hover:bg-gray-50"
+                    } rounded-md`}>
+                      Dashboard
+                    </span>
+                  </Link>
+                  <Link href="/messages" onClick={() => setIsMobileMenuOpen(false)}>
+                    <span className={`block px-3 py-2 text-base font-medium transition-colors ${
+                      location === "/messages" 
+                        ? "text-primary bg-blue-50" 
+                        : "text-gray-600 hover:text-primary hover:bg-gray-50"
+                    } rounded-md`}>
+                      Messages
+                    </span>
+                  </Link>
+                  <Link href="/jobs" onClick={() => setIsMobileMenuOpen(false)}>
+                    <span className={`block px-3 py-2 text-base font-medium transition-colors ${
+                      location === "/jobs" 
+                        ? "text-primary bg-blue-50" 
+                        : "text-gray-600 hover:text-primary hover:bg-gray-50"
+                    } rounded-md`}>
+                      Browse Jobs
+                    </span>
+                  </Link>
+                  <Link href="/employer/post-job" onClick={() => setIsMobileMenuOpen(false)}>
+                    <Button className="w-full bg-primary text-white hover:bg-blue-700 mt-2">
+                      <Plus className="w-4 h-4 mr-2" />
+                      Add Job
+                    </Button>
+                  </Link>
+                </>
+              )}
+
+              {isAuthenticated && user?.role === "job_seeker" && (
+                <>
+                  <Link href="/jobs" onClick={() => setIsMobileMenuOpen(false)}>
+                    <span className={`block px-3 py-2 text-base font-medium transition-colors ${
+                      location === "/jobs" 
+                        ? "text-primary bg-blue-50" 
+                        : "text-gray-600 hover:text-primary hover:bg-gray-50"
+                    } rounded-md`}>
+                      Find Jobs
+                    </span>
+                  </Link>
+                  <Link href="/dashboard" onClick={() => setIsMobileMenuOpen(false)}>
+                    <span className={`block px-3 py-2 text-base font-medium transition-colors ${
+                      location === "/dashboard" 
+                        ? "text-primary bg-blue-50" 
+                        : "text-gray-600 hover:text-primary hover:bg-gray-50"
+                    } rounded-md`}>
+                      Dashboard
+                    </span>
+                  </Link>
+                  <Link href="/messages" onClick={() => setIsMobileMenuOpen(false)}>
+                    <span className={`block px-3 py-2 text-base font-medium transition-colors ${
+                      location === "/messages" 
+                        ? "text-primary bg-blue-50" 
+                        : "text-gray-600 hover:text-primary hover:bg-gray-50"
+                    } rounded-md`}>
+                      Messages
+                    </span>
+                  </Link>
+                </>
+              )}
+            </div>
+          </div>
+        )}
       </div>
     </nav>
   );
