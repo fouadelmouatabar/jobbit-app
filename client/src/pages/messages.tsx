@@ -524,7 +524,7 @@ export default function Messages() {
                         accept="image/*,.pdf,.doc,.docx,.txt"
                       />
                       
-                      {/* Textarea */}
+                      {/* Textarea with integrated controls */}
                       <div className="bg-gray-100 rounded-lg border border-gray-200 focus-within:border-gray-300">
                         <textarea
                           value={messageText}
@@ -532,35 +532,35 @@ export default function Messages() {
                           placeholder="Message Agent..."
                           disabled={sendMessageMutation.isPending}
                           rows={3}
-                          className="w-full p-3 border-0 bg-transparent resize-none focus:outline-none text-gray-900 placeholder:text-gray-500"
+                          className="w-full p-3 pb-12 border-0 bg-transparent resize-none focus:outline-none text-gray-900 placeholder:text-gray-500"
                         />
-                      </div>
-                      
-                      {/* Bottom Controls */}
-                      <div className="flex items-center justify-between">
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => fileInputRef.current?.click()}
-                          disabled={sendMessageMutation.isPending}
-                          className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100"
-                        >
-                          <Paperclip className="w-5 h-5" />
-                        </Button>
                         
-                        <Button 
-                          type="submit" 
-                          disabled={(!messageText.trim() && !attachedFile) || sendMessageMutation.isPending}
-                          size="sm"
-                          className="bg-gray-300 hover:bg-gray-400 text-gray-700 p-2 rounded-md"
-                        >
-                          {sendMessageMutation.isPending ? (
-                            <div className="w-4 h-4 border-2 border-gray-600 border-t-transparent rounded-full animate-spin" />
-                          ) : (
-                            <Send className="w-4 h-4" />
-                          )}
-                        </Button>
+                        {/* Controls inside the box */}
+                        <div className="flex items-center justify-between px-3 pb-3">
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => fileInputRef.current?.click()}
+                            disabled={sendMessageMutation.isPending}
+                            className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-200"
+                          >
+                            <Paperclip className="w-5 h-5" />
+                          </Button>
+                          
+                          <Button 
+                            type="submit" 
+                            disabled={(!messageText.trim() && !attachedFile) || sendMessageMutation.isPending}
+                            size="sm"
+                            className="bg-gray-300 hover:bg-gray-400 text-gray-700 p-2 rounded-md"
+                          >
+                            {sendMessageMutation.isPending ? (
+                              <div className="w-4 h-4 border-2 border-gray-600 border-t-transparent rounded-full animate-spin" />
+                            ) : (
+                              <Send className="w-4 h-4" />
+                            )}
+                          </Button>
+                        </div>
                       </div>
                     </form>
                   </div>
