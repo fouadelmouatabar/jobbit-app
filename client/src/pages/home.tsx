@@ -1,16 +1,20 @@
-import { Link } from "wouter";
+import { useState } from "react";
+import { Link, useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { JobGrid } from "@/components/job-grid";
 import { Footer } from "@/components/footer";
-import { Search, MapPin, TrendingUp, Users, Building } from "lucide-react";
+import { Search, MapPin, TrendingUp, Users, Building, Briefcase } from "lucide-react";
 import { Job } from "@shared/schema";
 import { useAuth } from "@/components/auth-provider";
 
 export default function Home() {
   const { user, isAuthenticated } = useAuth();
+  const [, setLocation] = useLocation();
+  const [searchTerm, setSearchTerm] = useState("");
+  const [locationTerm, setLocationTerm] = useState("");
   
   const { data: jobs = [], isLoading } = useQuery<Job[]>({
     queryKey: ["/api/jobs"],
@@ -24,6 +28,14 @@ export default function Home() {
 
   const activeJobs = jobs.filter(job => job.isActive);
   const featuredJobs = activeJobs.slice(0, 6);
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const params = new URLSearchParams();
+    if (searchTerm.trim()) params.set('search', searchTerm.trim());
+    if (locationTerm.trim()) params.set('location', locationTerm.trim());
+    setLocation(`/jobs${params.toString() ? `?${params.toString()}` : ''}`);
+  };
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -57,29 +69,60 @@ export default function Home() {
                   Connect with top employers and discover opportunities that match your skills and ambitions.
                 </p>
                 
-                <div className="flex flex-col sm:flex-row justify-center items-center space-y-4 sm:space-y-0 sm:space-x-4 mb-12">
-                  <div className="relative flex-1 max-w-md">
-                    <Search className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
-                    <Input
-                      type="text"
-                      placeholder="Job title, keywords..."
-                      className="pl-10 pr-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-white focus:border-transparent"
-                    />
+                <form onSubmit={handleSearch} className="mb-12">
+                  <div className="bg-white rounded-2xl shadow-xl p-6 max-w-4xl mx-auto">
+                    <div className="flex flex-col lg:flex-row gap-4">
+                      <div className="relative flex-1">
+                        <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                        <Input
+                          type="text"
+                          value={searchTerm}
+                          onChange={(e) => setSearchTerm(e.target.value)}
+                          placeholder="Job title, keywords, or company..."
+                          className="pl-12 pr-4 py-4 text-lg border-0 bg-gray-50 rounded-xl focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all"
+                        />
+                      </div>
+                      <div className="relative flex-1">
+                        <MapPin className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                        <Input
+                          type="text"
+                          value={locationTerm}
+                          onChange={(e) => setLocationTerm(e.target.value)}
+                          placeholder="City, region, or remote..."
+                          className="pl-12 pr-4 py-4 text-lg border-0 bg-gray-50 rounded-xl focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all"
+                        />
+                      </div>
+                      <Button 
+                        type="submit"
+                        className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white px-8 py-4 rounded-xl font-semibold text-lg shadow-lg hover:shadow-xl transition-all duration-200 flex items-center space-x-2"
+                      >
+                        <Briefcase className="w-5 h-5" />
+                        <span>Find Jobs</span>
+                      </Button>
+                    </div>
+                    
+                    {/* Quick search suggestions */}
+                    <div className="mt-4 flex flex-wrap gap-2 justify-center">
+                      <span className="text-sm text-gray-500">Popular searches:</span>
+                      {['React Developer', 'Marketing Manager', 'Data Analyst', 'Sales Representative'].map((term) => (
+                        <button
+                          key={term}
+                          type="button"
+                          onClick={() => {
+                            setSearchTerm(term);
+                            const params = new URLSearchParams();
+                            params.set('search', term);
+                            if (locationTerm.trim()) params.set('location', locationTerm.trim());
+                            setLocation(`/jobs?${params.toString()}`);
+                          }}
+                          className="text-sm bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1 rounded-full transition-colors"
+                        >
+                          {term}
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                  <div className="relative flex-1 max-w-md">
-                    <MapPin className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
-                    <Input
-                      type="text"
-                      placeholder="Location"
-                      className="pl-10 pr-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-white focus:border-transparent"
-                    />
-                  </div>
-                  <Link href="/jobs">
-                    <Button className="bg-moroccan-red text-white px-8 py-3 rounded-lg font-semibold hover:bg-red-700 transition-colors">
-                      Search Jobs
-                    </Button>
-                  </Link>
-                </div>
+                </form>
               </>
             )}
             
