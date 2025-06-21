@@ -15,16 +15,16 @@ export function buildJobConditions(filters: JobFilters) {
   if (filters.search) {
     conditions.push(like(jobs.title, `%${filters.search}%`));
   }
-  if (filters.location) {
+  if (filters.location && filters.location !== "All Cities") {
     conditions.push(eq(jobs.location, filters.location));
   }
-  if (filters.category) {
+  if (filters.category && filters.category !== "All Categories") {
     conditions.push(eq(jobs.category, filters.category));
   }
   if (filters.employerId) {
     conditions.push(eq(jobs.employerId, filters.employerId));
   }
-  if (filters.salaryRange) {
+  if (filters.salaryRange && filters.salaryRange !== "Any Salary") {
     const [min, max] = parseSalaryRange(filters.salaryRange);
     if (min > 0) conditions.push(gte(jobs.averageSalary, min));
     if (max < Infinity) conditions.push(lte(jobs.averageSalary, max));
@@ -35,16 +35,16 @@ export function buildJobConditions(filters: JobFilters) {
 
 export function parseSalaryRange(range: string): [number, number] {
   switch (range) {
-    case "0-5000":
-      return [0, 5000];
-    case "5000-10000":
+    case "5,000 - 10,000 MAD":
       return [5000, 10000];
-    case "10000-15000":
+    case "10,000 - 15,000 MAD":
       return [10000, 15000];
-    case "15000-20000":
+    case "15,000 - 20,000 MAD":
       return [15000, 20000];
-    case "20000+":
+    case "20,000+ MAD":
       return [20000, Infinity];
+    case "Any Salary":
+      return [0, Infinity];
     default:
       return [0, Infinity];
   }

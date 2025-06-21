@@ -236,6 +236,7 @@ Preferred communication style: Simple, everyday language.
 - June 18, 2025: Enhanced avatar display across all components to show uploaded profile pictures instead of placeholder initials when users have uploaded avatars, including job seeker dashboard, navigation header, messages interface, and profile modals
 - June 18, 2025: Updated job cards and job listings to display company avatars from employer profiles instead of fallback placeholders, including database schema changes to include employer avatar in job queries with left join to users table
 - June 18, 2025: Reduced spacing between text input and send button in messages interface for more compact layout
+- June 18, 2025: Fixed salary range filtering in Advanced Job Search by updating parseSalaryRange function to handle frontend format ("5,000 - 10,000 MAD") and added proper handling of default filter values ("Any Salary", "All Cities", "All Categories")
 
 ## Changelog
 
