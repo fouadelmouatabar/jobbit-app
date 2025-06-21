@@ -432,8 +432,8 @@ export default function JobSeekerDashboard() {
                           <div key={application.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
                             <div className="flex items-center space-x-4">
                               <Avatar className="w-10 h-10">
-                                <AvatarFallback className={`${getAvatarColor(application.job?.company || "Unknown")} text-white font-semibold text-sm`}>
-                                  {getCompanyInitials(application.job?.company || "UK")}
+                                <AvatarFallback className={`${getAvatarFallback(application.job?.company || "Unknown").className} font-semibold text-sm`}>
+                                  {getAvatarFallback(application.job?.company || "Unknown").initials}
                                 </AvatarFallback>
                               </Avatar>
                               <div>
@@ -597,8 +597,8 @@ export default function JobSeekerDashboard() {
                       <div key={job.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
                         <div className="flex items-center space-x-4">
                           <Avatar className="w-10 h-10">
-                            <AvatarFallback className={`${getAvatarColor(job.company)} text-white font-semibold text-sm`}>
-                              {getCompanyInitials(job.company)}
+                            <AvatarFallback className={`${getAvatarFallback(job.company).className} font-semibold text-sm`}>
+                              {getAvatarFallback(job.company).initials}
                             </AvatarFallback>
                           </Avatar>
                           <div>
