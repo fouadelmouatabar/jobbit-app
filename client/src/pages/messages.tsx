@@ -545,7 +545,6 @@ export default function Messages() {
                         />
                         
                         <div className="flex items-center px-3">
-                          <span className="text-sm text-gray-500 mr-3">Have feedback?</span>
                           <Button 
                             type="submit" 
                             disabled={(!messageText.trim() && !attachedFile) || sendMessageMutation.isPending}
