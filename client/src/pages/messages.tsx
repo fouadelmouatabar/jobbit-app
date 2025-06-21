@@ -33,7 +33,10 @@ import {
   Building2,
   Clock,
   Trash2,
-  MoreVertical
+  MoreVertical,
+  Paperclip,
+  Image,
+  File
 } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -53,7 +56,9 @@ export default function Messages() {
   const [location] = useLocation();
   const [selectedConversation, setSelectedConversation] = useState<number | null>(null);
   const [messageText, setMessageText] = useState("");
+  const [attachedFile, setAttachedFile] = useState<File | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Fetch conversations
   const { data: conversations = [], isLoading: loadingConversations } = useQuery<ConversationWithUsers[]>({
@@ -156,9 +161,38 @@ export default function Messages() {
 
   const handleSendMessage = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!messageText.trim() || !selectedConversation) return;
+    if ((!messageText.trim() && !attachedFile) || !selectedConversation) return;
     
-    sendMessageMutation.mutate({ content: messageText.trim() });
+    let content = messageText.trim();
+    if (attachedFile) {
+      content = content || `📎 ${attachedFile.name}`;
+    }
+    
+    sendMessageMutation.mutate({ content });
+    setAttachedFile(null);
+  };
+
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      // Check file size (5MB limit)
+      if (file.size > 5 * 1024 * 1024) {
+        toast({
+          title: "File too large",
+          description: "Please select a file smaller than 5MB",
+          variant: "destructive",
+        });
+        return;
+      }
+      setAttachedFile(file);
+    }
+  };
+
+  const removeAttachment = () => {
+    setAttachedFile(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
   };
 
   const getOtherUser = (conversation: ConversationWithUsers) => {
@@ -384,27 +418,86 @@ export default function Messages() {
                 </ScrollArea>
 
                 {/* Message Input */}
-                <div className="border-t p-4 bg-gray-50">
-                  <form onSubmit={handleSendMessage} className="flex space-x-2">
-                    <Input
-                      value={messageText}
-                      onChange={(e) => setMessageText(e.target.value)}
-                      placeholder="Type your message..."
-                      disabled={sendMessageMutation.isPending}
-                      className="flex-1 border-none bg-white shadow-sm focus:ring-2 focus:ring-blue-500"
-                    />
-                    <Button 
-                      type="submit" 
-                      disabled={!messageText.trim() || sendMessageMutation.isPending}
-                      className="bg-blue-600 hover:bg-blue-700 text-white px-4"
-                    >
-                      {sendMessageMutation.isPending ? (
-                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                      ) : (
-                        <Send className="w-4 h-4" />
-                      )}
-                    </Button>
-                  </form>
+                <div className="border-t bg-white">
+                  {/* Attachment Preview */}
+                  {attachedFile && (
+                    <div className="p-3 border-b bg-blue-50">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center space-x-2">
+                          <div className="p-2 bg-blue-100 rounded-lg">
+                            {attachedFile.type.startsWith('image/') ? (
+                              <Image className="w-4 h-4 text-blue-600" />
+                            ) : (
+                              <File className="w-4 h-4 text-blue-600" />
+                            )}
+                          </div>
+                          <div>
+                            <p className="text-sm font-medium text-gray-900 truncate max-w-48">
+                              {attachedFile.name}
+                            </p>
+                            <p className="text-xs text-gray-500">
+                              {(attachedFile.size / 1024 / 1024).toFixed(2)} MB
+                            </p>
+                          </div>
+                        </div>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={removeAttachment}
+                          className="text-gray-400 hover:text-red-500"
+                        >
+                          ×
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+                  
+                  {/* Input Area */}
+                  <div className="p-4">
+                    <form onSubmit={handleSendMessage} className="flex items-end space-x-2">
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        onChange={handleFileSelect}
+                        className="hidden"
+                        accept="image/*,.pdf,.doc,.docx,.txt"
+                      />
+                      
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => fileInputRef.current?.click()}
+                        disabled={sendMessageMutation.isPending}
+                        className="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50"
+                      >
+                        <Paperclip className="w-5 h-5" />
+                      </Button>
+                      
+                      <div className="flex-1 relative">
+                        <Input
+                          value={messageText}
+                          onChange={(e) => setMessageText(e.target.value)}
+                          placeholder="Type your message..."
+                          disabled={sendMessageMutation.isPending}
+                          className="pr-12 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        />
+                      </div>
+                      
+                      <Button 
+                        type="submit" 
+                        disabled={(!messageText.trim() && !attachedFile) || sendMessageMutation.isPending}
+                        className="bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-lg"
+                      >
+                        {sendMessageMutation.isPending ? (
+                          <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                        ) : (
+                          <Send className="w-5 h-5" />
+                        )}
+                      </Button>
+                    </form>
+                  </div>
                 </div>
               </CardContent>
             </>
