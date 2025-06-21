@@ -3,7 +3,7 @@ import { Job } from "@shared/schema";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { MapPin, Clock, Bookmark, Monitor } from "lucide-react";
 import { formatSalary, formatRelativeTime, WORK_ARRANGEMENTS } from "@/lib/constants";
 import { useAuth } from "@/components/auth-provider";
@@ -63,6 +63,7 @@ export function JobCard({ job, onBookmark, isBookmarked = false, hasApplied = fa
         <div className="flex items-start justify-between mb-4">
           <div className="flex items-center space-x-3">
             <Avatar className="w-12 h-12">
+              <AvatarImage src={job.employerAvatar} alt={job.company} />
               <AvatarFallback className={`${getAvatarColor(job.company)} text-white font-semibold`}>
                 {getCompanyInitials(job.company)}
               </AvatarFallback>

@@ -244,13 +244,45 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getJob(id: number): Promise<Job | undefined> {
-    const [job] = await db.select().from(jobs).where(eq(jobs.id, id));
+    const [job] = await db.select({
+      id: jobs.id,
+      title: jobs.title,
+      description: jobs.description,
+      location: jobs.location,
+      company: jobs.company,
+      type: jobs.type,
+      workArrangement: jobs.workArrangement,
+      averageSalary: jobs.averageSalary,
+      skills: jobs.skills,
+      employerId: jobs.employerId,
+      isActive: jobs.isActive,
+      createdAt: jobs.createdAt,
+      employerAvatar: users.avatar,
+    }).from(jobs)
+      .leftJoin(users, eq(jobs.employerId, users.id))
+      .where(eq(jobs.id, id));
     return job || undefined;
   }
 
   async getJobs(filters?: JobFilters): Promise<Job[]> {
     try {
-      let query = db.select().from(jobs);
+      let query = db.select({
+        id: jobs.id,
+        title: jobs.title,
+        description: jobs.description,
+        location: jobs.location,
+        company: jobs.company,
+        type: jobs.type,
+        workArrangement: jobs.workArrangement,
+        averageSalary: jobs.averageSalary,
+        skills: jobs.skills,
+        employerId: jobs.employerId,
+        isActive: jobs.isActive,
+        createdAt: jobs.createdAt,
+        employerAvatar: users.avatar,
+      }).from(jobs)
+        .leftJoin(users, eq(jobs.employerId, users.id));
+      
       const conditions = buildJobConditions(filters || {});
       
       if (conditions) {

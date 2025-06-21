@@ -117,7 +117,9 @@ export const loginSchema = z.object({
 
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
-export type Job = typeof jobs.$inferSelect;
+export type Job = typeof jobs.$inferSelect & {
+  employerAvatar?: string | null;
+};
 export type InsertJob = z.infer<typeof insertJobSchema>;
 export type Application = typeof applications.$inferSelect;
 export type InsertApplication = z.infer<typeof insertApplicationSchema>;
