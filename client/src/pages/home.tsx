@@ -115,7 +115,7 @@ export default function Home() {
                             if (locationTerm.trim()) params.set('location', locationTerm.trim());
                             setLocation(`/jobs?${params.toString()}`);
                           }}
-                          className="px-3 py-1 bg-blue-50 text-blue-700 border border-blue-200 rounded-full text-sm hover:bg-blue-100 transition-colors"
+                          className="px-2 py-1 bg-blue-50 text-blue-700 border border-blue-200 rounded-full text-xs font-bold hover:bg-blue-100 transition-colors"
                         >
                           {term}
                         </button>
