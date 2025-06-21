@@ -233,6 +233,7 @@ Preferred communication style: Simple, everyday language.
 - June 18, 2025: Enhanced messaging functionality to automatically select conversations when redirected from applications page, improving user workflow by directly opening the relevant conversation
 - June 18, 2025: Fixed conversation auto-selection issue by updating all "Message" and "Contact" buttons across company profiles and job seeker dashboard to include conversation ID in URL parameters when redirecting to messages page
 - June 18, 2025: Updated job seeker dashboard profile card to display phone number instead of experience field for more relevant contact information
+- June 18, 2025: Enhanced avatar display across all components to show uploaded profile pictures instead of placeholder initials when users have uploaded avatars, including job seeker dashboard, navigation header, messages interface, and profile modals
 
 ## Changelog
 

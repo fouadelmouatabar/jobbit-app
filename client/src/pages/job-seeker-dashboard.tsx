@@ -6,7 +6,7 @@ import { Application, Job } from "@shared/schema";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { 
   Send, 
   Eye, 
@@ -299,6 +299,7 @@ export default function JobSeekerDashboard() {
                 </Link>
                 <div className="text-center mb-6">
                   <Avatar className="w-20 h-20 mx-auto mb-4">
+                    <AvatarImage src={user.avatar} alt={`${user.firstName} ${user.lastName}`} />
                     <AvatarFallback className="bg-primary text-white text-2xl">
                       {getInitials(`${user.firstName} ${user.lastName}`)}
                     </AvatarFallback>
