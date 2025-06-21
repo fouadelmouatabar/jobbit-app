@@ -240,6 +240,7 @@ Preferred communication style: Simple, everyday language.
 - June 18, 2025: Fixed contact button in employer dashboard job applications page by removing duplicate JSON parsing in handleContactJobSeeker function since apiRequest already handles response parsing
 - June 18, 2025: Enhanced conversation auto-selection in messages page by improving URL parameter handling, removing selectedConversation dependency from useEffect to prevent conflicts, and adding fallback logic to auto-select recent conversations when redirected from contact buttons
 - June 18, 2025: Simplified conversation auto-selection logic to properly handle URL parameters and automatically select the most recent conversation when no specific conversation is requested, fixing the issue where contact buttons didn't auto-select conversations
+- June 18, 2025: Restructured messages page layout to position message input form at the bottom of the page with fixed positioning, improved responsive layout with full viewport height utilization
 
 ## Changelog
 
