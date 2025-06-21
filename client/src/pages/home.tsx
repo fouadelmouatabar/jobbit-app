@@ -88,7 +88,7 @@ export default function Home() {
                           type="text"
                           value={locationTerm}
                           onChange={(e) => setLocationTerm(e.target.value)}
-                          placeholder="City or remote..."
+                          placeholder="Location"
                           className="pl-12 pr-4 py-3 sm:py-4 text-base sm:text-lg border-0 bg-gray-50 rounded-xl focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all"
                         />
                       </div>
