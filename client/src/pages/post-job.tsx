@@ -33,7 +33,7 @@ const jobSchema = z.object({
   type: z.string().min(1, "Job type is required"),
   workArrangement: z.string().min(1, "Work arrangement is required"),
   averageSalary: z.number().min(1000, "Average salary must be at least 1,000 MAD"),
-  skills: z.array(z.string()).min(1, "At least one skill is required"),
+  skills: z.array(z.string()).min(1, "At least one tag is required"),
   isActive: z.boolean().default(true),
 });
 
@@ -337,13 +337,13 @@ export default function PostJob() {
               </div>
 
               <div>
-                <Label>Required Skills *</Label>
+                <Label>Tags *</Label>
                 <div className="mt-2 space-y-3">
                   <div className="flex space-x-2">
                     <Input
                       value={skillInput}
                       onChange={(e) => setSkillInput(e.target.value)}
-                      placeholder="Enter a skill and press Add"
+                      placeholder="Enter a tag and press Add"
                       onKeyPress={(e) => {
                         if (e.key === "Enter") {
                           e.preventDefault();
