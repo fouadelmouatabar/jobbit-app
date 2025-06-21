@@ -514,7 +514,7 @@ export default function Messages() {
                   )}
                   
                   {/* Input Area */}
-                  <div className="p-3">
+                  <div className="p-2">
                     <form onSubmit={handleSendMessage}>
                       <input
                         ref={fileInputRef}
@@ -532,7 +532,7 @@ export default function Messages() {
                           placeholder="Message Agent..."
                           disabled={sendMessageMutation.isPending}
                           rows={1}
-                          className="w-full p-2 pb-6 border-0 bg-transparent resize-none focus:outline-none text-gray-900 placeholder:text-gray-500 text-sm"
+                          className="w-full p-2 pb-5 border-0 bg-transparent resize-none focus:outline-none text-gray-900 placeholder:text-gray-500 text-sm leading-tight"
                         />
                         
                         {/* Controls inside the box */}
@@ -543,7 +543,7 @@ export default function Messages() {
                             size="sm"
                             onClick={() => fileInputRef.current?.click()}
                             disabled={sendMessageMutation.isPending}
-                            className="p-1.5 text-gray-500 hover:text-gray-700 hover:bg-gray-200"
+                            className="p-1 text-gray-500 hover:text-gray-700 hover:bg-gray-200"
                           >
                             <Paperclip className="w-4 h-4" />
                           </Button>
@@ -552,7 +552,7 @@ export default function Messages() {
                             type="submit" 
                             disabled={(!messageText.trim() && !attachedFile) || sendMessageMutation.isPending}
                             size="sm"
-                            className="bg-gray-300 hover:bg-gray-400 text-gray-700 p-1.5 rounded-md"
+                            className="bg-gray-300 hover:bg-gray-400 text-gray-700 p-1 rounded-md"
                           >
                             {sendMessageMutation.isPending ? (
                               <div className="w-3.5 h-3.5 border-2 border-gray-600 border-t-transparent rounded-full animate-spin" />
