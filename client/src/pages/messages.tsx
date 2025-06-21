@@ -514,7 +514,7 @@ export default function Messages() {
                   )}
                   
                   {/* Input Area */}
-                  <div className="p-2">
+                  <div className="p-4 border-t bg-white">
                     <form onSubmit={handleSendMessage}>
                       <input
                         ref={fileInputRef}
@@ -524,26 +524,26 @@ export default function Messages() {
                         accept="image/*,.pdf,.doc,.docx,.txt"
                       />
                       
-                      {/* Textarea with integrated controls */}
-                      <div className="bg-gray-100 rounded-lg border border-gray-200 focus-within:border-gray-300">
+                      {/* Enhanced message input */}
+                      <div className="relative bg-gray-50 rounded-xl border border-gray-200 focus-within:border-blue-300 focus-within:ring-2 focus-within:ring-blue-100 transition-all duration-200 shadow-sm hover:shadow-md">
                         <textarea
                           value={messageText}
                           onChange={(e) => setMessageText(e.target.value)}
                           placeholder="Message Agent..."
                           disabled={sendMessageMutation.isPending}
                           rows={1}
-                          className="w-full p-2 pb-5 border-0 bg-transparent resize-none focus:outline-none text-gray-900 placeholder:text-gray-500 text-sm leading-tight"
+                          className="w-full px-4 py-3 pr-20 border-0 bg-transparent resize-none focus:outline-none text-gray-900 placeholder:text-gray-500 text-sm leading-relaxed"
                         />
                         
-                        {/* Controls inside the box */}
-                        <div className="flex items-center justify-between px-2 pb-1">
+                        {/* Controls positioned absolutely */}
+                        <div className="absolute bottom-2 right-2 flex items-center space-x-2">
                           <Button
                             type="button"
                             variant="ghost"
                             size="sm"
                             onClick={() => fileInputRef.current?.click()}
                             disabled={sendMessageMutation.isPending}
-                            className="p-1 text-gray-500 hover:text-gray-700 hover:bg-gray-200"
+                            className="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
                           >
                             <Paperclip className="w-4 h-4" />
                           </Button>
@@ -552,12 +552,12 @@ export default function Messages() {
                             type="submit" 
                             disabled={(!messageText.trim() && !attachedFile) || sendMessageMutation.isPending}
                             size="sm"
-                            className="bg-gray-300 hover:bg-gray-400 text-gray-700 p-1 rounded-md"
+                            className="bg-blue-600 hover:bg-blue-700 text-white p-2 rounded-lg shadow-sm transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
                           >
                             {sendMessageMutation.isPending ? (
-                              <div className="w-3.5 h-3.5 border-2 border-gray-600 border-t-transparent rounded-full animate-spin" />
+                              <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
                             ) : (
-                              <Send className="w-3.5 h-3.5" />
+                              <Send className="w-4 h-4" />
                             )}
                           </Button>
                         </div>
