@@ -23,11 +23,7 @@ import { eq, and, or, isNull, desc } from "drizzle-orm";
 // Query helpers and utilities
 import { buildJobConditions, type JobFilters, handleDatabaseError } from "./query-helpers";
 
-/* ===================================
- * STORAGE INTERFACE DEFINITION
- * ===================================
- * Defines the contract for all storage operations across the application
- */
+// Storage interface - defines what methods our storage layer needs to implement
 export interface IStorage {
   // User management
   getUser(id: number): Promise<User | undefined>;
@@ -35,14 +31,14 @@ export interface IStorage {
   createUser(user: InsertUser): Promise<User>;
   updateUser(id: number, updates: Partial<User>): Promise<User | undefined>;
 
-  // Job methods
+  // Jobs
   getJob(id: number): Promise<Job | undefined>;
   getJobs(filters?: JobFilters): Promise<Job[]>;
   createJob(job: InsertJob): Promise<Job>;
   updateJob(id: number, updates: Partial<Job>): Promise<Job | undefined>;
   deleteJob(id: number): Promise<boolean>;
 
-  // Application methods
+  // Applications
   getApplication(id: number): Promise<Application | undefined>;
   getApplicationsByJob(jobId: number): Promise<Application[]>;
   getApplicationsByUser(userId: number): Promise<Application[]>;
@@ -56,7 +52,7 @@ export interface IStorage {
   addBookmark(bookmark: InsertBookmark): Promise<Bookmark>;
   removeBookmark(userId: number, jobId: number): Promise<boolean>;
 
-  // Messaging methods
+  // Messaging
   getConversations(userId: number): Promise<Conversation[]>;
   getConversation(id: number): Promise<Conversation | undefined>;
   createConversation(conversation: InsertConversation): Promise<Conversation>;

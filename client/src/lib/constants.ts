@@ -8,6 +8,7 @@
 /**
  * List of major cities in Morocco for location dropdowns
  */
+// Major Moroccan cities for the location dropdown
 export const MOROCCAN_CITIES = [
   "Casablanca",
   "Rabat",
