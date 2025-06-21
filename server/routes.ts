@@ -1,17 +1,45 @@
+/* ===================================
+ * API ROUTES CONFIGURATION
+ * ===================================
+ * Main server routes for the JobConnect application.
+ * Handles authentication, jobs, applications, bookmarks, and messaging.
+ */
+
+// Core dependencies
 import type { Express } from "express";
 import { createServer, type Server } from "http";
+
+// Authentication and security
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
+
+// Database and validation
 import { storage } from "./storage";
 import { insertUserSchema, insertJobSchema, insertApplicationSchema, loginSchema, insertMessageSchema } from "@shared/schema";
 
+/* ===================================
+ * CONFIGURATION
+ * ===================================
+ */
 const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key";
 
+/* ===================================
+ * TYPE DEFINITIONS
+ * ===================================
+ */
 interface AuthRequest extends Express.Request {
   user?: { id: number; email: string; role: string };
 }
 
-// Middleware to verify JWT token
+/* ===================================
+ * AUTHENTICATION MIDDLEWARE
+ * ===================================
+ */
+
+/**
+ * Middleware to verify JWT token from Authorization header
+ * Extracts user information and attaches to request object
+ */
 const authenticateToken = (req: AuthRequest, res: Express.Response, next: Express.NextFunction) => {
   const authHeader = req.headers.authorization;
   const token = authHeader && authHeader.split(' ')[1];
@@ -29,7 +57,10 @@ const authenticateToken = (req: AuthRequest, res: Express.Response, next: Expres
   });
 };
 
-// Middleware to check role
+/**
+ * Middleware factory to check user role authorization
+ * @param role - Required user role (e.g., 'employer', 'job_seeker')
+ */
 const requireRole = (role: string) => {
   return (req: AuthRequest, res: Express.Response, next: Express.NextFunction) => {
     if (req.user?.role !== role) {

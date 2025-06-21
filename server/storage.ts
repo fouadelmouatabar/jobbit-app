@@ -1,10 +1,38 @@
-import { users, jobs, applications, bookmarks, conversations, messages, type User, type InsertUser, type Job, type InsertJob, type Application, type InsertApplication, type Bookmark, type InsertBookmark, type Conversation, type InsertConversation, type Message, type InsertMessage } from "@shared/schema";
+/* ===================================
+ * DATABASE STORAGE LAYER
+ * ===================================
+ * Centralized data access layer providing CRUD operations for all entities.
+ * Implements PostgreSQL storage with a unified interface for type safety.
+ */
+
+// Database schema and types
+import { 
+  users, jobs, applications, bookmarks, conversations, messages,
+  type User, type InsertUser, 
+  type Job, type InsertJob, 
+  type Application, type InsertApplication, 
+  type Bookmark, type InsertBookmark, 
+  type Conversation, type InsertConversation, 
+  type Message, type InsertMessage 
+} from "@shared/schema";
+
+// Database connection and ORM utilities
 import { db } from "./db";
 import { eq, and, or, isNull, desc } from "drizzle-orm";
+
+// Query helpers and utilities
 import { buildJobConditions, type JobFilters, handleDatabaseError } from "./query-helpers";
 
+/* ===================================
+ * STORAGE INTERFACE DEFINITION
+ * ===================================
+ * Defines the contract for all storage operations across the application
+ */
 export interface IStorage {
-  // User methods
+  /* ===================================
+   * USER MANAGEMENT METHODS
+   * ===================================
+   */
   getUser(id: number): Promise<User | undefined>;
   getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;

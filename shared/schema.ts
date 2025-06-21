@@ -1,7 +1,24 @@
+/* ===================================
+ * DATABASE SCHEMA DEFINITIONS
+ * ===================================
+ * Centralized schema definitions for all database tables.
+ * Includes Drizzle ORM table definitions and Zod validation schemas.
+ */
+
+// Database column types and ORM utilities
 import { pgTable, text, serial, integer, timestamp, boolean, unique } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
+/* ===================================
+ * TABLE DEFINITIONS
+ * ===================================
+ */
+
+/**
+ * Users table - Stores user accounts for both job seekers and employers
+ * Supports role-based fields with optional company information for employers
+ */
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
   email: text("email").notNull().unique(),
@@ -12,11 +29,11 @@ export const users = pgTable("users", {
   phone: text("phone"),
   location: text("location"),
   bio: text("bio"),
-  skills: text("skills").array(),
-  experience: text("experience"),
-  company: text("company"),
-  companyDescription: text("company_description"),
-  avatar: text("avatar"), // URL or base64 encoded image
+  skills: text("skills").array(), // Job seeker skills
+  experience: text("experience"), // Job seeker experience level
+  company: text("company"), // Employer company name
+  companyDescription: text("company_description"), // Employer company details
+  avatar: text("avatar"), // Base64 encoded profile image
   createdAt: timestamp("created_at").defaultNow(),
 });
 

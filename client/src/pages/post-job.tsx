@@ -1,11 +1,27 @@
+/* ===================================
+ * JOB POSTING/EDITING PAGE
+ * ===================================
+ * Allows employers to create new job postings or edit existing ones.
+ * Features form validation, tag management, and real-time updates.
+ */
+
+// React and routing imports
 import { useState, useEffect } from "react";
 import { useLocation, useParams } from "wouter";
+
+// Form handling and validation
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+
+// Data fetching and state management
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
+
+// Authentication and API
 import { useAuth } from "@/components/auth-provider";
 import { apiRequest } from "@/lib/queryClient";
+
+// UI Components
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -20,10 +36,17 @@ import {
 } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+
+// Utilities and constants
 import { useToast } from "@/hooks/use-toast";
 import { ArrowLeft, Save, Briefcase } from "lucide-react";
 import { MOROCCAN_CITIES, JOB_CATEGORIES, JOB_TYPES, WORK_ARRANGEMENTS } from "@/lib/constants";
 
+/* ===================================
+ * FORM VALIDATION SCHEMA
+ * ===================================
+ * Zod schema for job posting form with comprehensive validation rules
+ */
 const jobSchema = z.object({
   title: z.string().min(3, "Job title must be at least 3 characters"),
   description: z.string().min(20, "Job description must be at least 20 characters"),
@@ -37,6 +60,7 @@ const jobSchema = z.object({
   isActive: z.boolean().default(true),
 });
 
+// Type inference from schema
 type JobForm = z.infer<typeof jobSchema>;
 
 export default function PostJob() {

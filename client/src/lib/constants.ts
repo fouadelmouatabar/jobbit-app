@@ -1,83 +1,149 @@
+/* ===================================
+ * APPLICATION CONSTANTS
+ * ===================================
+ * Centralized constants used throughout the application.
+ * Includes dropdown options, validation rules, and configuration values.
+ */
+
+/**
+ * List of major cities in Morocco for location dropdowns
+ */
 export const MOROCCAN_CITIES = [
   "Casablanca",
   "Rabat",
-  "Marrakech",
   "Fez",
-  "Tangier",
+  "Marrakech",
   "Agadir",
+  "Tangier",
   "Meknes",
   "Oujda",
   "Kenitra",
   "Tetouan",
-];
+  "Safi",
+  "Mohammedia",
+  "Khouribga",
+  "El Jadida",
+  "Beni Mellal",
+  "Nador",
+  "Taza",
+  "Settat",
+  "Berrechid",
+  "Khemisset"
+] as const;
 
+/**
+ * Job categories for classification and filtering
+ */
 export const JOB_CATEGORIES = [
-  "Technology",
-  "Marketing",
-  "Finance",
+  "Technology & IT",
+  "Marketing & Sales",
+  "Finance & Accounting",
+  "Human Resources",
+  "Engineering",
+  "Design & Creative",
   "Healthcare",
   "Education",
-  "Engineering",
-  "Sales",
-  "Human Resources",
-  "Design",
+  "Operations & Logistics",
   "Customer Service",
-];
+  "Legal",
+  "Construction",
+  "Manufacturing",
+  "Retail",
+  "Hospitality & Tourism",
+  "Media & Communications",
+  "Government & Public Sector",
+  "Non-Profit",
+  "Agriculture",
+  "Other"
+] as const;
 
+/**
+ * Employment types for job postings
+ */
 export const JOB_TYPES = [
   "Full-time",
-  "Part-time",
+  "Part-time", 
   "Contract",
+  "Freelance",
   "Internship",
-];
+  "Temporary"
+] as const;
 
+/**
+ * Work arrangement options with labels and values
+ */
 export const WORK_ARRANGEMENTS = [
   { value: "on-site", label: "Fully On-site" },
   { value: "remote", label: "Remote-friendly" },
   { value: "hybrid", label: "Hybrid" }
-];
+] as const;
 
+/**
+ * Salary ranges for filtering (in MAD per month)
+ */
 export const SALARY_RANGES = [
+  "Any Salary",
+  "Under 5,000 MAD",
   "5,000 - 10,000 MAD",
-  "10,000 - 15,000 MAD",
-  "15,000 - 20,000 MAD",
-  "20,000+ MAD",
-];
+  "10,000 - 20,000 MAD", 
+  "20,000 - 30,000 MAD",
+  "30,000 - 50,000 MAD",
+  "Over 50,000 MAD"
+] as const;
 
-export const APPLICATION_STATUS = {
-  PENDING: "pending",
-  REVIEWED: "reviewed",
-  ACCEPTED: "accepted",
-  REJECTED: "rejected",
+/**
+ * Application status options
+ */
+export const APPLICATION_STATUSES = [
+  "pending",
+  "accepted", 
+  "rejected"
+] as const;
+
+/**
+ * File upload limits and constraints
+ */
+export const FILE_UPLOAD_LIMITS = {
+  MAX_SIZE: 5 * 1024 * 1024, // 5MB in bytes
+  AVATAR_TYPES: ['image/jpeg', 'image/png', 'image/gif'],
+  CV_TYPES: ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
+  ATTACHMENT_TYPES: ['image/jpeg', 'image/png', 'image/gif', 'application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document']
 } as const;
 
-export const formatSalary = (averageSalary?: number | null) => {
-  if (averageSalary === null || averageSalary === undefined || averageSalary <= 0) return "Salary not specified";
-  return `${averageSalary.toLocaleString()} MAD/month`;
-};
+/**
+ * UI and UX configuration
+ */
+export const UI_CONFIG = {
+  JOBS_PER_PAGE: 12,
+  MESSAGES_PER_PAGE: 50,
+  APPLICATIONS_PER_PAGE: 10,
+  DEBOUNCE_DELAY: 300, // ms for search input
+  TOAST_DURATION: 5000, // ms for toast notifications
+  SESSION_TIMEOUT: 24 * 60 * 60 * 1000 // 24 hours in ms
+} as const;
 
-export const formatDate = (date: Date | string) => {
-  return new Date(date).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-};
-
-export const formatRelativeTime = (date: Date | string) => {
-  const now = new Date();
-  const past = new Date(date);
-  
-  // Reset time to start of day for accurate day comparison
-  const nowDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const pastDate = new Date(past.getFullYear(), past.getMonth(), past.getDate());
-  
-  const diffInMs = nowDate.getTime() - pastDate.getTime();
-  const diffInDays = Math.floor(diffInMs / (1000 * 60 * 60 * 24));
-  
-  if (diffInDays === 0) return "Today";
-  if (diffInDays === 1) return "Yesterday";
-  if (diffInDays < 7) return `${diffInDays} days ago`;
-  if (diffInDays < 30) return `${Math.floor(diffInDays / 7)} weeks ago`;
-  return formatDate(date);
-};
+/**
+ * API endpoints configuration
+ */
+export const API_ENDPOINTS = {
+  AUTH: {
+    LOGIN: '/api/auth/login',
+    REGISTER: '/api/auth/register',
+    ME: '/api/auth/me'
+  },
+  JOBS: {
+    BASE: '/api/jobs',
+    EMPLOYER: '/api/employer/jobs'
+  },
+  APPLICATIONS: {
+    BASE: '/api/applications',
+    USER: '/api/applications/user',
+    JOB: (jobId: number) => `/api/applications/job/${jobId}`
+  },
+  BOOKMARKS: '/api/bookmarks',
+  CONVERSATIONS: '/api/conversations',
+  MESSAGES: (conversationId: number) => `/api/conversations/${conversationId}/messages`,
+  USERS: {
+    PROFILE: '/api/users/profile'
+  }
+} as const;

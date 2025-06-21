@@ -1,8 +1,19 @@
+/* ===================================
+ * AUTHENTICATION PROVIDER
+ * ===================================
+ * Centralized authentication state management using React Context.
+ * Handles login, registration, logout, and token persistence.
+ */
+
 import { createContext, useContext, useEffect, useState } from "react";
 import { User } from "@shared/schema";
 import { getStoredAuth, setStoredAuth, clearStoredAuth, AuthState } from "@/lib/auth";
 import { useQuery } from "@tanstack/react-query";
 
+/* ===================================
+ * TYPE DEFINITIONS
+ * ===================================
+ */
 interface AuthContextType extends AuthState {
   login: (email: string, password: string) => Promise<void>;
   register: (userData: any) => Promise<void>;
@@ -10,6 +21,7 @@ interface AuthContextType extends AuthState {
   isLoading: boolean;
 }
 
+// Create authentication context
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
