@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Mail, Phone, MapPin, User, MessageCircle } from "lucide-react";
 import { User as UserType } from "@shared/schema";
 import { LoadingSpinner } from "@/components/loading-spinner";
+import { getAvatarFallback } from "@/lib/utils";
 
 interface JobSeekerProfileModalProps {
   userId: number | null;

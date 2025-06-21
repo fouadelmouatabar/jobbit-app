@@ -11,6 +11,7 @@ import { useAuth } from "@/components/auth-provider";
 import { formatDate, formatSalary } from "@/lib/constants";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { getAvatarFallback } from "@/lib/utils";
 import type { User, Job } from "@shared/schema";
 
 export default function PublicProfile() {

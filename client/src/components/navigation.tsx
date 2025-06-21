@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { User, LogOut, Settings, Briefcase, Plus, MessageCircle } from "lucide-react";
+import { getAvatarFallback } from "@/lib/utils";
 
 export function Navigation() {
   const [location] = useLocation();
