@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import { formatRelativeTime, formatCurrency } from "@/lib/utils";
 import { WORK_ARRANGEMENTS } from "@/lib/constants";
-import { useState } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useToast } from "@/hooks/use-toast";
 
 interface ApplicationWithJob extends Application {
@@ -251,9 +251,11 @@ export default function AllApplications() {
                     return dateB.getTime() - dateA.getTime();
                   });
 
+                const displayedApplicationsList = filteredApplications.slice(0, displayedApplications);
+
                 return filteredApplications.length > 0 ? (
                   <div className="space-y-4">
-                    {filteredApplications.map((application) => (
+                    {displayedApplicationsList.map((application) => (
                       <div key={application.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
                         <div className="flex items-center space-x-4">
                           <Avatar className="w-10 h-10">
@@ -348,6 +350,11 @@ export default function AllApplications() {
                         </div>
                       </div>
                     ))}
+                    
+                    {/* Infinite scroll trigger */}
+                    {displayedApplications < filteredApplications.length && (
+                      <div ref={observerRef} className="h-1 mt-8" />
+                    )}
                   </div>
                 ) : (
                   <div className="text-center py-8">
