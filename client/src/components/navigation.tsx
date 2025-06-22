@@ -35,7 +35,7 @@ export function Navigation() {
           <div className="flex items-center">
             {/* Mobile menu button */}
             <button
-              className="md:hidden inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 transition-colors mr-3"
+              className="lg:hidden inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 transition-colors mr-3"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             >
               {isMobileMenuOpen ? (
@@ -48,7 +48,7 @@ export function Navigation() {
             <Link href="/" className="flex-shrink-0">
               <h1 className="text-xl sm:text-2xl font-bold text-primary">Jobbit</h1>
             </Link>
-            <div className="hidden md:block ml-10">
+            <div className="hidden lg:block ml-10">
               <div className="flex items-baseline space-x-6 xl:space-x-8">
                 {!isAuthenticated && (
                   <Link href="/">
@@ -155,12 +155,19 @@ export function Navigation() {
             {isAuthenticated && user ? (
               <>
                 {user.role === "employer" && (
-                  <Link href="/employer/post-job" className="hidden md:block">
-                    <Button size="sm" className="bg-primary text-white hover:bg-blue-700 rounded-full">
-                      <Plus className="w-4 h-4 mr-2" />
-                      Add Job
-                    </Button>
-                  </Link>
+                  <>
+                    <Link href="/employer/post-job" className="hidden sm:block">
+                      <Button size="sm" className="bg-primary text-white hover:bg-blue-700 rounded-full">
+                        <Plus className="w-4 h-4 mr-2" />
+                        Add Job
+                      </Button>
+                    </Link>
+                    <Link href="/employer/post-job" className="sm:hidden">
+                      <Button size="sm" className="bg-primary text-white hover:bg-blue-700 rounded-full p-2">
+                        <Plus className="w-4 h-4" />
+                      </Button>
+                    </Link>
+                  </>
                 )}
 
                 <DropdownMenu>
@@ -227,7 +234,7 @@ export function Navigation() {
 
         {/* Mobile menu */}
         {isMobileMenuOpen && (
-          <div className="md:hidden border-t border-gray-200 bg-white">
+          <div className="lg:hidden border-t border-gray-200 bg-white">
             <div className="px-4 py-6 space-y-4">
               {!isAuthenticated && (
                 <>
@@ -290,7 +297,7 @@ export function Navigation() {
                       Browse Jobs
                     </span>
                   </Link>
-                  <Link href="/employer/post-job" onClick={() => setIsMobileMenuOpen(false)} className="sm:hidden">
+                  <Link href="/employer/post-job" onClick={() => setIsMobileMenuOpen(false)}>
                     <Button className="w-full bg-primary text-white hover:bg-blue-700 mt-2">
                       <Plus className="w-4 h-4 mr-2" />
                       Add Job
