@@ -312,7 +312,7 @@ export default function JobDetails() {
               </Card>
             )}
             
-            {!isJobOwner && (
+            {!isJobOwner && canApply && (
               <Card>
                 <CardHeader>
                   <CardTitle>Apply for this Job</CardTitle>
@@ -344,7 +344,7 @@ export default function JobDetails() {
                         </Button>
                       </div>
                     </>
-                  ) : canApply ? (
+                  ) : (
                     <>
                       <p className="text-sm text-gray-600">
                         Ready to take the next step in your career?
@@ -371,55 +371,35 @@ export default function JobDetails() {
                         </Button>
                       </div>
                     </>
-                  ) : !isAuthenticated ? (
-                    <>
-                      <p className="text-sm text-gray-600">
-                        Please sign in to apply for this job.
-                      </p>
-                      <div className="space-y-2">
-                        <Link href="/login">
-                          <Button className="w-full bg-primary text-white hover:bg-blue-700">
-                            Sign In to Apply
-                          </Button>
-                        </Link>
-                        <Button
-                          variant="outline"
-                          className="w-full"
-                          onClick={handleBookmark}
-                        >
-                          <Bookmark className="w-4 h-4 mr-2" />
-                          Save Job
-                        </Button>
-                      </div>
-                    </>
-                  ) : (
-                    <>
-                      <p className="text-sm text-gray-600">
-                        Only job seekers can apply for jobs.
-                      </p>
-                      <div className="space-y-2">
-                        <Button disabled className="w-full">
-                          Cannot Apply
-                        </Button>
-                        {isAuthenticated && (
-                          <Button
-                            variant="outline"
-                            className="w-full"
-                            onClick={handleBookmark}
-                            disabled={bookmarkMutation.isPending}
-                          >
-                            <Bookmark className={`w-4 h-4 mr-2 ${isBookmarked ? 'fill-current text-gray-800' : ''}`} />
-                            {bookmarkMutation.isPending 
-                              ? "Saving..." 
-                              : isBookmarked 
-                                ? "Saved" 
-                                : "Save Job"
-                            }
-                          </Button>
-                        )}
-                      </div>
-                    </>
                   )}
+                </CardContent>
+              </Card>
+            )}
+
+            {!isJobOwner && !canApply && !isAuthenticated && (
+              <Card>
+                <CardHeader>
+                  <CardTitle>Apply for this Job</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <p className="text-sm text-gray-600">
+                    Please sign in to apply for this job.
+                  </p>
+                  <div className="space-y-2">
+                    <Link href="/login">
+                      <Button className="w-full bg-primary text-white hover:bg-blue-700">
+                        Sign In to Apply
+                      </Button>
+                    </Link>
+                    <Button
+                      variant="outline"
+                      className="w-full"
+                      onClick={handleBookmark}
+                    >
+                      <Bookmark className="w-4 h-4 mr-2" />
+                      Save Job
+                    </Button>
+                  </div>
                 </CardContent>
               </Card>
             )}
