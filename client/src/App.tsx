@@ -22,6 +22,8 @@ import PublicProfile from "@/pages/public-profile";
 import About from "@/pages/about";
 import Contact from "@/pages/contact";
 import Messages from "@/pages/messages";
+import AllApplications from "@/pages/all-applications";
+import AllSavedJobs from "@/pages/all-saved-jobs";
 import NotFound from "@/pages/not-found";
 
 // Component that redirects authenticated users based on role
@@ -52,6 +54,8 @@ function Router() {
         <Route path="/jobs/:id/apply" component={ApplyJob} />
         <Route path="/apply/:id" component={ApplyJob} />
         <Route path="/dashboard" component={JobSeekerDashboard} />
+        <Route path="/applications" component={AllApplications} />
+        <Route path="/saved-jobs" component={AllSavedJobs} />
         <Route path="/employer/dashboard" component={EmployerDashboard} />
         <Route path="/employer/jobs/:jobId/applications" component={JobApplications} />
         <Route path="/employer/post-job" component={PostJob} />

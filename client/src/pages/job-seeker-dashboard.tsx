@@ -530,13 +530,14 @@ export default function JobSeekerDashboard() {
                         {/* Show More button for applications */}
                         {!showAllApplications && filteredApplications.length > 4 && (
                           <div className="text-center pt-4">
-                            <Button
-                              variant="outline"
-                              onClick={() => setShowAllApplications(true)}
-                              className="text-primary border-primary hover:bg-primary hover:text-white"
-                            >
-                              Show More ({filteredApplications.length - 4} more)
-                            </Button>
+                            <Link href="/applications">
+                              <Button
+                                variant="outline"
+                                className="text-primary border-primary hover:bg-primary hover:text-white"
+                              >
+                                Show More ({filteredApplications.length - 4} more)
+                              </Button>
+                            </Link>
                           </div>
                         )}
                         
@@ -662,13 +663,14 @@ export default function JobSeekerDashboard() {
                     {/* Show More button for saved jobs */}
                     {!showAllSavedJobs && savedJobsQuery.data.length > 4 && (
                       <div className="text-center pt-4">
-                        <Button
-                          variant="outline"
-                          onClick={() => setShowAllSavedJobs(true)}
-                          className="text-primary border-primary hover:bg-primary hover:text-white"
-                        >
-                          Show More ({savedJobsQuery.data.length - 4} more)
-                        </Button>
+                        <Link href="/saved-jobs">
+                          <Button
+                            variant="outline"
+                            className="text-primary border-primary hover:bg-primary hover:text-white"
+                          >
+                            Show More ({savedJobsQuery.data.length - 4} more)
+                          </Button>
+                        </Link>
                       </div>
                     )}
                     
