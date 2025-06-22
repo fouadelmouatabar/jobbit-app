@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Job } from "@shared/schema";
 import { JobGrid } from "@/components/job-grid";
@@ -23,6 +23,9 @@ export default function Jobs() {
   
   const [filters, setFilters] = useState(getInitialFilters);
   const [sortBy, setSortBy] = useState("recent");
+  const [displayedJobs, setDisplayedJobs] = useState(12);
+  const observerRef = useRef<HTMLDivElement>(null);
+  const JOBS_PER_LOAD = 6;
   
   // Listen for browser back/forward navigation
   useEffect(() => {
@@ -92,6 +95,38 @@ export default function Jobs() {
     }
   });
 
+  // Reset displayed jobs when filters change
+  useEffect(() => {
+    setDisplayedJobs(12);
+  }, [filters, sortBy]);
+
+  // Infinite scroll callback
+  const loadMoreJobs = useCallback(() => {
+    if (displayedJobs < sortedJobs.length) {
+      setDisplayedJobs(prev => Math.min(prev + JOBS_PER_LOAD, sortedJobs.length));
+    }
+  }, [displayedJobs, sortedJobs.length]);
+
+  // Intersection Observer for infinite scroll
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && displayedJobs < sortedJobs.length) {
+          loadMoreJobs();
+        }
+      },
+      { threshold: 0.1 }
+    );
+
+    if (observerRef.current) {
+      observer.observe(observerRef.current);
+    }
+
+    return () => observer.disconnect();
+  }, [loadMoreJobs, displayedJobs, sortedJobs.length]);
+
+  const displayedJobsList = sortedJobs.slice(0, displayedJobs);
+
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -130,15 +165,22 @@ export default function Jobs() {
               </h2>
             </div>
             
-            <JobGrid
-              jobs={sortedJobs}
-              isLoading={isLoading}
-              userApplications={userApplications as Array<{ jobId: number; [key: string]: any }>}
-              bookmarkedJobIds={bookmarkedJobIds}
-              onBookmark={(jobId) => bookmarkMutation.mutate(jobId)}
-              showBookmark={isAuthenticated && user?.role === 'job_seeker'}
-              emptyStateMessage="Try adjusting your search criteria to find more opportunities."
-            />
+            <div>
+              <JobGrid
+                jobs={displayedJobsList}
+                isLoading={isLoading}
+                userApplications={userApplications as Array<{ jobId: number; [key: string]: any }>}
+                bookmarkedJobIds={bookmarkedJobIds}
+                onBookmark={(jobId) => bookmarkMutation.mutate(jobId)}
+                showBookmark={isAuthenticated && user?.role === 'job_seeker'}
+                emptyStateMessage="Try adjusting your search criteria to find more opportunities."
+              />
+              
+              {/* Infinite scroll trigger */}
+              {displayedJobs < sortedJobs.length && (
+                <div ref={observerRef} className="h-1 mt-8" />
+              )}
+            </div>
           </div>
         </div>
       </div>
