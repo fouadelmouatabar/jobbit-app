@@ -334,16 +334,16 @@ export default function JobSeekerDashboard() {
                 
                 <div className="space-y-4">
                   <div className="flex items-center text-sm text-gray-600">
-                    <MapPin className="w-4 h-4 mr-3 text-gray-400" />
-                    <span>{user.location || "Location not specified"}</span>
-                  </div>
-                  <div className="flex items-center text-sm text-gray-600">
                     <Mail className="w-4 h-4 mr-3 text-gray-400" />
                     <span>{user.email}</span>
                   </div>
                   <div className="flex items-center text-sm text-gray-600">
                     <Phone className="w-4 h-4 mr-3 text-gray-400" />
                     <span>{user.phone || "Phone not specified"}</span>
+                  </div>
+                  <div className="flex items-center text-sm text-gray-600">
+                    <MapPin className="w-4 h-4 mr-3 text-gray-400" />
+                    <span>{user.location || "Location not specified"}</span>
                   </div>
                 </div>
                 

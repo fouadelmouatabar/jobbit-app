@@ -276,6 +276,7 @@ Preferred communication style: Simple, everyday language.
 - June 22, 2025: Repositioned Applications button to appear before three dots menu in employer dashboard job postings for improved UI hierarchy and workflow
 - June 22, 2025: Removed job description from employer dashboard job postings to create cleaner, more focused job listing cards
 - June 22, 2025: Updated job seeker dashboard to show only 3 items per section with "Show More" buttons linking to dedicated pages, implemented infinite scroll for /applications and /saved-jobs pages with 6 items per load for better performance and user experience
+- June 22, 2025: Reordered job seeker profile card contact information to display email first, then phone, then location for improved information hierarchy
 
 ## Changelog
 
