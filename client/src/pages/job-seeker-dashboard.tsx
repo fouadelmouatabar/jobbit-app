@@ -26,7 +26,7 @@ import {
 } from "lucide-react";
 import { formatRelativeTime, formatCurrency } from "@/lib/utils";
 import { WORK_ARRANGEMENTS } from "@/lib/constants";
-import { useState } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useToast } from "@/hooks/use-toast";
 
 interface ApplicationWithJob extends Application {
@@ -37,9 +37,15 @@ export default function JobSeekerDashboard() {
   const { user } = useAuth();
   const [, setLocation] = useLocation();
   const [applicationStatusFilter, setApplicationStatusFilter] = useState<string>("all");
-  const [showAllApplications, setShowAllApplications] = useState(false);
-  const [showAllSavedJobs, setShowAllSavedJobs] = useState(false);
+  const [applicationsPage, setApplicationsPage] = useState(1);
+  const [savedJobsPage, setSavedJobsPage] = useState(1);
+  const [displayedApplications, setDisplayedApplications] = useState(3);
+  const [displayedSavedJobs, setDisplayedSavedJobs] = useState(3);
   const { toast } = useToast();
+  
+  const applicationsObserverRef = useRef<HTMLDivElement>(null);
+  const savedJobsObserverRef = useRef<HTMLDivElement>(null);
+  const ITEMS_PER_LOAD = 3;
 
   // Redirect if not authenticated or not a job seeker
   if (!user || user.role !== "job_seeker") {
@@ -278,6 +284,78 @@ export default function JobSeekerDashboard() {
     removeBookmarkMutation.mutate(jobId);
   };
 
+  // Get filtered and sorted applications
+  const getFilteredApplications = () => {
+    if (!applicationsWithJobs.data) return [];
+    return applicationsWithJobs.data
+      .filter(application => {
+        if (applicationStatusFilter === "all") return true;
+        return application.status === applicationStatusFilter;
+      })
+      .sort((a, b) => {
+        const dateA = new Date(a.createdAt || 0);
+        const dateB = new Date(b.createdAt || 0);
+        return dateB.getTime() - dateA.getTime();
+      });
+  };
+
+  const filteredApplications = getFilteredApplications();
+
+  // Infinite scroll for applications
+  const loadMoreApplications = useCallback(() => {
+    if (displayedApplications < filteredApplications.length) {
+      setDisplayedApplications(prev => Math.min(prev + ITEMS_PER_LOAD, filteredApplications.length));
+    }
+  }, [displayedApplications, filteredApplications.length]);
+
+  // Infinite scroll for saved jobs
+  const loadMoreSavedJobs = useCallback(() => {
+    if (displayedSavedJobs < savedJobsQuery.data.length) {
+      setDisplayedSavedJobs(prev => Math.min(prev + ITEMS_PER_LOAD, savedJobsQuery.data.length));
+    }
+  }, [displayedSavedJobs, savedJobsQuery.data?.length]);
+
+  // Reset displayed items when filter changes
+  useEffect(() => {
+    setDisplayedApplications(3);
+  }, [applicationStatusFilter]);
+
+  // Intersection Observer for applications
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && displayedApplications < filteredApplications.length) {
+          loadMoreApplications();
+        }
+      },
+      { threshold: 0.1 }
+    );
+
+    if (applicationsObserverRef.current) {
+      observer.observe(applicationsObserverRef.current);
+    }
+
+    return () => observer.disconnect();
+  }, [loadMoreApplications, displayedApplications, filteredApplications.length]);
+
+  // Intersection Observer for saved jobs
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && savedJobsQuery.data && displayedSavedJobs < savedJobsQuery.data.length) {
+          loadMoreSavedJobs();
+        }
+      },
+      { threshold: 0.1 }
+    );
+
+    if (savedJobsObserverRef.current) {
+      observer.observe(savedJobsObserverRef.current);
+    }
+
+    return () => observer.disconnect();
+  }, [loadMoreSavedJobs, displayedSavedJobs, savedJobsQuery.data?.length]);
+
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -441,23 +519,9 @@ export default function JobSeekerDashboard() {
                       </div>
                     ))}
                   </div>
-                ) : applicationsWithJobs.data && applicationsWithJobs.data.length > 0 ? (
-                  (() => {
-                    const filteredApplications = applicationsWithJobs.data
-                      .filter(application => {
-                        if (applicationStatusFilter === "all") return true;
-                        return application.status === applicationStatusFilter;
-                      })
-                      .sort((a, b) => {
-                        // Sort by newest first (most recent createdAt date)
-                        const dateA = new Date(a.createdAt || 0);
-                        const dateB = new Date(b.createdAt || 0);
-                        return dateB.getTime() - dateA.getTime();
-                      });
-
-                    return filteredApplications.length > 0 ? (
-                      <div className="space-y-4">
-                        {(showAllApplications ? filteredApplications : filteredApplications.slice(0, 3)).map((application) => (
+                ) : filteredApplications.length > 0 ? (
+                  <div className="space-y-4">
+                    {filteredApplications.slice(0, displayedApplications).map((application) => (
                           <div key={application.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
                             <div className="flex items-center space-x-4">
                               <Avatar className="w-10 h-10">
@@ -551,70 +615,46 @@ export default function JobSeekerDashboard() {
                               </p>
                             </div>
                           </div>
-                        ))}
-                        
-                        {/* Show More button for applications */}
-                        {!showAllApplications && filteredApplications.length > 3 && (
-                          <div className="text-center pt-4">
-                            <Link href="/applications">
-                              <Button
-                                variant="outline"
-                                className="text-primary border-primary hover:bg-primary hover:text-white"
-                              >
-                                Show More ({filteredApplications.length - 3} more)
-                              </Button>
-                            </Link>
-                          </div>
-                        )}
-                        
-                        {/* Show Less button */}
-                        {showAllApplications && filteredApplications.length > 3 && (
-                          <div className="text-center pt-4">
-                            <Button
-                              variant="outline"
-                              onClick={() => setShowAllApplications(false)}
-                              className="text-gray-600 border-gray-300 hover:bg-gray-100"
-                            >
-                              Show Less
-                            </Button>
-                          </div>
-                        )}
-                      </div>
+                    ))}
+                    
+                    {/* Infinite scroll trigger */}
+                    {displayedApplications < filteredApplications.length && (
+                      <div ref={applicationsObserverRef} className="h-1" />
+                    )}
+                  </div>
+                ) : (
+                  <div className="text-center py-8">
+                    {applicationStatusFilter === "pending" ? (
+                      <>
+                        <Clock className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                        <h3 className="text-lg font-medium text-gray-900 mb-2">No applications under review</h3>
+                        <p className="text-gray-600">Applications currently being reviewed will appear here.</p>
+                      </>
+                    ) : applicationStatusFilter === "accepted" ? (
+                      <>
+                        <CheckCircle className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                        <h3 className="text-lg font-medium text-gray-900 mb-2">No accepted applications yet</h3>
+                        <p className="text-gray-600">Your accepted job applications will appear here.</p>
+                      </>
+                    ) : applicationStatusFilter === "rejected" ? (
+                      <>
+                        <XCircle className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                        <h3 className="text-lg font-medium text-gray-900 mb-2">No rejected applications</h3>
+                        <p className="text-gray-600">Your rejected job applications will appear here.</p>
+                      </>
                     ) : (
-                      <div className="text-center py-8">
-                        {applicationStatusFilter === "pending" ? (
-                          <>
-                            <Clock className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-                            <h3 className="text-lg font-medium text-gray-900 mb-2">No applications under review</h3>
-                            <p className="text-gray-600">Applications currently being reviewed will appear here.</p>
-                          </>
-                        ) : applicationStatusFilter === "accepted" ? (
-                          <>
-                            <CheckCircle className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-                            <h3 className="text-lg font-medium text-gray-900 mb-2">No accepted applications yet</h3>
-                            <p className="text-gray-600">Your accepted job applications will appear here.</p>
-                          </>
-                        ) : applicationStatusFilter === "rejected" ? (
-                          <>
-                            <XCircle className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-                            <h3 className="text-lg font-medium text-gray-900 mb-2">No rejected applications</h3>
-                            <p className="text-gray-600">Your rejected job applications will appear here.</p>
-                          </>
-                        ) : (
-                          <>
-                            <Send className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-                            <h3 className="text-lg font-medium text-gray-900 mb-2">No applications yet</h3>
-                            <p className="text-gray-600 mb-4">Start applying to jobs to see them here.</p>
-                            <Link href="/jobs">
-                              <Button className="bg-primary text-white hover:bg-blue-700">
-                                Browse Jobs
-                              </Button>
-                            </Link>
-                          </>
-                        )}
-                      </div>
-                    );
-                  })()
+                      <>
+                        <Send className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                        <h3 className="text-lg font-medium text-gray-900 mb-2">No applications yet</h3>
+                        <p className="text-gray-600 mb-4">Start applying to jobs to see them here.</p>
+                        <Link href="/jobs">
+                          <Button className="bg-primary text-white hover:bg-blue-700">
+                            Browse Jobs
+                          </Button>
+                        </Link>
+                      </>
+                    )}
+                  </div>
                 ) : (
                   <div className="text-center py-8">
                     <Send className="w-12 h-12 text-gray-400 mx-auto mb-4" />
