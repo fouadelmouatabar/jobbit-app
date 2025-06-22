@@ -270,6 +270,7 @@ Preferred communication style: Simple, everyday language.
 - June 22, 2025: Updated send and attachment buttons in messages interface to square dimensions (32x32px) with centered icons for consistent visual design
 - June 22, 2025: Increased messages interface height from 550px to 625px for better conversation viewing experience
 - June 22, 2025: Implemented infinite scroll for My Applications and Saved Jobs sections in job seeker dashboard, replacing "Show More" buttons with seamless automatic loading using Intersection Observer API
+- June 22, 2025: Updated employer dashboard to sort job postings by newest first, displaying most recently created jobs at the top of the list
 
 ## Changelog
 

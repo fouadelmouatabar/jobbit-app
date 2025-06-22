@@ -143,16 +143,23 @@ export default function EmployerDashboard() {
     },
   });
 
-  const filteredJobs = jobs.filter(job => {
-    switch (selectedTab) {
-      case "active":
-        return job.isActive;
-      case "inactive":
-        return !job.isActive;
-      default:
-        return true;
-    }
-  });
+  const filteredJobs = jobs
+    .filter(job => {
+      switch (selectedTab) {
+        case "active":
+          return job.isActive;
+        case "inactive":
+          return !job.isActive;
+        default:
+          return true;
+      }
+    })
+    .sort((a, b) => {
+      // Sort by newest first (most recent createdAt)
+      const dateA = new Date(a.createdAt || 0).getTime();
+      const dateB = new Date(b.createdAt || 0).getTime();
+      return dateB - dateA;
+    });
 
   const stats = {
     activeJobs: jobs.filter(job => job.isActive).length,
