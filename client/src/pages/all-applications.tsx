@@ -175,6 +175,46 @@ export default function AllApplications() {
     }
   };
 
+  // Reset displayed applications when filter changes
+  useEffect(() => {
+    setDisplayedApplications(6);
+  }, [applicationStatusFilter]);
+
+  // Infinite scroll callback
+  const loadMoreApplications = useCallback(() => {
+    const filteredApplications = applicationsWithJobs.data
+      ?.filter(application => {
+        if (applicationStatusFilter === "all") return true;
+        return application.status === applicationStatusFilter;
+      }) || [];
+    
+    setDisplayedApplications(prev => Math.min(prev + ITEMS_PER_LOAD, filteredApplications.length));
+  }, [applicationsWithJobs.data, applicationStatusFilter, ITEMS_PER_LOAD]);
+
+  // Intersection Observer for infinite scroll
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const filteredApplications = applicationsWithJobs.data
+          ?.filter(application => {
+            if (applicationStatusFilter === "all") return true;
+            return application.status === applicationStatusFilter;
+          }) || [];
+          
+        if (entries[0].isIntersecting && displayedApplications < filteredApplications.length) {
+          loadMoreApplications();
+        }
+      },
+      { threshold: 0.1 }
+    );
+
+    if (observerRef.current) {
+      observer.observe(observerRef.current);
+    }
+
+    return () => observer.disconnect();
+  }, [loadMoreApplications, displayedApplications, applicationsWithJobs.data, applicationStatusFilter]);
+
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">

@@ -58,6 +58,29 @@ export default function AllSavedJobs() {
     removeBookmarkMutation.mutate(jobId);
   };
 
+  // Infinite scroll callback
+  const loadMoreJobs = useCallback(() => {
+    setDisplayedJobs(prev => Math.min(prev + ITEMS_PER_LOAD, savedJobsQuery.data?.length || 0));
+  }, [savedJobsQuery.data?.length, ITEMS_PER_LOAD]);
+
+  // Intersection Observer for infinite scroll
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && savedJobsQuery.data && displayedJobs < savedJobsQuery.data.length) {
+          loadMoreJobs();
+        }
+      },
+      { threshold: 0.1 }
+    );
+
+    if (observerRef.current && savedJobsQuery.data && displayedJobs < savedJobsQuery.data.length) {
+      observer.observe(observerRef.current);
+    }
+
+    return () => observer.disconnect();
+  }, [loadMoreJobs, displayedJobs, savedJobsQuery.data]);
+
   // Fetch user bookmarks
   const { data: bookmarkedJobIds = [] } = useQuery<number[]>({
     queryKey: ["/api/bookmarks"],

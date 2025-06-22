@@ -275,6 +275,7 @@ Preferred communication style: Simple, everyday language.
 - June 22, 2025: Implemented infinite scroll for main jobs page, displaying 6 jobs initially with 6 additional jobs loaded per scroll trigger for better performance and user experience
 - June 22, 2025: Repositioned Applications button to appear before three dots menu in employer dashboard job postings for improved UI hierarchy and workflow
 - June 22, 2025: Removed job description from employer dashboard job postings to create cleaner, more focused job listing cards
+- June 22, 2025: Updated job seeker dashboard to show only 3 items per section with "Show More" buttons linking to dedicated pages, implemented infinite scroll for /applications and /saved-jobs pages with 6 items per load for better performance and user experience
 
 ## Changelog
 
