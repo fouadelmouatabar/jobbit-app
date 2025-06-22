@@ -433,6 +433,7 @@ export default function JobSeekerDashboard() {
                           <div key={application.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
                             <div className="flex items-center space-x-4">
                               <Avatar className="w-10 h-10">
+                                <AvatarImage src={application.job?.employerAvatar} alt={application.job?.company} />
                                 <AvatarFallback className={`${getAvatarFallback(application.job?.company || "Unknown").className} font-semibold text-sm`}>
                                   {getAvatarFallback(application.job?.company || "Unknown").initials}
                                 </AvatarFallback>
