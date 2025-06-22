@@ -122,6 +122,10 @@ export default function Profile() {
   };
 
   const onSubmit = (data: ProfileForm) => {
+    console.log("Form submission data:", {
+      ...data,
+      avatar: data.avatar ? `[${data.avatar.length} chars]` : "none"
+    });
     profileMutation.mutate(data);
   };
 
