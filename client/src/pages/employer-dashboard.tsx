@@ -374,7 +374,10 @@ export default function EmployerDashboard() {
                               
                               <p className="text-gray-700 mb-4 line-clamp-2">{job.description}</p>
                               
-                              <div className="flex items-center space-x-4 mb-4">
+                            </div>
+                            
+                            <div className="ml-6 text-right">
+                              <div className="flex items-center justify-end space-x-3">
                                 <Button 
                                   variant="outline" 
                                   size="sm"
@@ -383,13 +386,6 @@ export default function EmployerDashboard() {
                                   <Users className="w-4 h-4 mr-1" />
                                   Applications ({jobApplications.length})
                                 </Button>
-                              </div>
-
-
-                            </div>
-                            
-                            <div className="ml-6 text-right">
-                              <div className="flex items-center justify-end space-x-3">
                                 <DropdownMenu>
                                   <DropdownMenuTrigger asChild>
                                     <Button variant="outline" size="sm">

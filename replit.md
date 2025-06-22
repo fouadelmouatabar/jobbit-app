@@ -273,6 +273,7 @@ Preferred communication style: Simple, everyday language.
 - June 22, 2025: Updated employer dashboard to sort job postings by newest first, displaying most recently created jobs at the top of the list
 - June 22, 2025: Enhanced infinite scroll to load 6 items per scroll trigger instead of 3 for improved browsing experience in job seeker dashboard sections
 - June 22, 2025: Implemented infinite scroll for main jobs page, displaying 6 jobs initially with 6 additional jobs loaded per scroll trigger for better performance and user experience
+- June 22, 2025: Repositioned Applications button to appear before three dots menu in employer dashboard job postings for improved UI hierarchy and workflow
 
 ## Changelog
 
