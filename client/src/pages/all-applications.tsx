@@ -30,6 +30,9 @@ export default function AllApplications() {
   const { user } = useAuth();
   const [, setLocation] = useLocation();
   const [applicationStatusFilter, setApplicationStatusFilter] = useState<string>("all");
+  const [displayedApplications, setDisplayedApplications] = useState(6);
+  const observerRef = useRef<HTMLDivElement>(null);
+  const ITEMS_PER_LOAD = 6;
   const { toast } = useToast();
 
   // Redirect if not authenticated or not a job seeker

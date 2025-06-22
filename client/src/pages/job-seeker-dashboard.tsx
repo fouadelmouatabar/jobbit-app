@@ -39,13 +39,7 @@ export default function JobSeekerDashboard() {
   const [applicationStatusFilter, setApplicationStatusFilter] = useState<string>("all");
   const [applicationsPage, setApplicationsPage] = useState(1);
   const [savedJobsPage, setSavedJobsPage] = useState(1);
-  const [displayedApplications, setDisplayedApplications] = useState(3);
-  const [displayedSavedJobs, setDisplayedSavedJobs] = useState(3);
   const { toast } = useToast();
-  
-  const applicationsObserverRef = useRef<HTMLDivElement>(null);
-  const savedJobsObserverRef = useRef<HTMLDivElement>(null);
-  const ITEMS_PER_LOAD = 6;
 
   // Redirect if not authenticated or not a job seeker
   if (!user || user.role !== "job_seeker") {
@@ -301,60 +295,7 @@ export default function JobSeekerDashboard() {
 
   const filteredApplications = getFilteredApplications();
 
-  // Infinite scroll for applications
-  const loadMoreApplications = useCallback(() => {
-    if (displayedApplications < filteredApplications.length) {
-      setDisplayedApplications(prev => Math.min(prev + ITEMS_PER_LOAD, filteredApplications.length));
-    }
-  }, [displayedApplications, filteredApplications.length]);
 
-  // Infinite scroll for saved jobs
-  const loadMoreSavedJobs = useCallback(() => {
-    if (displayedSavedJobs < savedJobsQuery.data.length) {
-      setDisplayedSavedJobs(prev => Math.min(prev + ITEMS_PER_LOAD, savedJobsQuery.data.length));
-    }
-  }, [displayedSavedJobs, savedJobsQuery.data?.length]);
-
-  // Reset displayed items when filter changes
-  useEffect(() => {
-    setDisplayedApplications(3);
-  }, [applicationStatusFilter]);
-
-  // Intersection Observer for applications
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting && displayedApplications < filteredApplications.length) {
-          loadMoreApplications();
-        }
-      },
-      { threshold: 0.1 }
-    );
-
-    if (applicationsObserverRef.current) {
-      observer.observe(applicationsObserverRef.current);
-    }
-
-    return () => observer.disconnect();
-  }, [loadMoreApplications, displayedApplications, filteredApplications.length]);
-
-  // Intersection Observer for saved jobs
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting && savedJobsQuery.data && displayedSavedJobs < savedJobsQuery.data.length) {
-          loadMoreSavedJobs();
-        }
-      },
-      { threshold: 0.1 }
-    );
-
-    if (savedJobsObserverRef.current) {
-      observer.observe(savedJobsObserverRef.current);
-    }
-
-    return () => observer.disconnect();
-  }, [loadMoreSavedJobs, displayedSavedJobs, savedJobsQuery.data?.length]);
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -521,7 +462,7 @@ export default function JobSeekerDashboard() {
                   </div>
                 ) : filteredApplications.length > 0 ? (
                   <div className="space-y-4">
-                    {filteredApplications.slice(0, displayedApplications).map((application) => (
+                    {filteredApplications.slice(0, 3).map((application) => (
                           <div key={application.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
                             <div className="flex items-center space-x-4">
                               <Avatar className="w-10 h-10">
@@ -617,9 +558,18 @@ export default function JobSeekerDashboard() {
                           </div>
                     ))}
                     
-                    {/* Infinite scroll trigger */}
-                    {displayedApplications < filteredApplications.length && (
-                      <div ref={applicationsObserverRef} className="h-1" />
+                    {/* Show More button for applications */}
+                    {filteredApplications.length > 3 && (
+                      <div className="text-center pt-4">
+                        <Link href="/applications">
+                          <Button
+                            variant="outline"
+                            className="text-primary border-primary hover:bg-primary hover:text-white"
+                          >
+                            Show More ({filteredApplications.length - 3} more)
+                          </Button>
+                        </Link>
+                      </div>
                     )}
                   </div>
                 ) : (
@@ -679,7 +629,7 @@ export default function JobSeekerDashboard() {
                   </div>
                 ) : savedJobsQuery.data && savedJobsQuery.data.length > 0 ? (
                   <div className="space-y-4">
-                    {savedJobsQuery.data.slice(0, displayedSavedJobs).map((job) => (
+                    {savedJobsQuery.data.slice(0, 3).map((job) => (
                       <div key={job.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
                         <div className="flex items-center space-x-4">
                           <Avatar className="w-10 h-10">
@@ -718,9 +668,18 @@ export default function JobSeekerDashboard() {
                       </div>
                     ))}
                     
-                    {/* Infinite scroll trigger for saved jobs */}
-                    {displayedSavedJobs < savedJobsQuery.data.length && (
-                      <div ref={savedJobsObserverRef} className="h-1" />
+                    {/* Show More button for saved jobs */}
+                    {savedJobsQuery.data.length > 3 && (
+                      <div className="text-center pt-4">
+                        <Link href="/saved-jobs">
+                          <Button
+                            variant="outline"
+                            className="text-primary border-primary hover:bg-primary hover:text-white"
+                          >
+                            Show More ({savedJobsQuery.data.length - 3} more)
+                          </Button>
+                        </Link>
+                      </div>
                     )}
                   </div>
                 ) : (
