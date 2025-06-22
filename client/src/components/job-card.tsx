@@ -128,7 +128,7 @@ export function JobCard({ job, onBookmark, isBookmarked = false, hasApplied = fa
               </Button>
             </Link>
           ) : hasApplied ? (
-            <Button disabled className="bg-green-100 text-green-800 border-green-200">
+            <Button size="sm" disabled className="bg-green-100 text-green-800 border-green-200">
               Applied
             </Button>
           ) : (
