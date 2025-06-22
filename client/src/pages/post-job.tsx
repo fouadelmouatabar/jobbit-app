@@ -50,6 +50,8 @@ import { MOROCCAN_CITIES, JOB_CATEGORIES, JOB_TYPES, WORK_ARRANGEMENTS } from "@
 const jobSchema = z.object({
   title: z.string().min(3, "Job title must be at least 3 characters"),
   description: z.string().min(20, "Job description must be at least 20 characters"),
+  requirements: z.string().optional(),
+  benefits: z.string().optional(),
   company: z.string().min(2, "Company name must be at least 2 characters"),
   location: z.string().min(1, "Location is required"),
   category: z.string().min(1, "Category is required"),
@@ -78,6 +80,8 @@ export default function PostJob() {
     defaultValues: {
       title: "",
       description: "",
+      requirements: "",
+      benefits: "",
       company: user?.company || "",
       location: "",
       category: "",
@@ -102,6 +106,8 @@ export default function PostJob() {
       form.reset({
         title: job.title || "",
         description: job.description || "",
+        requirements: job.requirements || "",
+        benefits: job.benefits || "",
         company: job.company || "",
         location: job.location || "",
         category: job.category || "",
@@ -334,12 +340,44 @@ export default function PostJob() {
                   id="description"
                   {...form.register("description")}
                   className="mt-1"
-                  rows={8}
-                  placeholder="Provide a detailed description of the job role, responsibilities, requirements, and what makes this opportunity exciting..."
+                  rows={6}
+                  placeholder="Provide a detailed description of the job role, responsibilities, and what makes this opportunity exciting..."
                 />
                 {form.formState.errors.description && (
                   <p className="text-sm text-red-600 mt-1">
                     {form.formState.errors.description.message}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <Label htmlFor="requirements">Requirements</Label>
+                <Textarea
+                  id="requirements"
+                  {...form.register("requirements")}
+                  className="mt-1"
+                  rows={5}
+                  placeholder="List the required qualifications, skills, experience, and education needed for this position..."
+                />
+                {form.formState.errors.requirements && (
+                  <p className="text-sm text-red-600 mt-1">
+                    {form.formState.errors.requirements.message}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <Label htmlFor="benefits">Benefits</Label>
+                <Textarea
+                  id="benefits"
+                  {...form.register("benefits")}
+                  className="mt-1"
+                  rows={4}
+                  placeholder="Describe the benefits, perks, and advantages of working at your company..."
+                />
+                {form.formState.errors.benefits && (
+                  <p className="text-sm text-red-600 mt-1">
+                    {form.formState.errors.benefits.message}
                   </p>
                 )}
               </div>

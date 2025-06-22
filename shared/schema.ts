@@ -41,6 +41,8 @@ export const jobs = pgTable("jobs", {
   id: serial("id").primaryKey(),
   title: text("title").notNull(),
   description: text("description").notNull(),
+  requirements: text("requirements"),
+  benefits: text("benefits"),
   company: text("company").notNull(),
   location: text("location").notNull(),
   category: text("category").notNull(),
