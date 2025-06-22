@@ -366,7 +366,7 @@ export default function Messages() {
         <Card className="lg:col-span-2">
           {selectedConversation ? (
             <>
-              <CardHeader className="border-b">
+              <CardHeader className="border-b pt-[10px] pb-[10px]">
                 <div className="flex items-center space-x-3">
                   {(() => {
                     const conversation = conversations.find(c => c.id === selectedConversation);
