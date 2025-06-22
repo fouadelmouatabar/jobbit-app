@@ -56,6 +56,22 @@ const registerSchema = z.object({
 }, {
   message: "Company name must be at least 2 characters",
   path: ["company"],
+}).refine((data) => {
+  if (data.role === "employer" && (!data.phone || data.phone.length < 10)) {
+    return false;
+  }
+  return true;
+}, {
+  message: "Phone number is required for employers",
+  path: ["phone"],
+}).refine((data) => {
+  if (data.role === "employer" && (!data.location || data.location.length < 2)) {
+    return false;
+  }
+  return true;
+}, {
+  message: "Head office location is required for employers",
+  path: ["location"],
 });
 
 type RegisterForm = z.infer<typeof registerSchema>;
@@ -243,17 +259,26 @@ export default function Register() {
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <Label htmlFor="phone">Phone (Optional)</Label>
+                <Label htmlFor="phone">
+                  Phone {selectedRole === "employer" ? "" : "(Optional)"}
+                </Label>
                 <Input
                   id="phone"
                   {...form.register("phone")}
                   className="mt-1"
                   placeholder="Enter your phone number"
                 />
+                {form.formState.errors.phone && (
+                  <p className="text-sm text-red-600 mt-1">
+                    {form.formState.errors.phone.message}
+                  </p>
+                )}
               </div>
               
               <div>
-                <Label htmlFor="location">Location (Optional)</Label>
+                <Label htmlFor="location">
+                  {selectedRole === "employer" ? "Head Office Location" : "Location (Optional)"}
+                </Label>
                 <Popover open={openLocation} onOpenChange={setOpenLocation}>
                   <PopoverTrigger asChild>
                     <Button
@@ -262,7 +287,7 @@ export default function Register() {
                       aria-expanded={openLocation}
                       className="w-full justify-between mt-1"
                     >
-                      {form.watch("location") || "Select your location"}
+                      {form.watch("location") || (selectedRole === "employer" ? "Select head office location" : "Select your location")}
                       <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                     </Button>
                   </PopoverTrigger>
@@ -295,6 +320,11 @@ export default function Register() {
                     </Command>
                   </PopoverContent>
                 </Popover>
+                {form.formState.errors.location && (
+                  <p className="text-sm text-red-600 mt-1">
+                    {form.formState.errors.location.message}
+                  </p>
+                )}
               </div>
             </div>
             
