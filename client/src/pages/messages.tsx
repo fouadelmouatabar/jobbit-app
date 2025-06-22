@@ -395,7 +395,7 @@ export default function Messages() {
                 </div>
               </CardHeader>
               
-              <CardContent className="p-0 flex flex-col h-[550px] border-t">
+              <CardContent className="p-0 flex flex-col h-[625px] border-t">
                 {/* Messages */}
                 <ScrollArea className="flex-1 p-4">
                   {loadingMessages ? (
