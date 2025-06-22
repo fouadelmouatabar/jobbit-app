@@ -259,6 +259,7 @@ Preferred communication style: Simple, everyday language.
 - June 21, 2025: Integrated attachment and send buttons inside the textarea box for a unified input design with proper spacing and visual hierarchy
 - June 21, 2025: Minimized message form height by reducing textarea rows and padding for more compact design
 - June 21, 2025: Reduced message form size by decreasing textarea rows, padding, and icon sizes for a more compact input interface
+- June 22, 2025: Made Apply Now buttons smaller by adding size="sm" property to job card and job details components for more compact button appearance
 - June 21, 2025: Reduced message form size by decreasing textarea rows, padding, and icon sizes for a more compact input interface
 - June 18, 2025: Simplified conversation auto-selection logic to properly handle URL parameters and automatically select the most recent conversation when no specific conversation is requested, fixing the issue where contact buttons didn't auto-select conversations
 

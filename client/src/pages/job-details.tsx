@@ -351,7 +351,7 @@ export default function JobDetails() {
                       </p>
                       <div className="space-y-2">
                         <Link href={`/jobs/${job.id}/apply`}>
-                          <Button className="w-full bg-primary text-white hover:bg-blue-700">
+                          <Button size="sm" className="w-full bg-primary text-white hover:bg-blue-700">
                             Apply Now
                           </Button>
                         </Link>

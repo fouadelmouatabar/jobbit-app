@@ -133,7 +133,7 @@ export function JobCard({ job, onBookmark, isBookmarked = false, hasApplied = fa
             </Button>
           ) : (
             <Link href={`/jobs/${job.id}`}>
-              <Button className="bg-primary text-white hover:bg-blue-700">
+              <Button size="sm" className="bg-primary text-white hover:bg-blue-700">
                 Apply Now
               </Button>
             </Link>
