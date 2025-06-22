@@ -252,6 +252,31 @@ export default function JobSeekerDashboard() {
     }
   };
 
+  // Mutation for removing bookmark
+  const removeBookmarkMutation = useMutation({
+    mutationFn: async (jobId: number) => {
+      return await apiRequest("POST", "/api/bookmarks", { jobId });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/bookmarks"] });
+      toast({
+        title: "Job removed",
+        description: "Job has been removed from your saved jobs",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to remove job. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleRemoveBookmark = (jobId: number) => {
+    removeBookmarkMutation.mutate(jobId);
+  };
+
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -648,11 +673,15 @@ export default function JobSeekerDashboard() {
                           </div>
                         </div>
                         <div className="text-right">
-                          <Link href={`/jobs/${job.id}`}>
-                            <Button variant="outline" size="sm">
-                              View Job
-                            </Button>
-                          </Link>
+                          <Button 
+                            variant="outline" 
+                            size="sm"
+                            onClick={() => handleRemoveBookmark(job.id)}
+                            className="text-red-600 border-red-200 hover:bg-red-50"
+                          >
+                            <Heart className="w-4 h-4 mr-1 fill-current" />
+                            Remove
+                          </Button>
                           <p className="text-sm text-gray-500 mt-1">
                             {job.createdAt ? formatRelativeTime(job.createdAt) : "Unknown"}
                           </p>
