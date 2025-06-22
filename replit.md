@@ -268,8 +268,7 @@ Preferred communication style: Simple, everyday language.
 - June 22, 2025: Updated dedicated saved jobs page to use same bookmark removal functionality with black bookmark icon, maintaining consistent experience across dashboard and full saved jobs view
 - June 22, 2025: Enhanced messages interface by expanding textarea to two lines and repositioning send and attachment buttons to bottom right corner for improved message composition experience
 - June 22, 2025: Updated send and attachment buttons in messages interface to square dimensions (32x32px) with centered icons for consistent visual design
-- June 22, 2025: Enhanced CardHeader component styling by adding bottom border and standardized 16px vertical padding for consistent visual separation across all card headers
-- June 22, 2025: Increased messages interface height from 550px to 625px for improved chat viewing experience
+- June 22, 2025: Restructured messages interface layout by moving message form to bottom and updating CardHeader padding to pt-[16px] pb-[16px] for improved visual hierarchy
 
 ## Changelog
 

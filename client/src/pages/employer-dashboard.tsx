@@ -314,7 +314,7 @@ export default function EmployerDashboard() {
                 </div>
               </CardHeader>
               
-              <CardContent className="p-6 pt-[24px] pb-[24px]">
+              <CardContent>
                 {jobsLoading ? (
                   <div className="space-y-4">
                     {[...Array(3)].map((_, i) => (
