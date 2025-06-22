@@ -431,7 +431,7 @@ export default function JobSeekerDashboard() {
 
                     return filteredApplications.length > 0 ? (
                       <div className="space-y-4">
-                        {(showAllApplications ? filteredApplications : filteredApplications.slice(0, 4)).map((application) => (
+                        {(showAllApplications ? filteredApplications : filteredApplications.slice(0, 3)).map((application) => (
                           <div key={application.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
                             <div className="flex items-center space-x-4">
                               <Avatar className="w-10 h-10">
@@ -528,21 +528,21 @@ export default function JobSeekerDashboard() {
                         ))}
                         
                         {/* Show More button for applications */}
-                        {!showAllApplications && filteredApplications.length > 4 && (
+                        {!showAllApplications && filteredApplications.length > 3 && (
                           <div className="text-center pt-4">
                             <Link href="/applications">
                               <Button
                                 variant="outline"
                                 className="text-primary border-primary hover:bg-primary hover:text-white"
                               >
-                                Show More ({filteredApplications.length - 4} more)
+                                Show More ({filteredApplications.length - 3} more)
                               </Button>
                             </Link>
                           </div>
                         )}
                         
                         {/* Show Less button */}
-                        {showAllApplications && filteredApplications.length > 4 && (
+                        {showAllApplications && filteredApplications.length > 3 && (
                           <div className="text-center pt-4">
                             <Button
                               variant="outline"
@@ -624,7 +624,7 @@ export default function JobSeekerDashboard() {
                   </div>
                 ) : savedJobsQuery.data && savedJobsQuery.data.length > 0 ? (
                   <div className="space-y-4">
-                    {(showAllSavedJobs ? savedJobsQuery.data : savedJobsQuery.data.slice(0, 4)).map((job) => (
+                    {(showAllSavedJobs ? savedJobsQuery.data : savedJobsQuery.data.slice(0, 3)).map((job) => (
                       <div key={job.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
                         <div className="flex items-center space-x-4">
                           <Avatar className="w-10 h-10">
@@ -661,21 +661,21 @@ export default function JobSeekerDashboard() {
                     ))}
                     
                     {/* Show More button for saved jobs */}
-                    {!showAllSavedJobs && savedJobsQuery.data.length > 4 && (
+                    {!showAllSavedJobs && savedJobsQuery.data.length > 3 && (
                       <div className="text-center pt-4">
                         <Link href="/saved-jobs">
                           <Button
                             variant="outline"
                             className="text-primary border-primary hover:bg-primary hover:text-white"
                           >
-                            Show More ({savedJobsQuery.data.length - 4} more)
+                            Show More ({savedJobsQuery.data.length - 3} more)
                           </Button>
                         </Link>
                       </div>
                     )}
                     
                     {/* Show Less button */}
-                    {showAllSavedJobs && savedJobsQuery.data.length > 4 && (
+                    {showAllSavedJobs && savedJobsQuery.data.length > 3 && (
                       <div className="text-center pt-4">
                         <Button
                           variant="outline"
