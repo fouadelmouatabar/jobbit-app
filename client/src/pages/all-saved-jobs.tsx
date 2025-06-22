@@ -1,4 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useAuth } from "@/components/auth-provider";
 import { Link, useLocation } from "wouter";
 import { Job } from "@shared/schema";
@@ -8,14 +9,18 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { getAvatarFallback } from "@/lib/utils";
 import { 
   ArrowLeft,
-  Heart
+  Heart,
+  Bookmark
 } from "lucide-react";
 import { formatRelativeTime } from "@/lib/utils";
 import { WORK_ARRANGEMENTS } from "@/lib/constants";
+import { useToast } from "@/hooks/use-toast";
 
 export default function AllSavedJobs() {
   const { user } = useAuth();
   const [, setLocation] = useLocation();
+
+  const { toast } = useToast();
 
   // Redirect if not authenticated or not a job seeker
   if (!user || user.role !== "job_seeker") {
@@ -26,6 +31,31 @@ export default function AllSavedJobs() {
   const getWorkArrangementLabel = (workArrangement: string) => {
     const arrangement = WORK_ARRANGEMENTS.find(arr => arr.value === workArrangement);
     return arrangement?.label || workArrangement;
+  };
+
+  // Mutation for removing bookmark
+  const removeBookmarkMutation = useMutation({
+    mutationFn: async (jobId: number) => {
+      return await apiRequest("POST", "/api/bookmarks", { jobId });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/bookmarks"] });
+      toast({
+        title: "Job removed",
+        description: "Job has been removed from your saved jobs",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to remove job. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleRemoveBookmark = (jobId: number) => {
+    removeBookmarkMutation.mutate(jobId);
   };
 
   // Fetch user bookmarks
@@ -115,11 +145,14 @@ export default function AllSavedJobs() {
                       </div>
                     </div>
                     <div className="text-right">
-                      <Link href={`/jobs/${job.id}`}>
-                        <Button variant="outline" size="sm">
-                          View Job
-                        </Button>
-                      </Link>
+                      <Button 
+                        variant="ghost" 
+                        size="sm"
+                        onClick={() => handleRemoveBookmark(job.id)}
+                        className="text-black hover:bg-gray-100 p-2"
+                      >
+                        <Bookmark className="w-4 h-4 fill-current" />
+                      </Button>
                       <p className="text-sm text-gray-500 mt-1">
                         {job.createdAt ? formatRelativeTime(job.createdAt) : "Unknown"}
                       </p>
