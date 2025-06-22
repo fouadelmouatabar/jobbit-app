@@ -674,13 +674,12 @@ export default function JobSeekerDashboard() {
                         </div>
                         <div className="text-right">
                           <Button 
-                            variant="outline" 
+                            variant="ghost" 
                             size="sm"
                             onClick={() => handleRemoveBookmark(job.id)}
-                            className="text-red-600 border-red-200 hover:bg-red-50"
+                            className="text-black hover:bg-gray-100 p-2"
                           >
-                            <Heart className="w-4 h-4 mr-1 fill-current" />
-                            Remove
+                            <Heart className="w-4 h-4 fill-current" />
                           </Button>
                           <p className="text-sm text-gray-500 mt-1">
                             {job.createdAt ? formatRelativeTime(job.createdAt) : "Unknown"}

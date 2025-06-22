@@ -264,7 +264,7 @@ Preferred communication style: Simple, everyday language.
 - June 22, 2025: Updated job seeker dashboard to display actual employer avatars from profile pictures instead of fallback avatars in both "My Applications" and "Saved Jobs" sections
 - June 22, 2025: Limited job seeker dashboard to show only 3 applications and 3 saved jobs initially with "Show More" buttons that navigate to dedicated pages for better performance and cleaner interface
 - June 22, 2025: Updated employer registration form to make phone number required and changed location field to "Head Office Location" (also required) for better business contact information
-- June 22, 2025: Replaced "View Job" button with bookmark removal button in job seeker dashboard Saved Jobs section, allowing users to directly remove jobs from bookmarks with red-styled button and heart icon
+- June 22, 2025: Replaced "View Job" button with bookmark removal button in job seeker dashboard Saved Jobs section, allowing users to directly remove jobs from bookmarks with black-styled bookmark icon without text
 
 ## Changelog
 
