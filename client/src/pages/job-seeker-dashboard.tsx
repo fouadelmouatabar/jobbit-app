@@ -21,7 +21,8 @@ import {
   XCircle,
   Trash2,
   Undo2,
-  MessageCircle
+  MessageCircle,
+  Bookmark
 } from "lucide-react";
 import { formatRelativeTime, formatCurrency } from "@/lib/utils";
 import { WORK_ARRANGEMENTS } from "@/lib/constants";
@@ -679,7 +680,7 @@ export default function JobSeekerDashboard() {
                             onClick={() => handleRemoveBookmark(job.id)}
                             className="text-black hover:bg-gray-100 p-2"
                           >
-                            <Heart className="w-4 h-4 fill-current" />
+                            <Bookmark className="w-4 h-4 fill-current" />
                           </Button>
                           <p className="text-sm text-gray-500 mt-1">
                             {job.createdAt ? formatRelativeTime(job.createdAt) : "Unknown"}
