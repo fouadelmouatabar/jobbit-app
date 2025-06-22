@@ -121,24 +121,6 @@ export default function PostJob() {
     }
   }, [existingJob, isEditing, form, isLoadingJob]);
 
-  // Redirect if not authenticated or not an employer
-  if (!isAuthenticated || user?.role !== "employer") {
-    setLocation("/login");
-    return null;
-  }
-
-  // Show loading state while fetching job data for editing
-  if (isEditing && isLoadingJob) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading job data...</p>
-        </div>
-      </div>
-    );
-  }
-
   const jobMutation = useMutation({
     mutationFn: async (data: JobForm) => {
       const method = isEditing ? "PUT" : "POST";
@@ -185,6 +167,24 @@ export default function PostJob() {
   const onSubmit = (data: JobForm) => {
     jobMutation.mutate(data);
   };
+
+  // Redirect if not authenticated or not an employer
+  if (!isAuthenticated || user?.role !== "employer") {
+    setLocation("/login");
+    return null;
+  }
+
+  // Show loading state while fetching job data for editing
+  if (isEditing && isLoadingJob) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading job data...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gray-50">

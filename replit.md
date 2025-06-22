@@ -119,6 +119,7 @@ Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
 
+- June 22, 2025: Fixed React hooks ordering error in job editing form by moving all hook declarations before conditional returns, resolving "Rendered more hooks than during the previous render" error
 - June 22, 2025: Added requirements and benefits sections to job posting form and job details page with database schema updates, enhancing job posting capabilities with dedicated fields for qualifications and company perks
 - June 22, 2025: Fixed employer profile settings by removing form validation constraints that prevented empty firstName/lastName fields for employers and improved form reset behavior when user data changes
 - June 22, 2025: Optimized responsive navigation: mobile shows "Add Job" in hamburger menu, tablet/desktop show it in header for better device-specific UX
