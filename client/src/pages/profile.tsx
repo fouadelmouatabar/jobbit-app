@@ -74,16 +74,25 @@ export default function Profile() {
     }
   }, [isAuthenticated, setLocation]);
 
+  // Update avatar preview when user data changes
+  React.useEffect(() => {
+    if (user?.avatar && !avatarPreview) {
+      setAvatarPreview(user.avatar);
+    }
+  }, [user?.avatar, avatarPreview]);
+
   if (!isAuthenticated || !user) {
     return null;
   }
 
   const profileMutation = useMutation({
     mutationFn: async (data: ProfileForm) => {
+      console.log("Sending profile update request...");
       const response = await apiRequest("PUT", "/api/users/profile", data);
       return response.json();
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
+      console.log("Profile update successful, avatar in response:", !!data.avatar);
       queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
       toast({
         title: "Profile updated successfully!",
@@ -91,6 +100,7 @@ export default function Profile() {
       });
     },
     onError: (error: any) => {
+      console.error("Profile update failed:", error);
       toast({
         title: "Failed to update profile",
         description: error.message || "An error occurred while updating your profile.",
@@ -114,8 +124,10 @@ export default function Profile() {
       const reader = new FileReader();
       reader.onload = (e) => {
         const base64String = e.target?.result as string;
+        console.log("Avatar file loaded, size:", base64String.length);
         setAvatarPreview(base64String);
         form.setValue("avatar", base64String);
+        console.log("Avatar set in form:", !!form.getValues().avatar);
       };
       reader.readAsDataURL(file);
     }

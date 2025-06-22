@@ -256,11 +256,13 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateUser(id: number, updates: Partial<User>): Promise<User | undefined> {
+    console.log("Updating user", id, "with keys:", Object.keys(updates));
     const [user] = await db
       .update(users)
       .set(updates)
       .where(eq(users.id, id))
       .returning();
+    console.log("User updated, avatar present:", !!user?.avatar);
     return user || undefined;
   }
 
