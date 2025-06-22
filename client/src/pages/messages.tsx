@@ -366,7 +366,7 @@ export default function Messages() {
         <Card className="lg:col-span-2">
           {selectedConversation ? (
             <>
-              <CardHeader className="border-b">
+              <CardHeader className="flex flex-col space-y-1.5 p-6 border-b pt-[16px] pb-[16px]">
                 <div className="flex items-center space-x-3">
                   {(() => {
                     const conversation = conversations.find(c => c.id === selectedConversation);
@@ -395,7 +395,7 @@ export default function Messages() {
                 </div>
               </CardHeader>
               
-              <CardContent className="p-0 flex flex-col h-[550px] border-t">
+              <CardContent className="p-0 flex flex-col h-[550px]">
                 {/* Messages */}
                 <ScrollArea className="flex-1 p-4">
                   {loadingMessages ? (
@@ -493,95 +493,95 @@ export default function Messages() {
                     </div>
                   )}
                 </ScrollArea>
+              </CardContent>
 
-                {/* Message Input */}
-                <div className="border-t bg-white">
-                  {/* Attachment Preview */}
-                  {attachedFile && (
-                    <div className="p-3 border-b bg-blue-50">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center space-x-2">
-                          <div className="p-2 bg-blue-100 rounded-lg">
-                            {attachedFile.type.startsWith('image/') ? (
-                              <Image className="w-4 h-4 text-blue-600" />
-                            ) : (
-                              <File className="w-4 h-4 text-blue-600" />
-                            )}
-                          </div>
-                          <div>
-                            <p className="text-sm font-medium text-gray-900 truncate max-w-48">
-                              {attachedFile.name}
-                            </p>
-                            <p className="text-xs text-gray-500">
-                              {(attachedFile.size / 1024 / 1024).toFixed(2)} MB
-                            </p>
-                          </div>
+              {/* Message Input - Moved to bottom */}
+              <div className="border-t bg-white mt-auto">
+                {/* Attachment Preview */}
+                {attachedFile && (
+                  <div className="p-3 border-b bg-blue-50">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-2">
+                        <div className="p-2 bg-blue-100 rounded-lg">
+                          {attachedFile.type.startsWith('image/') ? (
+                            <Image className="w-4 h-4 text-blue-600" />
+                          ) : (
+                            <File className="w-4 h-4 text-blue-600" />
+                          )}
                         </div>
+                        <div>
+                          <p className="text-sm font-medium text-gray-900 truncate max-w-48">
+                            {attachedFile.name}
+                          </p>
+                          <p className="text-xs text-gray-500">
+                            {(attachedFile.size / 1024 / 1024).toFixed(2)} MB
+                          </p>
+                        </div>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={removeAttachment}
+                        className="text-gray-400 hover:text-red-500"
+                      >
+                        ×
+                      </Button>
+                    </div>
+                  </div>
+                )}
+                
+                {/* Input Area */}
+                <div className="p-4 bg-white">
+                  <form onSubmit={handleSendMessage}>
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      onChange={handleFileSelect}
+                      className="hidden"
+                      accept="image/*,.pdf,.doc,.docx,.txt"
+                    />
+                    
+                    {/* Enhanced message input */}
+                    <div className="relative bg-gray-50 rounded-xl border border-gray-200 focus-within:border-blue-300 focus-within:ring-2 focus-within:ring-blue-100 transition-all duration-200 shadow-sm hover:shadow-md">
+                      <textarea
+                        ref={textareaRef}
+                        value={messageText}
+                        onChange={handleTextareaChange}
+                        placeholder="Type your message..."
+                        disabled={sendMessageMutation.isPending}
+                        rows={2}
+                        className="w-full px-4 py-3 pr-20 border-0 bg-transparent resize-none focus:outline-none text-gray-900 placeholder:text-gray-500 text-sm leading-relaxed min-h-[60px] max-h-[120px] overflow-y-auto"
+                      />
+                      
+                      {/* Controls positioned absolutely in bottom right */}
+                      <div className="absolute bottom-3 right-3 flex items-center space-x-2">
                         <Button
                           type="button"
                           variant="ghost"
-                          size="sm"
-                          onClick={removeAttachment}
-                          className="text-gray-400 hover:text-red-500"
+                          onClick={() => fileInputRef.current?.click()}
+                          disabled={sendMessageMutation.isPending}
+                          className="w-8 h-8 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors p-0 flex items-center justify-center"
                         >
-                          ×
+                          <Paperclip className="w-4 h-4" />
+                        </Button>
+                        
+                        <Button 
+                          type="submit" 
+                          disabled={(!messageText.trim() && !attachedFile) || sendMessageMutation.isPending}
+                          className="w-8 h-8 bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow-sm transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed p-0 flex items-center justify-center"
+                        >
+                          {sendMessageMutation.isPending ? (
+                            <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                          ) : (
+                            <Send className="w-4 h-4" />
+                          )}
                         </Button>
                       </div>
                     </div>
-                  )}
-                  
-                  {/* Input Area */}
-                  <div className="p-4 border-t bg-white">
-                    <form onSubmit={handleSendMessage}>
-                      <input
-                        ref={fileInputRef}
-                        type="file"
-                        onChange={handleFileSelect}
-                        className="hidden"
-                        accept="image/*,.pdf,.doc,.docx,.txt"
-                      />
-                      
-                      {/* Enhanced message input */}
-                      <div className="relative bg-gray-50 rounded-xl border border-gray-200 focus-within:border-blue-300 focus-within:ring-2 focus-within:ring-blue-100 transition-all duration-200 shadow-sm hover:shadow-md">
-                        <textarea
-                          ref={textareaRef}
-                          value={messageText}
-                          onChange={handleTextareaChange}
-                          placeholder="Type your message..."
-                          disabled={sendMessageMutation.isPending}
-                          rows={2}
-                          className="w-full px-4 py-3 pr-20 border-0 bg-transparent resize-none focus:outline-none text-gray-900 placeholder:text-gray-500 text-sm leading-relaxed min-h-[60px] max-h-[120px] overflow-y-auto"
-                        />
-                        
-                        {/* Controls positioned absolutely in bottom right */}
-                        <div className="absolute bottom-3 right-3 flex items-center space-x-2">
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            onClick={() => fileInputRef.current?.click()}
-                            disabled={sendMessageMutation.isPending}
-                            className="w-8 h-8 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors p-0 flex items-center justify-center"
-                          >
-                            <Paperclip className="w-4 h-4" />
-                          </Button>
-                          
-                          <Button 
-                            type="submit" 
-                            disabled={(!messageText.trim() && !attachedFile) || sendMessageMutation.isPending}
-                            className="w-8 h-8 bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow-sm transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed p-0 flex items-center justify-center"
-                          >
-                            {sendMessageMutation.isPending ? (
-                              <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                            ) : (
-                              <Send className="w-4 h-4" />
-                            )}
-                          </Button>
-                        </div>
-                      </div>
-                    </form>
-                  </div>
+                  </form>
                 </div>
-              </CardContent>
+              </div>
             </>
           ) : (
             <CardContent className="flex justify-center items-center h-full">
