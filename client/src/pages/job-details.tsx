@@ -233,23 +233,6 @@ export default function JobDetails() {
                 <Separator />
 
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-3">Required Skills</h3>
-                  <div className="flex flex-wrap gap-2">
-                    {job.skills?.map((skill) => (
-                      <Badge
-                        key={skill}
-                        variant="outline"
-                        className="px-3 py-1 bg-blue-50 text-blue-700 border-blue-200"
-                      >
-                        {skill}
-                      </Badge>
-                    ))}
-                  </div>
-                </div>
-
-                <Separator />
-
-                <div>
                   <h3 className="text-lg font-semibold text-gray-900 mb-3">Job Details</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="flex items-center">
@@ -281,6 +264,23 @@ export default function JobDetails() {
                       </div>
                     </div>
 
+                  </div>
+                </div>
+
+                <Separator />
+
+                <div>
+                  <h3 className="text-lg font-semibold text-gray-900 mb-3">Tags</h3>
+                  <div className="flex flex-wrap gap-2">
+                    {job.skills?.map((skill) => (
+                      <Badge
+                        key={skill}
+                        variant="outline"
+                        className="px-3 py-1 bg-blue-50 text-blue-700 border-blue-200"
+                      >
+                        {skill}
+                      </Badge>
+                    ))}
                   </div>
                 </div>
               </CardContent>
