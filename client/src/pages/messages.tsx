@@ -558,10 +558,9 @@ export default function Messages() {
                           <Button
                             type="button"
                             variant="ghost"
-                            size="sm"
                             onClick={() => fileInputRef.current?.click()}
                             disabled={sendMessageMutation.isPending}
-                            className="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                            className="w-8 h-8 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors p-0 flex items-center justify-center"
                           >
                             <Paperclip className="w-4 h-4" />
                           </Button>
@@ -569,8 +568,7 @@ export default function Messages() {
                           <Button 
                             type="submit" 
                             disabled={(!messageText.trim() && !attachedFile) || sendMessageMutation.isPending}
-                            size="sm"
-                            className="bg-blue-600 hover:bg-blue-700 text-white p-2 rounded-lg shadow-sm transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="w-8 h-8 bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow-sm transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed p-0 flex items-center justify-center"
                           >
                             {sendMessageMutation.isPending ? (
                               <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
