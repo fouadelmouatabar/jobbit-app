@@ -23,7 +23,7 @@ export default function Jobs() {
   
   const [filters, setFilters] = useState(getInitialFilters);
   const [sortBy, setSortBy] = useState("recent");
-  const [displayedJobs, setDisplayedJobs] = useState(12);
+  const [displayedJobs, setDisplayedJobs] = useState(6);
   const observerRef = useRef<HTMLDivElement>(null);
   const JOBS_PER_LOAD = 6;
   
@@ -97,15 +97,13 @@ export default function Jobs() {
 
   // Reset displayed jobs when filters change
   useEffect(() => {
-    setDisplayedJobs(12);
+    setDisplayedJobs(6);
   }, [filters, sortBy]);
 
   // Infinite scroll callback
   const loadMoreJobs = useCallback(() => {
-    if (displayedJobs < sortedJobs.length) {
-      setDisplayedJobs(prev => Math.min(prev + JOBS_PER_LOAD, sortedJobs.length));
-    }
-  }, [displayedJobs, sortedJobs.length]);
+    setDisplayedJobs(prev => Math.min(prev + JOBS_PER_LOAD, sortedJobs.length));
+  }, [sortedJobs.length, JOBS_PER_LOAD]);
 
   // Intersection Observer for infinite scroll
   useEffect(() => {
@@ -118,7 +116,7 @@ export default function Jobs() {
       { threshold: 0.1 }
     );
 
-    if (observerRef.current) {
+    if (observerRef.current && displayedJobs < sortedJobs.length) {
       observer.observe(observerRef.current);
     }
 
@@ -178,8 +176,13 @@ export default function Jobs() {
               
               {/* Infinite scroll trigger */}
               {displayedJobs < sortedJobs.length && (
-                <div ref={observerRef} className="h-1 mt-8" />
+                <div ref={observerRef} className="h-1 mt-8 bg-red-100" />
               )}
+              
+              {/* Debug info */}
+              <div className="text-sm text-gray-500 mt-4 p-2 bg-gray-100 rounded">
+                Showing {displayedJobs} of {sortedJobs.length} jobs
+              </div>
             </div>
           </div>
         </div>
