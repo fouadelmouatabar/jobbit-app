@@ -289,6 +289,29 @@ export default function JobDetails() {
 
           {/* Sidebar */}
           <div className="space-y-6">
+            {isJobOwner && (
+              <Card>
+                <CardHeader>
+                  <CardTitle>Manage Job</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <Button 
+                    className="w-full mb-3"
+                    onClick={() => setLocation(`/post-job/${job?.id}`)}
+                  >
+                    Edit Job
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    className="w-full"
+                    onClick={() => setLocation(`/employer/jobs/${job?.id}/applications`)}
+                  >
+                    View Applications
+                  </Button>
+                </CardContent>
+              </Card>
+            )}
+            
             {!isJobOwner && (
               <Card>
                 <CardHeader>
