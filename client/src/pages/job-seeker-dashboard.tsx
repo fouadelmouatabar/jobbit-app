@@ -36,6 +36,8 @@ export default function JobSeekerDashboard() {
   const { user } = useAuth();
   const [, setLocation] = useLocation();
   const [applicationStatusFilter, setApplicationStatusFilter] = useState<string>("all");
+  const [showAllApplications, setShowAllApplications] = useState(false);
+  const [showAllSavedJobs, setShowAllSavedJobs] = useState(false);
   const { toast } = useToast();
 
   // Redirect if not authenticated or not a job seeker
@@ -429,7 +431,7 @@ export default function JobSeekerDashboard() {
 
                     return filteredApplications.length > 0 ? (
                       <div className="space-y-4">
-                        {filteredApplications.map((application) => (
+                        {(showAllApplications ? filteredApplications : filteredApplications.slice(0, 4)).map((application) => (
                           <div key={application.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
                             <div className="flex items-center space-x-4">
                               <Avatar className="w-10 h-10">
@@ -524,6 +526,32 @@ export default function JobSeekerDashboard() {
                             </div>
                           </div>
                         ))}
+                        
+                        {/* Show More button for applications */}
+                        {!showAllApplications && filteredApplications.length > 4 && (
+                          <div className="text-center pt-4">
+                            <Button
+                              variant="outline"
+                              onClick={() => setShowAllApplications(true)}
+                              className="text-primary border-primary hover:bg-primary hover:text-white"
+                            >
+                              Show More ({filteredApplications.length - 4} more)
+                            </Button>
+                          </div>
+                        )}
+                        
+                        {/* Show Less button */}
+                        {showAllApplications && filteredApplications.length > 4 && (
+                          <div className="text-center pt-4">
+                            <Button
+                              variant="outline"
+                              onClick={() => setShowAllApplications(false)}
+                              className="text-gray-600 border-gray-300 hover:bg-gray-100"
+                            >
+                              Show Less
+                            </Button>
+                          </div>
+                        )}
                       </div>
                     ) : (
                       <div className="text-center py-8">
@@ -595,7 +623,7 @@ export default function JobSeekerDashboard() {
                   </div>
                 ) : savedJobsQuery.data && savedJobsQuery.data.length > 0 ? (
                   <div className="space-y-4">
-                    {savedJobsQuery.data.map((job) => (
+                    {(showAllSavedJobs ? savedJobsQuery.data : savedJobsQuery.data.slice(0, 4)).map((job) => (
                       <div key={job.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
                         <div className="flex items-center space-x-4">
                           <Avatar className="w-10 h-10">
@@ -630,6 +658,32 @@ export default function JobSeekerDashboard() {
                         </div>
                       </div>
                     ))}
+                    
+                    {/* Show More button for saved jobs */}
+                    {!showAllSavedJobs && savedJobsQuery.data.length > 4 && (
+                      <div className="text-center pt-4">
+                        <Button
+                          variant="outline"
+                          onClick={() => setShowAllSavedJobs(true)}
+                          className="text-primary border-primary hover:bg-primary hover:text-white"
+                        >
+                          Show More ({savedJobsQuery.data.length - 4} more)
+                        </Button>
+                      </div>
+                    )}
+                    
+                    {/* Show Less button */}
+                    {showAllSavedJobs && savedJobsQuery.data.length > 4 && (
+                      <div className="text-center pt-4">
+                        <Button
+                          variant="outline"
+                          onClick={() => setShowAllSavedJobs(false)}
+                          className="text-gray-600 border-gray-300 hover:bg-gray-100"
+                        >
+                          Show Less
+                        </Button>
+                      </div>
+                    )}
                   </div>
                 ) : (
                   <div className="text-center py-8">

@@ -261,6 +261,9 @@ Preferred communication style: Simple, everyday language.
 - June 21, 2025: Reduced message form size by decreasing textarea rows, padding, and icon sizes for a more compact input interface
 - June 21, 2025: Reduced message form size by decreasing textarea rows, padding, and icon sizes for a more compact input interface
 - June 18, 2025: Simplified conversation auto-selection logic to properly handle URL parameters and automatically select the most recent conversation when no specific conversation is requested, fixing the issue where contact buttons didn't auto-select conversations
+- June 22, 2025: Updated job seeker dashboard to display actual employer avatars from profile pictures instead of fallback avatars in both "My Applications" and "Saved Jobs" sections
+- June 22, 2025: Limited job seeker dashboard to show only 4 applications and 4 saved jobs initially with "Show More/Show Less" functionality for better performance and cleaner interface
+- June 22, 2025: Updated employer registration form to make phone number required and changed location field to "Head Office Location" (also required) for better business contact information
 
 ## Changelog
 
