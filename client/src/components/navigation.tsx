@@ -290,7 +290,7 @@ export function Navigation() {
                       Browse Jobs
                     </span>
                   </Link>
-                  <Link href="/employer/post-job" onClick={() => setIsMobileMenuOpen(false)} className="sm:hidden">
+                  <Link href="/employer/post-job" onClick={() => setIsMobileMenuOpen(false)} className="md:hidden">
                     <Button className="w-full bg-primary text-white hover:bg-blue-700 mt-2">
                       <Plus className="w-4 h-4 mr-2" />
                       Add Job
