@@ -176,13 +176,8 @@ export default function Jobs() {
               
               {/* Infinite scroll trigger */}
               {displayedJobs < sortedJobs.length && (
-                <div ref={observerRef} className="h-1 mt-8 bg-red-100" />
+                <div ref={observerRef} className="h-1 mt-8" />
               )}
-              
-              {/* Debug info */}
-              <div className="text-sm text-gray-500 mt-4 p-2 bg-gray-100 rounded">
-                Showing {displayedJobs} of {sortedJobs.length} jobs
-              </div>
             </div>
           </div>
         </div>
