@@ -155,19 +155,12 @@ export function Navigation() {
             {isAuthenticated && user ? (
               <>
                 {user.role === "employer" && (
-                  <>
-                    <Link href="/employer/post-job" className="hidden sm:block">
-                      <Button size="sm" className="bg-primary text-white hover:bg-blue-700 rounded-full">
-                        <Plus className="w-4 h-4 mr-2" />
-                        Add Job
-                      </Button>
-                    </Link>
-                    <Link href="/employer/post-job" className="sm:hidden">
-                      <Button size="sm" className="bg-primary text-white hover:bg-blue-700 rounded-full p-2">
-                        <Plus className="w-4 h-4" />
-                      </Button>
-                    </Link>
-                  </>
+                  <Link href="/employer/post-job" className="hidden sm:block">
+                    <Button size="sm" className="bg-primary text-white hover:bg-blue-700 rounded-full">
+                      <Plus className="w-4 h-4 mr-2" />
+                      Add Job
+                    </Button>
+                  </Link>
                 )}
 
                 <DropdownMenu>
