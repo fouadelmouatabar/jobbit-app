@@ -77,7 +77,7 @@ export default function EmployerDashboard() {
   // Fetch bookmarked jobs
   const { data: bookmarkedJobIds = [] } = useQuery<number[]>({
     queryKey: ["/api/bookmarks"],
-    enabled: isAuthenticated,
+    enabled: !!user,
   });
 
   const { data: bookmarkedJobs = [] } = useQuery<Job[]>({

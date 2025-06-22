@@ -1,4 +1,4 @@
-import { Link, useParams } from "wouter";
+import { Link, useParams, useLocation } from "wouter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Job } from "@shared/schema";
 import { useAuth } from "@/components/auth-provider";
@@ -142,6 +142,7 @@ export default function JobDetails() {
   }
 
   const canApply = isAuthenticated && user?.role === "job_seeker";
+  const canEmployerApply = isAuthenticated && user?.role === "employer";
   const isJobOwner = isAuthenticated && user?.id === job.employerId;
 
   return (
@@ -315,7 +316,9 @@ export default function JobDetails() {
             {!isJobOwner && (
               <Card>
                 <CardHeader>
-                  <CardTitle>Apply for this Job</CardTitle>
+                  <CardTitle>
+                    {isAuthenticated && user?.role === "employer" ? "Apply for this Job" : "Apply for this Job"}
+                  </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   {hasAlreadyApplied ? (
@@ -371,6 +374,33 @@ export default function JobDetails() {
                         </Button>
                       </div>
                     </>
+                  ) : canEmployerApply ? (
+                    <>
+                      <p className="text-sm text-gray-600">
+                        Interested in this job posting? You can apply as well.
+                      </p>
+                      <div className="space-y-2">
+                        <Link href={`/jobs/${job.id}/apply`}>
+                          <Button className="w-full bg-primary text-white hover:bg-blue-700">
+                            Apply Now
+                          </Button>
+                        </Link>
+                        <Button
+                          variant="outline"
+                          className="w-full"
+                          onClick={handleBookmark}
+                          disabled={bookmarkMutation.isPending}
+                        >
+                          <Bookmark className={`w-4 h-4 mr-2 ${isBookmarked ? 'fill-current text-gray-800' : ''}`} />
+                          {bookmarkMutation.isPending 
+                            ? "Saving..." 
+                            : isBookmarked 
+                              ? "Saved" 
+                              : "Save Job"
+                          }
+                        </Button>
+                      </div>
+                    </>
                   ) : !isAuthenticated ? (
                     <>
                       <p className="text-sm text-gray-600">
@@ -395,7 +425,7 @@ export default function JobDetails() {
                   ) : (
                     <>
                       <p className="text-sm text-gray-600">
-                        Only job seekers can apply for jobs.
+                        Please sign in to apply for this job.
                       </p>
                       <div className="space-y-2">
                         <Button disabled className="w-full">
