@@ -54,7 +54,7 @@ interface ApplicationWithJob extends Application {
 }
 
 export default function EmployerDashboard() {
-  const { user } = useAuth();
+  const { user, isAuthenticated } = useAuth();
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const queryClient = useQueryClient();
