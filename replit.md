@@ -266,6 +266,7 @@ Preferred communication style: Simple, everyday language.
 - June 22, 2025: Updated employer registration form to make phone number required and changed location field to "Head Office Location" (also required) for better business contact information
 - June 22, 2025: Replaced "View Job" button with bookmark removal button in job seeker dashboard Saved Jobs section, allowing users to directly remove jobs from bookmarks with black-styled bookmark icon without text
 - June 22, 2025: Updated dedicated saved jobs page to use same bookmark removal functionality with black bookmark icon, maintaining consistent experience across dashboard and full saved jobs view
+- June 22, 2025: Enhanced messages interface by expanding textarea to two lines and repositioning send and attachment buttons to bottom right corner for improved message composition experience
 
 ## Changelog
 

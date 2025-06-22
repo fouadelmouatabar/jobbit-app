@@ -219,7 +219,7 @@ export default function Messages() {
       textareaRef.current.style.height = 'auto';
       // Set height based on scrollHeight, with min and max constraints
       const scrollHeight = textareaRef.current.scrollHeight;
-      const minHeight = 40; // Minimum height for single line
+      const minHeight = 60; // Minimum height for two lines
       const maxHeight = 120; // Maximum height for about 4-5 lines
       const newHeight = Math.min(Math.max(scrollHeight, minHeight), maxHeight);
       textareaRef.current.style.height = `${newHeight}px`;
@@ -547,14 +547,14 @@ export default function Messages() {
                           ref={textareaRef}
                           value={messageText}
                           onChange={handleTextareaChange}
-                          placeholder="Message Agent..."
+                          placeholder="Type your message..."
                           disabled={sendMessageMutation.isPending}
-                          rows={1}
-                          className="w-full px-4 py-3 pr-20 border-0 bg-transparent resize-none focus:outline-none text-gray-900 placeholder:text-gray-500 text-sm leading-relaxed min-h-[40px] max-h-[120px] overflow-y-auto"
+                          rows={2}
+                          className="w-full px-4 py-3 pr-20 border-0 bg-transparent resize-none focus:outline-none text-gray-900 placeholder:text-gray-500 text-sm leading-relaxed min-h-[60px] max-h-[120px] overflow-y-auto"
                         />
                         
-                        {/* Controls positioned absolutely */}
-                        <div className="absolute bottom-2 right-2 flex items-center space-x-2">
+                        {/* Controls positioned absolutely in bottom right */}
+                        <div className="absolute bottom-3 right-3 flex items-center space-x-2">
                           <Button
                             type="button"
                             variant="ghost"
