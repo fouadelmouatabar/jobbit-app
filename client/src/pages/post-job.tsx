@@ -94,36 +94,49 @@ export default function PostJob() {
   });
 
   // Fetch existing job data if editing
-  const { data: existingJob } = useQuery({
-    queryKey: ["/api/jobs", jobId],
+  const { data: existingJob, isLoading: isLoadingJob } = useQuery({
+    queryKey: [`/api/jobs/${jobId}`],
     enabled: isEditing && !!jobId,
   });
 
   // Populate form with existing job data when editing
   useEffect(() => {
-    if (existingJob && isEditing) {
+    if (existingJob && isEditing && !isLoadingJob) {
       const job = existingJob as any;
-      form.reset({
-        title: job.title || "",
-        description: job.description || "",
-        requirements: job.requirements || "",
-        benefits: job.benefits || "",
-        company: job.company || "",
-        location: job.location || "",
-        category: job.category || "",
-        type: job.type || "",
-        workArrangement: job.workArrangement || "on-site",
-        averageSalary: job.averageSalary || 10000,
-        skills: job.skills || [],
-        isActive: job.isActive ?? true,
-      });
+      console.log("Populating form with job data:", job);
+      
+      // Set form values individually to ensure they populate correctly
+      form.setValue("title", job.title || "");
+      form.setValue("description", job.description || "");
+      form.setValue("requirements", job.requirements || "");
+      form.setValue("benefits", job.benefits || "");
+      form.setValue("company", job.company || "");
+      form.setValue("location", job.location || "");
+      form.setValue("category", job.category || "");
+      form.setValue("type", job.type || "");
+      form.setValue("workArrangement", job.workArrangement || "on-site");
+      form.setValue("averageSalary", job.averageSalary || 10000);
+      form.setValue("skills", job.skills || []);
+      form.setValue("isActive", job.isActive ?? true);
     }
-  }, [existingJob, isEditing, form]);
+  }, [existingJob, isEditing, form, isLoadingJob]);
 
   // Redirect if not authenticated or not an employer
   if (!isAuthenticated || user?.role !== "employer") {
     setLocation("/login");
     return null;
+  }
+
+  // Show loading state while fetching job data for editing
+  if (isEditing && isLoadingJob) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading job data...</p>
+        </div>
+      </div>
+    );
   }
 
   const jobMutation = useMutation({

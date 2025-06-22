@@ -159,16 +159,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put("/api/users/profile", authenticateToken, async (req: AuthRequest, res) => {
     try {
       const updates = req.body;
-      console.log("Profile update request for user:", req.user!.id);
-      console.log("Updates received:", Object.keys(updates));
-      
       const user = await storage.updateUser(req.user!.id, updates);
       
       if (!user) {
         return res.status(404).json({ message: "User not found" });
       }
-
-      console.log("User updated successfully, avatar present:", !!user.avatar);
       const { password, ...userWithoutPassword } = user;
       res.json(userWithoutPassword);
     } catch (error: any) {
