@@ -27,8 +27,8 @@ import { MOROCCAN_CITIES, JOB_CATEGORIES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 const profileSchema = z.object({
-  firstName: z.string().min(2, "First name must be at least 2 characters").optional(),
-  lastName: z.string().min(2, "Last name must be at least 2 characters").optional(),
+  firstName: z.string().optional(),
+  lastName: z.string().optional(),
   email: z.string().email("Invalid email address"),
   phone: z.string().optional(),
   location: z.string().optional(),
@@ -66,6 +66,25 @@ export default function Profile() {
       avatar: user?.avatar || "",
     },
   });
+
+  // Reset form when user data changes
+  React.useEffect(() => {
+    if (user) {
+      form.reset({
+        firstName: user.firstName || "",
+        lastName: user.lastName || "",
+        email: user.email || "",
+        phone: user.phone || "",
+        location: user.location || "",
+        bio: user.bio || "",
+        skills: user.skills || [],
+        experience: user.experience || "",
+        company: user.company || "",
+        companyDescription: user.companyDescription || "",
+        avatar: user.avatar || "",
+      });
+    }
+  }, [user, form]);
 
   // Redirect if not authenticated
   React.useEffect(() => {
@@ -138,6 +157,8 @@ export default function Profile() {
       ...data,
       avatar: data.avatar ? `[${data.avatar.length} chars]` : "none"
     });
+    console.log("User role:", user?.role);
+    console.log("Form errors:", form.formState.errors);
     profileMutation.mutate(data);
   };
 
@@ -195,7 +216,7 @@ export default function Profile() {
           </CardHeader>
 
           <CardContent className="p-8">
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6" noValidate>
               {/* Employer Company Information - Priority Section */}
               {user.role === "employer" && (
                 <>

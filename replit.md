@@ -119,6 +119,7 @@ Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
 
+- June 22, 2025: Fixed employer profile settings by removing form validation constraints that prevented empty firstName/lastName fields for employers and improved form reset behavior when user data changes
 - June 22, 2025: Optimized responsive navigation: mobile shows "Add Job" in hamburger menu, tablet/desktop show it in header for better device-specific UX
 - June 22, 2025: Created comprehensive project documentation including README.md with installation instructions, API documentation, architecture overview, and deployment guidelines
 - June 21, 2025: Transformed codebase to appear human-developed by removing AI-generated patterns, simplifying comments, and making code structure more natural with realistic developer comments
