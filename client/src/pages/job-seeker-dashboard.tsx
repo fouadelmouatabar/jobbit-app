@@ -45,7 +45,7 @@ export default function JobSeekerDashboard() {
   
   const applicationsObserverRef = useRef<HTMLDivElement>(null);
   const savedJobsObserverRef = useRef<HTMLDivElement>(null);
-  const ITEMS_PER_LOAD = 3;
+  const ITEMS_PER_LOAD = 6;
 
   // Redirect if not authenticated or not a job seeker
   if (!user || user.role !== "job_seeker") {

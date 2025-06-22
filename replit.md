@@ -271,6 +271,7 @@ Preferred communication style: Simple, everyday language.
 - June 22, 2025: Increased messages interface height from 550px to 625px for better conversation viewing experience
 - June 22, 2025: Implemented infinite scroll for My Applications and Saved Jobs sections in job seeker dashboard, replacing "Show More" buttons with seamless automatic loading using Intersection Observer API
 - June 22, 2025: Updated employer dashboard to sort job postings by newest first, displaying most recently created jobs at the top of the list
+- June 22, 2025: Enhanced infinite scroll to load 6 items per scroll trigger instead of 3 for improved browsing experience in job seeker dashboard sections
 
 ## Changelog
 
