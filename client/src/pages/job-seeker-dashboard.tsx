@@ -655,17 +655,6 @@ export default function JobSeekerDashboard() {
                       </>
                     )}
                   </div>
-                ) : (
-                  <div className="text-center py-8">
-                    <Send className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-                    <h3 className="text-lg font-medium text-gray-900 mb-2">No applications yet</h3>
-                    <p className="text-gray-600 mb-4">Start applying to jobs to see them here.</p>
-                    <Link href="/jobs">
-                      <Button className="bg-primary text-white hover:bg-blue-700">
-                        Browse Jobs
-                      </Button>
-                    </Link>
-                  </div>
                 )}
               </CardContent>
             </Card>
@@ -690,7 +679,7 @@ export default function JobSeekerDashboard() {
                   </div>
                 ) : savedJobsQuery.data && savedJobsQuery.data.length > 0 ? (
                   <div className="space-y-4">
-                    {(showAllSavedJobs ? savedJobsQuery.data : savedJobsQuery.data.slice(0, 3)).map((job) => (
+                    {savedJobsQuery.data.slice(0, displayedSavedJobs).map((job) => (
                       <div key={job.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
                         <div className="flex items-center space-x-4">
                           <Avatar className="w-10 h-10">
@@ -729,31 +718,9 @@ export default function JobSeekerDashboard() {
                       </div>
                     ))}
                     
-                    {/* Show More button for saved jobs */}
-                    {!showAllSavedJobs && savedJobsQuery.data.length > 3 && (
-                      <div className="text-center pt-4">
-                        <Link href="/saved-jobs">
-                          <Button
-                            variant="outline"
-                            className="text-primary border-primary hover:bg-primary hover:text-white"
-                          >
-                            Show More ({savedJobsQuery.data.length - 3} more)
-                          </Button>
-                        </Link>
-                      </div>
-                    )}
-                    
-                    {/* Show Less button */}
-                    {showAllSavedJobs && savedJobsQuery.data.length > 3 && (
-                      <div className="text-center pt-4">
-                        <Button
-                          variant="outline"
-                          onClick={() => setShowAllSavedJobs(false)}
-                          className="text-gray-600 border-gray-300 hover:bg-gray-100"
-                        >
-                          Show Less
-                        </Button>
-                      </div>
+                    {/* Infinite scroll trigger for saved jobs */}
+                    {displayedSavedJobs < savedJobsQuery.data.length && (
+                      <div ref={savedJobsObserverRef} className="h-1" />
                     )}
                   </div>
                 ) : (
