@@ -54,7 +54,7 @@ interface ApplicationWithJob extends Application {
 }
 
 export default function EmployerDashboard() {
-  const { user, isAuthenticated } = useAuth();
+  const { user } = useAuth();
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -72,18 +72,6 @@ export default function EmployerDashboard() {
 
   const { data: jobs = [], isLoading: jobsLoading } = useQuery<Job[]>({
     queryKey: ["/api/employer/jobs"],
-  });
-
-  // Fetch bookmarked jobs
-  const { data: bookmarkedJobIds = [] } = useQuery<number[]>({
-    queryKey: ["/api/bookmarks"],
-    enabled: !!user,
-  });
-
-  const { data: bookmarkedJobs = [] } = useQuery<Job[]>({
-    queryKey: ["/api/jobs"],
-    select: (allJobs: Job[]) => allJobs.filter(job => bookmarkedJobIds.includes(job.id)),
-    enabled: bookmarkedJobIds.length > 0,
   });
 
   const { data: allApplications = [] } = useQuery<Application[]>({
@@ -463,75 +451,7 @@ export default function EmployerDashboard() {
           </div>
         </div>
 
-        {/* Saved Jobs Section */}
-        <div className="mb-8">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Building className="w-5 h-5" />
-                Saved Jobs
-              </CardTitle>
-              <p className="text-sm text-gray-600">Jobs you've bookmarked for reference</p>
-            </CardHeader>
-            <CardContent>
-              {bookmarkedJobs.length > 0 ? (
-                <div className="space-y-4">
-                  {bookmarkedJobs.map((job) => (
-                    <div key={job.id} className="border rounded-lg p-4 hover:bg-gray-50">
-                      <div className="flex items-start justify-between">
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-2">
-                            <h3 className="font-semibold text-lg">{job.title}</h3>
-                            <Badge variant="outline">{job.type}</Badge>
-                          </div>
-                          <div className="flex items-center gap-4 text-sm text-gray-600 mb-2">
-                            <span className="flex items-center gap-1">
-                              <Building className="w-4 h-4" />
-                              {job.company}
-                            </span>
-                            <span className="flex items-center gap-1">
-                              <MapPin className="w-4 h-4" />
-                              {job.location}
-                            </span>
-                            <span className="flex items-center gap-1">
-                              <Clock className="w-4 h-4" />
-                              {formatRelativeTime(job.createdAt!)}
-                            </span>
-                          </div>
-                          <p className="text-gray-700 text-sm line-clamp-2">{job.description}</p>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setLocation(`/jobs/${job.id}`)}
-                          >
-                            <Eye className="w-4 h-4 mr-1" />
-                            View Details
-                          </Button>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="text-center py-8">
-                  <Building className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                  <h3 className="text-lg font-medium text-gray-900 mb-2">No saved jobs</h3>
-                  <p className="text-gray-600 mb-4">
-                    You haven't saved any jobs yet. Browse the job market to save interesting positions for reference.
-                  </p>
-                  <Button
-                    variant="outline"
-                    onClick={() => setLocation("/jobs")}
-                  >
-                    Browse Jobs
-                  </Button>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </div>
+
 
         {/* Delete Confirmation Dialog */}
         <Dialog open={!!jobToDelete} onOpenChange={() => setJobToDelete(null)}>
