@@ -372,8 +372,6 @@ export default function EmployerDashboard() {
                                 {formatCurrency(job.averageSalary)}
                               </div>
                               
-                              <p className="text-gray-700 mb-4 line-clamp-2">{job.description}</p>
-                              
                             </div>
                             
                             <div className="ml-6 text-right">
