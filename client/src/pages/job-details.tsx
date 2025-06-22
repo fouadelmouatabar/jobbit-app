@@ -206,6 +206,30 @@ export default function JobDetails() {
                   </div>
                 </div>
 
+                {job.requirements && (
+                  <>
+                    <Separator />
+                    <div>
+                      <h3 className="text-lg font-semibold text-gray-900 mb-3">Requirements</h3>
+                      <div className="prose max-w-none">
+                        <p className="text-gray-700 whitespace-pre-wrap">{job.requirements}</p>
+                      </div>
+                    </div>
+                  </>
+                )}
+
+                {job.benefits && (
+                  <>
+                    <Separator />
+                    <div>
+                      <h3 className="text-lg font-semibold text-gray-900 mb-3">Benefits</h3>
+                      <div className="prose max-w-none">
+                        <p className="text-gray-700 whitespace-pre-wrap">{job.benefits}</p>
+                      </div>
+                    </div>
+                  </>
+                )}
+
                 <Separator />
 
                 <div>
