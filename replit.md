@@ -285,6 +285,7 @@ Preferred communication style: Simple, everyday language.
 - June 23, 2025: Fixed avatar display logic in Applications page to prioritize real uploaded avatars over fallback avatars when users have uploaded profile pictures
 - June 23, 2025: Changed "Message" button to "Contact" button in Applications page for better terminology consistency
 - June 23, 2025: Limited Applications page width with max-w-5xl container to prevent overly wide layout in employer dashboard
+- June 23, 2025: Enhanced message bubbles with improved styling including rounded corners, shadows, better spacing, larger attachment icons, and improved visual hierarchy for better messaging experience
 
 ## Changelog
 
