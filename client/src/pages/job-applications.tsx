@@ -32,6 +32,8 @@ import { formatRelativeTime, formatCurrency } from "@/lib/utils";
 import { PageHeader } from "@/components/page-header";
 import { LoadingSkeleton } from "@/components/loading-skeleton";
 import { EmptyState } from "@/components/empty-state";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { getAvatarFallback } from "@/lib/utils";
 
 export default function JobApplications() {
   const { user } = useAuth();
@@ -323,9 +325,12 @@ export default function JobApplications() {
                     <div className="flex-1">
                       <div className="flex items-center justify-between mb-4">
                         <div className="flex items-center space-x-4">
-                          <div className="w-12 h-12 bg-primary rounded-full flex items-center justify-center">
-                            <Users className="w-6 h-6 text-white" />
-                          </div>
+                          <Avatar className="w-12 h-12">
+                            <AvatarImage src={application.avatar} alt={`${application.firstName} ${application.lastName}`} />
+                            <AvatarFallback className={`${getAvatarFallback(`${application.firstName} ${application.lastName}`).className} font-semibold`}>
+                              {getAvatarFallback(`${application.firstName} ${application.lastName}`).initials}
+                            </AvatarFallback>
+                          </Avatar>
                           <div>
                             <div className="flex items-center space-x-3">
                               <Button

@@ -314,7 +314,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       const applications = await storage.getApplicationsByJob(jobId);
-      res.json(applications);
+      
+      // Fetch user details including avatars for each application
+      const applicationsWithAvatars = await Promise.all(
+        applications.map(async (application) => {
+          const user = await storage.getUser(application.userId);
+          return {
+            ...application,
+            avatar: user?.avatar || null
+          };
+        })
+      );
+      
+      res.json(applicationsWithAvatars);
     } catch (error: any) {
       res.status(500).json({ message: error.message });
     }
