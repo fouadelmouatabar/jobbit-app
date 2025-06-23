@@ -280,6 +280,7 @@ Preferred communication style: Simple, everyday language.
 - June 23, 2025: Added visual separator between Settings and Logout options in header dropdown menu for better menu organization
 - June 23, 2025: Changed "Settings" to "Profile" in header dropdown menu and ensured consistent spacing between icons and text for both Profile and Log out options
 - June 23, 2025: Updated header dropdown menu text from "Profile" to "Edit profile" for clearer action indication
+- June 23, 2025: Changed page heading from "My Profile" to "Edit Profile" in settings page for consistent terminology
 
 ## Changelog
 

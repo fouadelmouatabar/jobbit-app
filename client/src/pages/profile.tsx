@@ -208,7 +208,7 @@ export default function Profile() {
               />
             </div>
             <CardTitle className="text-3xl font-bold text-gray-900 mb-2">
-              My Profile
+              Edit Profile
             </CardTitle>
             <p className="text-gray-600">
               Update your personal information and preferences
