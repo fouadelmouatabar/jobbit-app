@@ -278,6 +278,7 @@ Preferred communication style: Simple, everyday language.
 - June 22, 2025: Updated job seeker dashboard to show only 3 items per section with "Show More" buttons linking to dedicated pages, implemented infinite scroll for /applications and /saved-jobs pages with 6 items per load for better performance and user experience
 - June 22, 2025: Reordered job seeker profile card contact information to display email first, then phone, then location for improved information hierarchy
 - June 23, 2025: Added visual separator between Settings and Logout options in header dropdown menu for better menu organization
+- June 23, 2025: Changed "Settings" to "Profile" in header dropdown menu and ensured consistent spacing between icons and text for both Profile and Log out options
 
 ## Changelog
 

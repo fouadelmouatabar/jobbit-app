@@ -10,7 +10,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { User, LogOut, Settings, Briefcase, Plus, MessageCircle, Menu, X } from "lucide-react";
+import { User, LogOut, Briefcase, Plus, MessageCircle, Menu, X } from "lucide-react";
 import { getAvatarFallback } from "@/lib/utils";
 
 export function Navigation() {
@@ -199,8 +199,8 @@ export function Navigation() {
                   <DropdownMenuItem asChild>
                     <Link href="/settings">
                       <span className="flex items-center">
-                        <Settings className="mr-2 h-4 w-4" />
-                        Settings
+                        <User className="mr-2 h-4 w-4" />
+                        Profile
                       </span>
                     </Link>
                   </DropdownMenuItem>
