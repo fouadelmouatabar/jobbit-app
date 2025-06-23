@@ -319,7 +319,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const applicationsWithAvatars = await Promise.all(
         applications.map(async (application) => {
           const user = await storage.getUser(application.userId);
-          console.log(`User ${application.userId} avatar:`, user?.avatar ? 'Has avatar' : 'No avatar');
+
           return {
             ...application,
             avatar: user?.avatar || null
