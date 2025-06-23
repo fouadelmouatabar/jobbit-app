@@ -200,7 +200,7 @@ export function Navigation() {
                     <Link href="/settings">
                       <span className="flex items-center">
                         <User className="mr-2 h-4 w-4" />
-                        Profile
+                        Edit profile
                       </span>
                     </Link>
                   </DropdownMenuItem>
