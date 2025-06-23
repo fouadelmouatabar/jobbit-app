@@ -282,6 +282,7 @@ Preferred communication style: Simple, everyday language.
 - June 23, 2025: Updated header dropdown menu text from "Profile" to "Edit profile" for clearer action indication
 - June 23, 2025: Changed page heading from "My Profile" to "Edit Profile" in settings page for consistent terminology
 - June 23, 2025: Added job seeker avatars to Applications page, displaying actual profile pictures with fallback initials for better visual identification of applicants
+- June 23, 2025: Fixed avatar display logic in Applications page to prioritize real uploaded avatars over fallback avatars when users have uploaded profile pictures
 
 ## Changelog
 

@@ -326,7 +326,9 @@ export default function JobApplications() {
                       <div className="flex items-center justify-between mb-4">
                         <div className="flex items-center space-x-4">
                           <Avatar className="w-12 h-12">
-                            <AvatarImage src={application.avatar} alt={`${application.firstName} ${application.lastName}`} />
+                            {application.avatar && (
+                              <AvatarImage src={application.avatar} alt={`${application.firstName} ${application.lastName}`} />
+                            )}
                             <AvatarFallback className={`${getAvatarFallback(`${application.firstName} ${application.lastName}`).className} font-semibold`}>
                               {getAvatarFallback(`${application.firstName} ${application.lastName}`).initials}
                             </AvatarFallback>
