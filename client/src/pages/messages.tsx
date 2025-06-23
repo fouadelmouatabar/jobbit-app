@@ -411,7 +411,7 @@ export default function Messages() {
                       </div>
                     </div>
                   ) : (
-                    <div className="space-y-4">
+                    <div className="space-y-3">
                       {messages.map((message) => {
                         const isOwn = message.senderId === user?.id;
                         const hasAttachment = message.attachmentUrl && message.attachmentName;
@@ -422,31 +422,31 @@ export default function Messages() {
                             className={`flex ${isOwn ? 'justify-end' : 'justify-start'}`}
                           >
                             <div
-                              className={`max-w-xs lg:max-w-md px-4 py-3 rounded-3xl shadow-sm ${
+                              className={`max-w-xs lg:max-w-md px-3 py-2 rounded-2xl ${
                                 isOwn
-                                  ? 'bg-blue-600 text-white ml-8'
-                                  : 'bg-white text-gray-900 mr-8 border border-gray-200'
+                                  ? 'bg-blue-600 text-white'
+                                  : 'bg-gray-100 text-gray-900'
                               }`}
                             >
                               {message.content && (
-                                <p className="text-sm leading-relaxed break-words">{message.content}</p>
+                                <p className="text-sm leading-relaxed">{message.content}</p>
                               )}
                               
                               {hasAttachment && (
-                                <div className={`mt-3 ${message.content ? 'pt-3 border-t' : ''} ${
-                                  isOwn ? 'border-blue-500' : 'border-gray-200'
+                                <div className={`mt-2 ${message.content ? 'pt-2 border-t' : ''} ${
+                                  isOwn ? 'border-blue-500' : 'border-gray-300'
                                 }`}>
                                   <div className="flex items-center justify-between">
-                                    <div className="flex items-center space-x-3">
-                                      <div className={`p-2 rounded-full ${
-                                        isOwn ? 'bg-blue-500' : 'bg-gray-100'
+                                    <div className="flex items-center space-x-2">
+                                      <div className={`p-1.5 rounded-lg ${
+                                        isOwn ? 'bg-blue-500' : 'bg-gray-200'
                                       }`}>
                                         {message.attachmentType?.startsWith('image/') ? (
-                                          <Image className={`w-4 h-4 ${
+                                          <Image className={`w-3 h-3 ${
                                             isOwn ? 'text-white' : 'text-gray-600'
                                           }`} />
                                         ) : (
-                                          <File className={`w-4 h-4 ${
+                                          <File className={`w-3 h-3 ${
                                             isOwn ? 'text-white' : 'text-gray-600'
                                           }`} />
                                         )}
