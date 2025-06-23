@@ -205,7 +205,7 @@ export default function JobApplications() {
   if (jobLoading || applicationsLoading) {
     return (
       <div className="min-h-screen bg-gray-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <LoadingSkeleton type="job-list" count={5} />
         </div>
       </div>
@@ -215,7 +215,7 @@ export default function JobApplications() {
   if (!job) {
     return (
       <div className="min-h-screen bg-gray-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <EmptyState
             icon={FileText}
             title="Job not found"
@@ -230,7 +230,7 @@ export default function JobApplications() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Back Button */}
         <Button 
           variant="ghost" 
