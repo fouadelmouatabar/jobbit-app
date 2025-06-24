@@ -442,11 +442,6 @@ export default function Messages() {
                               )}
                               
                               <div className="flex flex-col">
-                                {!isOwn && (
-                                  <div className="text-sm font-medium text-gray-700 mb-1 ml-1">
-                                    {senderName}
-                                  </div>
-                                )}
                                 <div
                                   className={`px-4 py-3 rounded-2xl ${
                                     isOwn
