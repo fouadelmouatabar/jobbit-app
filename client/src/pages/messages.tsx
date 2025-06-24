@@ -411,80 +411,113 @@ export default function Messages() {
                       </div>
                     </div>
                   ) : (
-                    <div className="space-y-3">
+                    <div className="space-y-6">
                       {messages.map((message) => {
                         const isOwn = message.senderId === user?.id;
                         const hasAttachment = message.attachmentUrl && message.attachmentName;
+                        const conversation = conversations.find(c => c.id === selectedConversation);
+                        const otherUser = conversation ? getOtherUser(conversation) : null;
+                        const senderName = isOwn 
+                          ? `${user?.firstName} ${user?.lastName}` 
+                          : (otherUser?.role === 'employer' 
+                              ? otherUser?.company || 'Company' 
+                              : `${otherUser?.firstName} ${otherUser?.lastName}`);
                         
                         return (
                           <div
                             key={message.id}
                             className={`flex ${isOwn ? 'justify-end' : 'justify-start'}`}
                           >
-                            <div
-                              className={`max-w-xs lg:max-w-md px-3 py-2 rounded-2xl ${
-                                isOwn
-                                  ? 'bg-blue-600 text-white'
-                                  : 'bg-gray-100 text-gray-900'
-                              }`}
-                            >
-                              {message.content && (
-                                <p className="text-sm leading-relaxed">{message.content}</p>
+                            <div className={`flex items-end space-x-3 max-w-lg ${isOwn ? 'flex-row-reverse space-x-reverse' : ''}`}>
+                              {!isOwn && (
+                                <Avatar className="w-10 h-10 flex-shrink-0">
+                                  <AvatarImage 
+                                    src={otherUser?.avatar} 
+                                    alt={senderName} 
+                                  />
+                                  <AvatarFallback className={`text-sm ${getAvatarFallback(senderName).className}`}>
+                                    {getAvatarFallback(senderName).initials}
+                                  </AvatarFallback>
+                                </Avatar>
                               )}
                               
-                              {hasAttachment && (
-                                <div className={`mt-2 ${message.content ? 'pt-2 border-t' : ''} ${
-                                  isOwn ? 'border-blue-500' : 'border-gray-300'
-                                }`}>
-                                  <div className="flex items-center justify-between">
-                                    <div className="flex items-center space-x-2">
-                                      <div className={`p-1.5 rounded-lg ${
-                                        isOwn ? 'bg-blue-500' : 'bg-gray-200'
-                                      }`}>
-                                        {message.attachmentType?.startsWith('image/') ? (
-                                          <Image className={`w-3 h-3 ${
-                                            isOwn ? 'text-white' : 'text-gray-600'
-                                          }`} />
-                                        ) : (
-                                          <File className={`w-3 h-3 ${
-                                            isOwn ? 'text-white' : 'text-gray-600'
-                                          }`} />
-                                        )}
-                                      </div>
-                                      <p className={`text-xs truncate max-w-32 ${
-                                        isOwn ? 'text-blue-100' : 'text-gray-600'
-                                      }`}>
-                                        {message.attachmentName}
-                                      </p>
-                                    </div>
-                                    <Button
-                                      variant="ghost"
-                                      size="sm"
-                                      onClick={() => {
-                                        const link = document.createElement('a');
-                                        link.href = message.attachmentUrl!;
-                                        link.download = message.attachmentName!;
-                                        document.body.appendChild(link);
-                                        link.click();
-                                        document.body.removeChild(link);
-                                      }}
-                                      className={`p-1 h-auto ${
-                                        isOwn 
-                                          ? 'text-blue-100 hover:text-white hover:bg-blue-500' 
-                                          : 'text-gray-500 hover:text-gray-700 hover:bg-gray-200'
-                                      }`}
-                                    >
-                                      <Download className="w-3 h-3" />
-                                    </Button>
+                              <div className="flex flex-col">
+                                {!isOwn && (
+                                  <div className="text-sm font-medium text-gray-700 mb-1 ml-1">
+                                    {senderName}
                                   </div>
-                                </div>
-                              )}
+                                )}
+                                <div
+                                  className={`px-4 py-3 rounded-2xl ${
+                                    isOwn
+                                      ? 'bg-blue-500 text-white rounded-br-md'
+                                      : 'bg-gray-100 text-gray-900 rounded-bl-md'
+                                  }`}
+                                >
+                                  {message.content && (
+                                    <p className="text-sm leading-relaxed">{message.content}</p>
+                                  )}
                               
-                              <p className={`text-xs mt-1 ${
-                                isOwn ? 'text-blue-100' : 'text-gray-500'
-                              }`}>
-                                {formatRelativeTime(message.createdAt!)}
-                              </p>
+                                  {hasAttachment && (
+                                    <div className={`mt-3 ${message.content ? 'pt-2 border-t' : ''} ${
+                                      isOwn ? 'border-blue-400' : 'border-gray-300'
+                                    }`}>
+                                      <div className="flex items-center justify-between">
+                                        <div className="flex items-center space-x-2">
+                                          <div className={`p-1 rounded ${
+                                            isOwn ? 'bg-blue-600' : 'bg-gray-200'
+                                          }`}>
+                                            {message.attachmentType?.startsWith('image/') ? (
+                                              <Image className="w-3 h-3" />
+                                            ) : (
+                                              <File className="w-3 h-3" />
+                                            )}
+                                          </div>
+                                          <p className={`text-xs truncate max-w-32 ${
+                                            isOwn ? 'text-blue-100' : 'text-gray-600'
+                                          }`}>
+                                            {message.attachmentName}
+                                          </p>
+                                        </div>
+                                        <Button
+                                          variant="ghost"
+                                          size="sm"
+                                          onClick={() => {
+                                            const link = document.createElement('a');
+                                            link.href = message.attachmentUrl!;
+                                            link.download = message.attachmentName!;
+                                            document.body.appendChild(link);
+                                            link.click();
+                                            document.body.removeChild(link);
+                                          }}
+                                          className={`p-1 h-auto ${
+                                            isOwn 
+                                              ? 'text-blue-100 hover:text-white hover:bg-blue-500' 
+                                              : 'text-gray-500 hover:text-gray-700 hover:bg-gray-200'
+                                          }`}
+                                        >
+                                          <Download className="w-3 h-3" />
+                                        </Button>
+                                      </div>
+                                    </div>
+                                  )}
+                                </div>
+                                <div className={`text-xs text-gray-500 mt-1 ${isOwn ? 'text-right mr-1' : 'ml-1'}`}>
+                                  {formatRelativeTime(message.createdAt!)}
+                                </div>
+                              </div>
+
+                              {isOwn && (
+                                <Avatar className="w-10 h-10 flex-shrink-0">
+                                  <AvatarImage 
+                                    src={user?.avatar} 
+                                    alt={senderName} 
+                                  />
+                                  <AvatarFallback className={`text-sm ${getAvatarFallback(senderName).className}`}>
+                                    {getAvatarFallback(senderName).initials}
+                                  </AvatarFallback>
+                                </Avatar>
+                              )}
                             </div>
                           </div>
                         );
