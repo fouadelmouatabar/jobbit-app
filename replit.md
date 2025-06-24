@@ -287,6 +287,7 @@ Preferred communication style: Simple, everyday language.
 - June 23, 2025: Limited Applications page width with max-w-5xl container to prevent overly wide layout in employer dashboard
 - June 23, 2025: Redesigned messages interface with modern chat bubble styling, avatars positioned on left for received messages and right for sent messages, improved spacing and visual hierarchy for better conversation readability
 - June 23, 2025: Removed sender names above received messages for cleaner message interface
+- June 23, 2025: Fixed avatar positioning to show avatars on the right side for sent messages using CSS order classes
 
 ## Changelog
 

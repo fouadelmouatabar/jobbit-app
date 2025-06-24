@@ -428,7 +428,7 @@ export default function Messages() {
                             key={message.id}
                             className={`flex ${isOwn ? 'justify-end' : 'justify-start'}`}
                           >
-                            <div className={`flex items-end space-x-3 max-w-lg ${isOwn ? 'flex-row-reverse space-x-reverse' : ''}`}>
+                            <div className={`flex items-end space-x-3 max-w-lg ${isOwn ? '' : ''}`}>
                               {!isOwn && (
                                 <Avatar className="w-10 h-10 flex-shrink-0">
                                   <AvatarImage 
@@ -441,7 +441,7 @@ export default function Messages() {
                                 </Avatar>
                               )}
                               
-                              <div className="flex flex-col">
+                              <div className={`flex flex-col ${isOwn ? 'order-1' : ''}`}>
                                 <div
                                   className={`px-4 py-3 rounded-2xl ${
                                     isOwn
@@ -502,8 +502,8 @@ export default function Messages() {
                                 </div>
                               </div>
 
-                              {isOwn && (
-                                <Avatar className="w-10 h-10 flex-shrink-0">
+                              {isOwn ? (
+                                <Avatar className="w-10 h-10 flex-shrink-0 order-2">
                                   <AvatarImage 
                                     src={user?.avatar} 
                                     alt={senderName} 
@@ -512,7 +512,7 @@ export default function Messages() {
                                     {getAvatarFallback(senderName).initials}
                                   </AvatarFallback>
                                 </Avatar>
-                              )}
+                              ) : null}
                             </div>
                           </div>
                         );
