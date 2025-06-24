@@ -430,12 +430,12 @@ export default function Messages() {
                           >
                             <div className={`flex items-end space-x-3 max-w-lg ${isOwn ? '' : ''}`}>
                               {!isOwn && (
-                                <Avatar className="w-10 h-10 flex-shrink-0">
+                                <Avatar className="w-8 h-8 flex-shrink-0">
                                   <AvatarImage 
                                     src={otherUser?.avatar} 
                                     alt={senderName} 
                                   />
-                                  <AvatarFallback className={`text-sm ${getAvatarFallback(senderName).className}`}>
+                                  <AvatarFallback className={`text-xs ${getAvatarFallback(senderName).className}`}>
                                     {getAvatarFallback(senderName).initials}
                                   </AvatarFallback>
                                 </Avatar>
@@ -503,12 +503,12 @@ export default function Messages() {
                               </div>
 
                               {isOwn ? (
-                                <Avatar className="w-10 h-10 flex-shrink-0 order-2">
+                                <Avatar className="w-8 h-8 flex-shrink-0 order-2">
                                   <AvatarImage 
                                     src={user?.avatar} 
                                     alt={senderName} 
                                   />
-                                  <AvatarFallback className={`text-sm ${getAvatarFallback(senderName).className}`}>
+                                  <AvatarFallback className={`text-xs ${getAvatarFallback(senderName).className}`}>
                                     {getAvatarFallback(senderName).initials}
                                   </AvatarFallback>
                                 </Avatar>
