@@ -4,6 +4,82 @@
 
 Jobbit is a full-stack web application designed to connect job seekers with employers in Morocco. Built with a modern tech stack, it provides a comprehensive platform for job posting, searching, and application management with role-based access control.
 
+## System Actors
+
+Understanding the roles and interactions of system actors is critical for defining functionality. The Jobbit platform includes two main types of users:
+
+### Job Seekers
+
+Job seekers are the primary users of the platform, seeking an efficient and intuitive tool to discover, manage, and apply for job opportunities.
+
+**Job Seeker Capabilities:**
+- Create and edit personal profiles with contact information, bio, and location
+- Upload and manage profile avatars with automatic fallback generation
+- Perform advanced job searches using filters (location, category, salary range, keywords)
+- Apply directly to jobs with CV upload and cover letter submission
+- Track application statuses (pending, accepted, rejected) in dashboard
+- Bookmark and save favorite job listings for later review
+- View detailed company profiles and job information
+- Communicate with employers through integrated messaging system
+- Access dedicated dashboard with applications overview and saved jobs
+- Navigate between different views (Find Jobs, Dashboard, Messages, Profile Settings)
+
+### Employers
+
+Employers use the platform to publish job openings, manage their company presence, and evaluate candidates.
+
+**Employer Capabilities:**
+- Create and manage comprehensive company profiles with branding
+- Upload company logos and manage visual identity
+- Post detailed job offers with requirements, benefits, and work arrangements
+- View and manage all job postings with active/inactive status control
+- Review received applications with filtering and sorting options
+- Evaluate candidate profiles through integrated modal system
+- Download CVs and application documents for review
+- Communicate with job seekers via messaging system
+- Access dedicated applications page for each job posting
+- Monitor job posting performance through employer dashboard
+- Update application statuses (accept, reject) with real-time notifications
+
+## Core Features
+
+The platform is organized into comprehensive modules covering essential functions of the recruitment process:
+
+### Job Search and Discovery Module
+- Advanced search engine with keyword-based and category-based lookup
+- Multi-criteria filtering: location, salary range, job category, work arrangement
+- Infinite scroll pagination for seamless browsing experience
+- Real-time search with immediate results updating
+- Job bookmarking system for saving interesting positions
+- Detailed job view with company information and application options
+- Cross-profile navigation from jobs to company profiles
+
+### Application Management Module
+- Streamlined online application submission with CV and cover letter upload
+- Real-time application status tracking (pending, accepted, rejected)
+- Comprehensive application history in job seeker dashboard
+- Application management with undo/delete functionality
+- Automatic form pre-filling with profile information
+- File validation and size limits for document uploads
+- Direct employer contact from accepted applications
+
+### Employer Management Module
+- Intuitive job posting interface with rich text descriptions
+- Application review dashboard with candidate filtering
+- Integrated candidate profile viewing with contact initiation
+- Document download support for CV and attachment review
+- Application status management with bulk operations
+- Company profile management with public visibility
+- Messaging integration for candidate communication
+
+### Communication System
+- Role-based messaging between job seekers and employers
+- Conversation management with file attachment support
+- Real-time message status and read indicators
+- Automatic conversation creation from various interaction points
+- Message history with persistent storage
+- Avatar integration and fallback system throughout messaging interface
+
 ## System Architecture
 
 ### Frontend Architecture
