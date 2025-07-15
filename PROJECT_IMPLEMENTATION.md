@@ -12,7 +12,7 @@ Jobbit follows a modern full-stack architecture with clear separation of concern
 
 - **Frontend**: React.js with TypeScript for type safety and component-based UI
 - **Backend**: Node.js with Express.js for RESTful API services  
-- **Database**: PostgreSQL with Drizzle ORM for type-safe database operations
+- **Database**: MongoDB with Mongoose ODM for flexible document-based data storage
 - **Authentication**: JWT-based authentication with bcrypt password hashing
 - **Styling**: Tailwind CSS with shadcn/ui component library
 - **Build Tools**: Vite for fast development and optimized production builds
@@ -21,94 +21,97 @@ Jobbit follows a modern full-stack architecture with clear separation of concern
 
 #### Database Schema Architecture
 
-The application uses PostgreSQL with a carefully designed relational schema supporting the core business entities:
+The application uses MongoDB with Mongoose ODM, leveraging flexible document-based storage for the core business entities:
 
-**Users Table**
-```sql
-CREATE TABLE users (
-  id SERIAL PRIMARY KEY,
-  email VARCHAR(255) UNIQUE NOT NULL,
-  password VARCHAR(255) NOT NULL,
-  first_name VARCHAR(100) NOT NULL,
-  last_name VARCHAR(100) NOT NULL,
-  role VARCHAR(20) NOT NULL, -- 'job_seeker' or 'employer'
-  phone VARCHAR(20),
-  location VARCHAR(100),
-  bio TEXT,
-  skills TEXT[], -- Array for job seeker skills
-  experience TEXT,
-  company VARCHAR(200), -- For employers
-  company_description TEXT,
-  avatar TEXT, -- Base64 encoded profile image
-  created_at TIMESTAMP DEFAULT NOW()
-);
-```
-
-**Jobs Table**
-```sql
-CREATE TABLE jobs (
-  id SERIAL PRIMARY KEY,
-  title VARCHAR(200) NOT NULL,
-  description TEXT NOT NULL,
-  requirements TEXT,
-  benefits TEXT,
-  company VARCHAR(200) NOT NULL,
-  location VARCHAR(100) NOT NULL,
-  category VARCHAR(50) NOT NULL,
-  type VARCHAR(20) NOT NULL, -- 'full-time', 'part-time', 'contract'
-  work_arrangement VARCHAR(20) DEFAULT 'on-site', -- 'remote', 'hybrid', 'on-site'
-  average_salary INTEGER,
-  skills TEXT[],
-  employer_id INTEGER NOT NULL,
-  is_active BOOLEAN DEFAULT TRUE,
-  created_at TIMESTAMP DEFAULT NOW()
-);
-```
-
-**Applications Table**
-```sql
-CREATE TABLE applications (
-  id SERIAL PRIMARY KEY,
-  job_id INTEGER NOT NULL,
-  user_id INTEGER NOT NULL,
-  first_name VARCHAR(100) NOT NULL,
-  last_name VARCHAR(100) NOT NULL,
-  email VARCHAR(255) NOT NULL,
-  phone VARCHAR(20) NOT NULL,
-  cover_letter TEXT,
-  cv_url TEXT,
-  status VARCHAR(20) DEFAULT 'pending', -- 'pending', 'accepted', 'rejected'
-  created_at TIMESTAMP DEFAULT NOW()
-);
-```
-
-**Additional Tables**
-- **bookmarks**: User job bookmarks/favorites
-- **conversations**: Messaging system conversations
-- **messages**: Individual messages with file attachment support
-
-#### Database Migration Strategy
-
-The application uses Drizzle ORM for database management with automated schema synchronization:
-
-```typescript
-// drizzle.config.ts
-import { defineConfig } from "drizzle-kit";
-
-export default defineConfig({
-  schema: "./shared/schema.ts",
-  out: "./drizzle",
-  dialect: "postgresql",
-  dbCredentials: {
-    url: process.env.DATABASE_URL!,
-  },
+**Users Collection**
+```javascript
+const userSchema = new mongoose.Schema({
+  email: { type: String, required: true, unique: true },
+  password: { type: String, required: true },
+  firstName: { type: String, required: true },
+  lastName: { type: String, required: true },
+  role: { type: String, required: true, enum: ['job_seeker', 'employer'] },
+  phone: { type: String },
+  location: { type: String },
+  bio: { type: String },
+  skills: [{ type: String }], // Array of job seeker skills
+  experience: { type: String },
+  company: { type: String }, // For employers
+  companyDescription: { type: String },
+  avatar: { type: String }, // Base64 encoded profile image
+  createdAt: { type: Date, default: Date.now }
 });
 ```
 
-Database schema changes are managed through:
-- **Schema Definition**: Centralized in `shared/schema.ts`
-- **Migration Command**: `npm run db:push` for development
-- **Production**: Automated migration on deployment
+**Jobs Collection**
+```javascript
+const jobSchema = new mongoose.Schema({
+  title: { type: String, required: true },
+  description: { type: String, required: true },
+  requirements: { type: String },
+  benefits: { type: String },
+  company: { type: String, required: true },
+  location: { type: String, required: true },
+  category: { type: String, required: true },
+  type: { type: String, required: true }, // 'full-time', 'part-time', 'contract'
+  workArrangement: { type: String, default: 'on-site' }, // 'remote', 'hybrid', 'on-site'
+  averageSalary: { type: Number },
+  skills: [{ type: String }],
+  employerId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  isActive: { type: Boolean, default: true },
+  createdAt: { type: Date, default: Date.now }
+});
+```
+
+**Applications Collection**
+```javascript
+const applicationSchema = new mongoose.Schema({
+  jobId: { type: mongoose.Schema.Types.ObjectId, ref: 'Job', required: true },
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  firstName: { type: String, required: true },
+  lastName: { type: String, required: true },
+  email: { type: String, required: true },
+  phone: { type: String, required: true },
+  coverLetter: { type: String },
+  cvUrl: { type: String },
+  status: { type: String, default: 'pending', enum: ['pending', 'accepted', 'rejected'] },
+  createdAt: { type: Date, default: Date.now }
+});
+```
+
+**Additional Collections**
+- **bookmarks**: User job bookmarks with ObjectId references
+- **conversations**: Messaging system conversations between users
+- **messages**: Individual messages with file attachment support
+
+#### Database Connection and Management
+
+The application uses MongoDB with Mongoose for flexible document-based data management:
+
+```typescript
+// Database connection configuration
+import mongoose from 'mongoose';
+
+const connectDB = async () => {
+  try {
+    const conn = await mongoose.connect(process.env.MONGODB_URI!, {
+      useNewUrlParser: true,
+      useUnifiedTopology: true,
+    });
+    
+    console.log(`MongoDB connected: ${conn.connection.host}`);
+  } catch (error) {
+    console.error('Database connection error:', error);
+    process.exit(1);
+  }
+};
+```
+
+Database management features:
+- **Schema Definition**: Mongoose models with built-in validation
+- **Population**: Automatic document population for references
+- **Indexing**: Optimized queries with compound indexes
+- **Flexible Schema**: Dynamic document structure adaptation
 
 ### Backend API Architecture
 
@@ -197,6 +200,31 @@ export interface IStorage {
   getApplicationsByUser(userId: string): Promise<ApplicationDocument[]>;
   createApplication(application: InsertApplication): Promise<ApplicationDocument>;
   updateApplication(id: string, updates: Partial<ApplicationDocument>): Promise<ApplicationDocument | undefined>;
+}
+
+// Mongoose implementation example
+export class MongoStorage implements IStorage {
+  async getUser(id: string): Promise<UserDocument | undefined> {
+    try {
+      const user = await User.findById(id);
+      return user || undefined;
+    } catch (error) {
+      handleDatabaseError(error, 'getUser');
+    }
+  }
+
+  async createJob(insertJob: InsertJob): Promise<JobDocument> {
+    try {
+      const job = new Job({
+        ...insertJob,
+        employerId: new mongoose.Types.ObjectId(insertJob.employerId),
+      });
+      await job.save();
+      return job;
+    } catch (error) {
+      handleDatabaseError(error, 'createJob');
+    }
+  }
 }
 ```
 
@@ -348,16 +376,22 @@ const validateFile = (file: File) => {
 
 #### Database Optimization
 ```typescript
-// Efficient queries with proper indexing
-const jobs = await db.select()
-  .from(jobs)
-  .where(and(
-    eq(jobs.isActive, true),
-    ilike(jobs.title, `%${searchTerm}%`)
-  ))
-  .orderBy(desc(jobs.createdAt))
-  .limit(limit)
-  .offset(offset);
+// Efficient MongoDB queries with indexing and aggregation
+const jobs = await Job.find({
+  isActive: true,
+  $or: [
+    { title: { $regex: searchTerm, $options: 'i' } },
+    { description: { $regex: searchTerm, $options: 'i' } }
+  ]
+})
+.populate('employerId', 'company avatar')
+.sort({ createdAt: -1 })
+.limit(limit)
+.skip(offset);
+
+// Compound indexing for optimized queries
+jobSchema.index({ isActive: 1, category: 1, location: 1 });
+jobSchema.index({ title: 'text', description: 'text' });
 ```
 
 #### Frontend Optimization
@@ -420,9 +454,9 @@ export const config = {
 
 #### Deployment Architecture
 - **Static Assets**: Served through Express.js with proper caching headers
-- **Database**: PostgreSQL with connection pooling
+- **Database**: MongoDB Atlas with connection pooling and replica sets
 - **Process Management**: PM2 for production process management
-- **Monitoring**: Application logging and error tracking
+- **Monitoring**: Application logging and MongoDB Atlas monitoring
 
 ### Error Handling and Logging
 
@@ -431,12 +465,16 @@ export const config = {
 export function handleDatabaseError(error: any, operation: string): never {
   console.error(`Database error in ${operation}:`, error);
   
-  if (error.code === '23505') { // PostgreSQL unique constraint violation
+  if (error.code === 11000) { // MongoDB duplicate key error
     throw new Error('Resource already exists');
   }
   
-  if (error.code === '23503') { // PostgreSQL foreign key violation
-    throw new Error('Referenced resource not found');
+  if (error.name === 'ValidationError') { // Mongoose validation error
+    throw new Error('Invalid data provided');
+  }
+  
+  if (error.name === 'CastError') { // MongoDB ObjectId cast error
+    throw new Error('Invalid resource ID');
   }
   
   throw new Error(`Database operation failed: ${operation}`);
@@ -461,9 +499,9 @@ app.use((req, res, next) => {
 ### Future Scalability Considerations
 
 #### Database Scaling
-- **Read Replicas**: For handling increased read traffic
-- **Database Sharding**: For horizontal scaling of large datasets
-- **Connection Pooling**: PgBouncer for database connection management
+- **Read Replicas**: MongoDB replica sets for handling increased read traffic
+- **Database Sharding**: MongoDB sharding for horizontal scaling of large datasets
+- **Connection Pooling**: Mongoose connection pooling for efficient database connections
 
 #### Application Scaling
 - **Horizontal Scaling**: Multiple application instances behind load balancer
