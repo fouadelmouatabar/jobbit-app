@@ -8,7 +8,7 @@ import { insertUserSchema, insertJobSchema, insertApplicationSchema, loginSchema
 
 const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key";
 interface AuthRequest extends Express.Request {
-  user?: { id: number; email: string; role: string };
+  user?: { id: string; email: string; role: string };
 }
 
 /* ===================================
