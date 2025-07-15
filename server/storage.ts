@@ -7,15 +7,16 @@
 
 // Database schema and types
 import { 
-  User, Job, Application, Bookmark, Conversation, Message,
+  users, jobs, applications, bookmarks, conversations, messages,
   type UserDocument, type JobDocument, type ApplicationDocument,
   type BookmarkDocument, type ConversationDocument, type MessageDocument,
   type InsertUser, type InsertJob, type InsertApplication, 
   type InsertBookmark, type InsertConversation, type InsertMessage 
 } from "@shared/schema";
 
-// MongoDB utilities
-import mongoose from "mongoose";
+// Database utilities
+import { db } from "./db";
+import { eq, and, desc, asc, like, gte, lte, or, sql } from 'drizzle-orm';
 import bcrypt from "bcryptjs";
 
 // Query helpers and utilities
@@ -67,8 +68,8 @@ export class DatabaseStorage implements IStorage {
   // User management
   async getUser(id: string): Promise<UserDocument | undefined> {
     try {
-      const user = await User.findById(id);
-      return user || undefined;
+      const result = await db.select().from(users).where(eq(users.id, parseInt(id)));
+      return result[0] || undefined;
     } catch (error) {
       handleDatabaseError(error, 'getUser');
     }
@@ -76,8 +77,8 @@ export class DatabaseStorage implements IStorage {
 
   async getUserByEmail(email: string): Promise<UserDocument | undefined> {
     try {
-      const user = await User.findOne({ email });
-      return user || undefined;
+      const result = await db.select().from(users).where(eq(users.email, email));
+      return result[0] || undefined;
     } catch (error) {
       handleDatabaseError(error, 'getUserByEmail');
     }
@@ -86,12 +87,11 @@ export class DatabaseStorage implements IStorage {
   async createUser(insertUser: InsertUser): Promise<UserDocument> {
     try {
       const hashedPassword = await bcrypt.hash(insertUser.password, 10);
-      const user = new User({
+      const result = await db.insert(users).values({
         ...insertUser,
         password: hashedPassword,
-      });
-      await user.save();
-      return user;
+      }).returning();
+      return result[0];
     } catch (error) {
       handleDatabaseError(error, 'createUser');
     }
@@ -99,8 +99,11 @@ export class DatabaseStorage implements IStorage {
 
   async updateUser(id: string, updates: Partial<UserDocument>): Promise<UserDocument | undefined> {
     try {
-      const user = await User.findByIdAndUpdate(id, updates, { new: true });
-      return user || undefined;
+      const result = await db.update(users)
+        .set(updates)
+        .where(eq(users.id, parseInt(id)))
+        .returning();
+      return result[0] || undefined;
     } catch (error) {
       handleDatabaseError(error, 'updateUser');
     }
@@ -109,8 +112,29 @@ export class DatabaseStorage implements IStorage {
   // Job management
   async getJob(id: string): Promise<JobDocument | undefined> {
     try {
-      const job = await Job.findById(id).populate('employerId', 'avatar company');
-      return job || undefined;
+      const result = await db.select({
+        id: jobs.id,
+        title: jobs.title,
+        description: jobs.description,
+        requirements: jobs.requirements,
+        benefits: jobs.benefits,
+        company: jobs.company,
+        location: jobs.location,
+        category: jobs.category,
+        type: jobs.type,
+        workArrangement: jobs.workArrangement,
+        averageSalary: jobs.averageSalary,
+        skills: jobs.skills,
+        employerId: jobs.employerId,
+        isActive: jobs.isActive,
+        createdAt: jobs.createdAt,
+        employerAvatar: users.avatar,
+      })
+      .from(jobs)
+      .leftJoin(users, eq(jobs.employerId, users.id))
+      .where(eq(jobs.id, parseInt(id)));
+      
+      return result[0] || undefined;
     } catch (error) {
       handleDatabaseError(error, 'getJob');
     }
@@ -118,54 +142,69 @@ export class DatabaseStorage implements IStorage {
 
   async getJobs(filters?: JobFilters): Promise<JobDocument[]> {
     try {
-      const query = this.buildJobQuery(filters || {});
-      const jobs = await Job.find(query)
-        .populate('employerId', 'avatar company')
-        .sort({ createdAt: -1 });
+      const conditions = this.buildJobConditions(filters || {});
+      const result = await db.select({
+        id: jobs.id,
+        title: jobs.title,
+        description: jobs.description,
+        requirements: jobs.requirements,
+        benefits: jobs.benefits,
+        company: jobs.company,
+        location: jobs.location,
+        category: jobs.category,
+        type: jobs.type,
+        workArrangement: jobs.workArrangement,
+        averageSalary: jobs.averageSalary,
+        skills: jobs.skills,
+        employerId: jobs.employerId,
+        isActive: jobs.isActive,
+        createdAt: jobs.createdAt,
+        employerAvatar: users.avatar,
+      })
+      .from(jobs)
+      .leftJoin(users, eq(jobs.employerId, users.id))
+      .where(conditions)
+      .orderBy(desc(jobs.createdAt));
       
-      return jobs.map(job => ({
-        ...job.toObject(),
-        employerAvatar: job.employerId?.avatar || null,
-      }));
+      return result;
     } catch (error) {
       handleDatabaseError(error, 'getJobs');
     }
   }
 
-  private buildJobQuery(filters: JobFilters): any {
-    const query: any = { isActive: true };
+  private buildJobConditions(filters: JobFilters) {
+    const conditions = [eq(jobs.isActive, true)];
 
     if (filters.search) {
-      query.$or = [
-        { title: { $regex: filters.search, $options: 'i' } },
-        { description: { $regex: filters.search, $options: 'i' } },
-        { requirements: { $regex: filters.search, $options: 'i' } },
-        { skills: { $in: [new RegExp(filters.search, 'i')] } },
-      ];
+      conditions.push(
+        or(
+          like(jobs.title, `%${filters.search}%`),
+          like(jobs.description, `%${filters.search}%`),
+          like(jobs.requirements, `%${filters.search}%`),
+          sql`${jobs.skills} @> ARRAY[${filters.search}]`
+        )
+      );
     }
 
     if (filters.location) {
-      query.location = { $regex: filters.location, $options: 'i' };
+      conditions.push(like(jobs.location, `%${filters.location}%`));
     }
 
     if (filters.category) {
-      query.category = filters.category;
+      conditions.push(eq(jobs.category, filters.category));
     }
 
     if (filters.salaryRange) {
       const [min, max] = this.parseSalaryRange(filters.salaryRange);
-      if (min > 0 || max < Infinity) {
-        query.averageSalary = {};
-        if (min > 0) query.averageSalary.$gte = min;
-        if (max < Infinity) query.averageSalary.$lte = max;
-      }
+      if (min > 0) conditions.push(gte(jobs.averageSalary, min));
+      if (max < Infinity) conditions.push(lte(jobs.averageSalary, max));
     }
 
     if (filters.employerId) {
-      query.employerId = filters.employerId;
+      conditions.push(eq(jobs.employerId, parseInt(filters.employerId)));
     }
 
-    return query;
+    return and(...conditions);
   }
 
   private parseSalaryRange(range: string): [number, number] {
@@ -181,12 +220,8 @@ export class DatabaseStorage implements IStorage {
 
   async createJob(insertJob: InsertJob): Promise<JobDocument> {
     try {
-      const job = new Job({
-        ...insertJob,
-        employerId: new mongoose.Types.ObjectId(insertJob.employerId),
-      });
-      await job.save();
-      return job;
+      const result = await db.insert(jobs).values(insertJob).returning();
+      return result[0];
     } catch (error) {
       handleDatabaseError(error, 'createJob');
     }
@@ -194,8 +229,11 @@ export class DatabaseStorage implements IStorage {
 
   async updateJob(id: string, updates: Partial<JobDocument>): Promise<JobDocument | undefined> {
     try {
-      const job = await Job.findByIdAndUpdate(id, updates, { new: true });
-      return job || undefined;
+      const result = await db.update(jobs)
+        .set(updates)
+        .where(eq(jobs.id, parseInt(id)))
+        .returning();
+      return result[0] || undefined;
     } catch (error) {
       handleDatabaseError(error, 'updateJob');
     }
@@ -203,8 +241,8 @@ export class DatabaseStorage implements IStorage {
 
   async deleteJob(id: string): Promise<boolean> {
     try {
-      const result = await Job.findByIdAndDelete(id);
-      return !!result;
+      const result = await db.delete(jobs).where(eq(jobs.id, parseInt(id)));
+      return result.rowCount > 0;
     } catch (error) {
       handleDatabaseError(error, 'deleteJob');
     }
@@ -213,10 +251,8 @@ export class DatabaseStorage implements IStorage {
   // Application management
   async getApplication(id: string): Promise<ApplicationDocument | undefined> {
     try {
-      const application = await Application.findById(id)
-        .populate('jobId')
-        .populate('userId', 'firstName lastName email phone avatar');
-      return application || undefined;
+      const result = await db.select().from(applications).where(eq(applications.id, parseInt(id)));
+      return result[0] || undefined;
     } catch (error) {
       handleDatabaseError(error, 'getApplication');
     }
@@ -224,10 +260,10 @@ export class DatabaseStorage implements IStorage {
 
   async getApplicationsByJob(jobId: string): Promise<ApplicationDocument[]> {
     try {
-      const applications = await Application.find({ jobId })
-        .populate('userId', 'firstName lastName email phone avatar')
-        .sort({ createdAt: -1 });
-      return applications;
+      const result = await db.select().from(applications)
+        .where(eq(applications.jobId, parseInt(jobId)))
+        .orderBy(desc(applications.createdAt));
+      return result;
     } catch (error) {
       handleDatabaseError(error, 'getApplicationsByJob');
     }
@@ -235,10 +271,10 @@ export class DatabaseStorage implements IStorage {
 
   async getApplicationsByUser(userId: string): Promise<ApplicationDocument[]> {
     try {
-      const applications = await Application.find({ userId })
-        .populate('jobId')
-        .sort({ createdAt: -1 });
-      return applications;
+      const result = await db.select().from(applications)
+        .where(eq(applications.userId, parseInt(userId)))
+        .orderBy(desc(applications.createdAt));
+      return result;
     } catch (error) {
       handleDatabaseError(error, 'getApplicationsByUser');
     }
@@ -246,13 +282,8 @@ export class DatabaseStorage implements IStorage {
 
   async createApplication(insertApplication: InsertApplication): Promise<ApplicationDocument> {
     try {
-      const application = new Application({
-        ...insertApplication,
-        jobId: new mongoose.Types.ObjectId(insertApplication.jobId),
-        userId: new mongoose.Types.ObjectId(insertApplication.userId),
-      });
-      await application.save();
-      return application;
+      const result = await db.insert(applications).values(insertApplication).returning();
+      return result[0];
     } catch (error) {
       handleDatabaseError(error, 'createApplication');
     }
@@ -260,8 +291,11 @@ export class DatabaseStorage implements IStorage {
 
   async updateApplication(id: string, updates: Partial<ApplicationDocument>): Promise<ApplicationDocument | undefined> {
     try {
-      const application = await Application.findByIdAndUpdate(id, updates, { new: true });
-      return application || undefined;
+      const result = await db.update(applications)
+        .set(updates)
+        .where(eq(applications.id, parseInt(id)))
+        .returning();
+      return result[0] || undefined;
     } catch (error) {
       handleDatabaseError(error, 'updateApplication');
     }
@@ -269,8 +303,8 @@ export class DatabaseStorage implements IStorage {
 
   async deleteApplication(id: string): Promise<boolean> {
     try {
-      const result = await Application.findByIdAndDelete(id);
-      return !!result;
+      const result = await db.delete(applications).where(eq(applications.id, parseInt(id)));
+      return result.rowCount > 0;
     } catch (error) {
       handleDatabaseError(error, 'deleteApplication');
     }
@@ -279,8 +313,10 @@ export class DatabaseStorage implements IStorage {
   // Bookmark management
   async getBookmarksByUser(userId: string): Promise<string[]> {
     try {
-      const bookmarks = await Bookmark.find({ userId }).select('jobId');
-      return bookmarks.map(bookmark => bookmark.jobId.toString());
+      const result = await db.select({ jobId: bookmarks.jobId })
+        .from(bookmarks)
+        .where(eq(bookmarks.userId, parseInt(userId)));
+      return result.map(bookmark => bookmark.jobId.toString());
     } catch (error) {
       handleDatabaseError(error, 'getBookmarksByUser');
     }
@@ -288,8 +324,9 @@ export class DatabaseStorage implements IStorage {
 
   async isBookmarked(userId: string, jobId: string): Promise<boolean> {
     try {
-      const bookmark = await Bookmark.findOne({ userId, jobId });
-      return !!bookmark;
+      const result = await db.select().from(bookmarks)
+        .where(and(eq(bookmarks.userId, parseInt(userId)), eq(bookmarks.jobId, parseInt(jobId))));
+      return result.length > 0;
     } catch (error) {
       handleDatabaseError(error, 'isBookmarked');
     }
@@ -297,12 +334,8 @@ export class DatabaseStorage implements IStorage {
 
   async addBookmark(insertBookmark: InsertBookmark): Promise<BookmarkDocument> {
     try {
-      const bookmark = new Bookmark({
-        userId: new mongoose.Types.ObjectId(insertBookmark.userId),
-        jobId: new mongoose.Types.ObjectId(insertBookmark.jobId),
-      });
-      await bookmark.save();
-      return bookmark;
+      const result = await db.insert(bookmarks).values(insertBookmark).returning();
+      return result[0];
     } catch (error) {
       handleDatabaseError(error, 'addBookmark');
     }
@@ -310,8 +343,9 @@ export class DatabaseStorage implements IStorage {
 
   async removeBookmark(userId: string, jobId: string): Promise<boolean> {
     try {
-      const result = await Bookmark.findOneAndDelete({ userId, jobId });
-      return !!result;
+      const result = await db.delete(bookmarks)
+        .where(and(eq(bookmarks.userId, parseInt(userId)), eq(bookmarks.jobId, parseInt(jobId))));
+      return result.rowCount > 0;
     } catch (error) {
       handleDatabaseError(error, 'removeBookmark');
     }
@@ -320,18 +354,13 @@ export class DatabaseStorage implements IStorage {
   // Messaging system
   async getConversations(userId: string): Promise<ConversationDocument[]> {
     try {
-      const conversations = await Conversation.find({
-        $or: [
-          { jobSeekerId: userId },
-          { employerId: userId }
-        ]
-      })
-      .populate('jobSeekerId', 'firstName lastName avatar')
-      .populate('employerId', 'company avatar')
-      .populate('jobId', 'title')
-      .sort({ lastMessageAt: -1 });
-      
-      return conversations;
+      const result = await db.select().from(conversations)
+        .where(or(
+          eq(conversations.jobSeekerId, parseInt(userId)),
+          eq(conversations.employerId, parseInt(userId))
+        ))
+        .orderBy(desc(conversations.lastMessageAt));
+      return result;
     } catch (error) {
       handleDatabaseError(error, 'getConversations');
     }
@@ -339,11 +368,8 @@ export class DatabaseStorage implements IStorage {
 
   async getConversation(id: string): Promise<ConversationDocument | undefined> {
     try {
-      const conversation = await Conversation.findById(id)
-        .populate('jobSeekerId', 'firstName lastName avatar')
-        .populate('employerId', 'company avatar')
-        .populate('jobId', 'title');
-      return conversation || undefined;
+      const result = await db.select().from(conversations).where(eq(conversations.id, parseInt(id)));
+      return result[0] || undefined;
     } catch (error) {
       handleDatabaseError(error, 'getConversation');
     }
@@ -351,13 +377,8 @@ export class DatabaseStorage implements IStorage {
 
   async createConversation(insertConversation: InsertConversation): Promise<ConversationDocument> {
     try {
-      const conversation = new Conversation({
-        jobSeekerId: new mongoose.Types.ObjectId(insertConversation.jobSeekerId),
-        employerId: new mongoose.Types.ObjectId(insertConversation.employerId),
-        jobId: insertConversation.jobId ? new mongoose.Types.ObjectId(insertConversation.jobId) : undefined,
-      });
-      await conversation.save();
-      return conversation;
+      const result = await db.insert(conversations).values(insertConversation).returning();
+      return result[0];
     } catch (error) {
       handleDatabaseError(error, 'createConversation');
     }
@@ -365,20 +386,21 @@ export class DatabaseStorage implements IStorage {
 
   async getOrCreateConversation(jobSeekerId: string, employerId: string, jobId?: string): Promise<ConversationDocument> {
     try {
-      let conversation = await Conversation.findOne({
-        jobSeekerId: new mongoose.Types.ObjectId(jobSeekerId),
-        employerId: new mongoose.Types.ObjectId(employerId),
-      });
+      const existing = await db.select().from(conversations)
+        .where(and(
+          eq(conversations.jobSeekerId, parseInt(jobSeekerId)),
+          eq(conversations.employerId, parseInt(employerId))
+        ));
 
-      if (!conversation) {
-        conversation = await this.createConversation({
-          jobSeekerId,
-          employerId,
-          jobId,
-        });
+      if (existing.length > 0) {
+        return existing[0];
       }
 
-      return conversation;
+      return await this.createConversation({
+        jobSeekerId: parseInt(jobSeekerId),
+        employerId: parseInt(employerId),
+        jobId: jobId ? parseInt(jobId) : undefined,
+      });
     } catch (error) {
       handleDatabaseError(error, 'getOrCreateConversation');
     }
@@ -387,11 +409,11 @@ export class DatabaseStorage implements IStorage {
   async deleteConversation(id: string): Promise<boolean> {
     try {
       // Delete all messages in the conversation first
-      await Message.deleteMany({ conversationId: id });
+      await db.delete(messages).where(eq(messages.conversationId, parseInt(id)));
       
       // Then delete the conversation
-      const result = await Conversation.findByIdAndDelete(id);
-      return !!result;
+      const result = await db.delete(conversations).where(eq(conversations.id, parseInt(id)));
+      return result.rowCount > 0;
     } catch (error) {
       handleDatabaseError(error, 'deleteConversation');
     }
@@ -399,22 +421,17 @@ export class DatabaseStorage implements IStorage {
 
   async cleanupDuplicateConversations(): Promise<void> {
     try {
-      const duplicates = await Conversation.aggregate([
-        {
-          $group: {
-            _id: { jobSeekerId: "$jobSeekerId", employerId: "$employerId" },
-            conversations: { $push: "$_id" },
-            count: { $sum: 1 }
-          }
-        },
-        {
-          $match: { count: { $gt: 1 } }
+      // This is a simplified version - in practice, you'd want to implement more sophisticated duplicate handling
+      const allConversations = await db.select().from(conversations);
+      const seen = new Set<string>();
+      
+      for (const conv of allConversations) {
+        const key = `${conv.jobSeekerId}-${conv.employerId}`;
+        if (seen.has(key)) {
+          await db.delete(conversations).where(eq(conversations.id, conv.id));
+        } else {
+          seen.add(key);
         }
-      ]);
-
-      for (const duplicate of duplicates) {
-        const [keep, ...toDelete] = duplicate.conversations;
-        await Conversation.deleteMany({ _id: { $in: toDelete } });
       }
     } catch (error) {
       handleDatabaseError(error, 'cleanupDuplicateConversations');
@@ -423,10 +440,10 @@ export class DatabaseStorage implements IStorage {
 
   async getMessages(conversationId: string): Promise<MessageDocument[]> {
     try {
-      const messages = await Message.find({ conversationId })
-        .populate('senderId', 'firstName lastName company avatar')
-        .sort({ createdAt: 1 });
-      return messages;
+      const result = await db.select().from(messages)
+        .where(eq(messages.conversationId, parseInt(conversationId)))
+        .orderBy(asc(messages.createdAt));
+      return result;
     } catch (error) {
       handleDatabaseError(error, 'getMessages');
     }
@@ -434,20 +451,14 @@ export class DatabaseStorage implements IStorage {
 
   async createMessage(insertMessage: InsertMessage): Promise<MessageDocument> {
     try {
-      const message = new Message({
-        ...insertMessage,
-        conversationId: new mongoose.Types.ObjectId(insertMessage.conversationId),
-        senderId: new mongoose.Types.ObjectId(insertMessage.senderId),
-      });
-      await message.save();
-
+      const result = await db.insert(messages).values(insertMessage).returning();
+      
       // Update conversation's last message timestamp
-      await Conversation.findByIdAndUpdate(
-        insertMessage.conversationId,
-        { lastMessageAt: new Date() }
-      );
+      await db.update(conversations)
+        .set({ lastMessageAt: new Date() })
+        .where(eq(conversations.id, insertMessage.conversationId));
 
-      return message;
+      return result[0];
     } catch (error) {
       handleDatabaseError(error, 'createMessage');
     }
@@ -455,14 +466,13 @@ export class DatabaseStorage implements IStorage {
 
   async markMessagesAsRead(conversationId: string, userId: string): Promise<void> {
     try {
-      await Message.updateMany(
-        { 
-          conversationId: new mongoose.Types.ObjectId(conversationId),
-          senderId: { $ne: new mongoose.Types.ObjectId(userId) },
-          isRead: false 
-        },
-        { isRead: true }
-      );
+      await db.update(messages)
+        .set({ isRead: true })
+        .where(and(
+          eq(messages.conversationId, parseInt(conversationId)),
+          eq(messages.isRead, false),
+          sql`${messages.senderId} != ${parseInt(userId)}`
+        ));
     } catch (error) {
       handleDatabaseError(error, 'markMessagesAsRead');
     }
@@ -470,11 +480,12 @@ export class DatabaseStorage implements IStorage {
 
   async getUnreadMessageCount(userId: string): Promise<number> {
     try {
-      const count = await Message.countDocuments({
-        senderId: { $ne: new mongoose.Types.ObjectId(userId) },
-        isRead: false
-      });
-      return count;
+      const result = await db.select({ count: sql<number>`COUNT(*)` }).from(messages)
+        .where(and(
+          eq(messages.isRead, false),
+          sql`${messages.senderId} != ${parseInt(userId)}`
+        ));
+      return result[0]?.count || 0;
     } catch (error) {
       handleDatabaseError(error, 'getUnreadMessageCount');
     }
