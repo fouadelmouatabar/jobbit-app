@@ -63,24 +63,24 @@ This chapter provides a comprehensive technical overview of the Jobbit job marke
 - **Session Management**: Secure token-based session handling
 
 #### Database Layer
-- **Database**: PostgreSQL for robust relational data storage
-- **ORM**: Drizzle ORM for type-safe database operations
-- **Features**: Schema inference, migrations, query building
-- **Benefits**: ACID compliance, complex queries, data integrity
+- **Database**: MongoDB for flexible document-based data storage
+- **ODM**: Mongoose ODM for schema definition and data modeling
+- **Features**: Document validation, middleware, population, indexing
+- **Benefits**: Flexible schema, JSON-like documents, horizontal scaling
 
 ### Database Technologies
 
-#### PostgreSQL
-- **Type**: Relational database management system
-- **Features**: ACID compliance, complex queries, JSON support, indexing
-- **Performance**: Optimized for read/write operations with proper indexing
-- **Scalability**: Supports connection pooling and read replicas
+#### MongoDB
+- **Type**: NoSQL document database management system
+- **Features**: Flexible schema, JSON-like documents, aggregation pipeline, indexing
+- **Performance**: Optimized for read/write operations with compound indexes
+- **Scalability**: Supports sharding, replica sets, and horizontal scaling
 
-#### Drizzle ORM
-- **Purpose**: TypeScript-first ORM for PostgreSQL
-- **Features**: Type-safe queries, schema inference, automatic migrations
-- **Benefits**: Better developer experience, compile-time error checking
-- **Integration**: Seamless integration with TypeScript backend
+#### Mongoose ODM
+- **Purpose**: Object Document Mapper for MongoDB and Node.js
+- **Features**: Schema definition, validation, middleware, population
+- **Benefits**: Structured data modeling, built-in validation, query helpers
+- **Integration**: Seamless integration with Node.js backend
 
 ### Development Tools
 
@@ -89,10 +89,10 @@ This chapter provides a comprehensive technical overview of the Jobbit job marke
 - **Benefits**: No compilation step required, faster development cycle
 - **Usage**: Running backend services during development
 
-#### Drizzle Kit
-- **Role**: Database schema management and migrations
-- **Features**: Automatic migration generation, schema snapshots
-- **Benefits**: Database version control, consistent deployments
+#### MongoDB Compass
+- **Role**: Database GUI and management tool
+- **Features**: Visual schema exploration, query building, performance monitoring
+- **Benefits**: Easy database administration, query optimization, data visualization
 
 #### Code Quality Tools
 - **ESLint**: Static code analysis and error detection
@@ -113,8 +113,8 @@ This chapter provides a comprehensive technical overview of the Jobbit job marke
 
 #### Deployment Strategy
 - **Platform**: Designed for deployment on Replit and similar platforms
-- **Database**: PostgreSQL database with persistent storage
-- **Scaling**: Horizontal scaling support with stateless architecture
+- **Database**: MongoDB Atlas cloud database with persistent storage
+- **Scaling**: Horizontal scaling support with MongoDB sharding and replica sets
 
 ## Technical Architecture
 
@@ -124,7 +124,7 @@ Jobbit follows a modern full-stack architecture with clear separation of concern
 
 - **Frontend**: React.js with TypeScript for type safety and component-based UI
 - **Backend**: Node.js with Express.js for RESTful API services  
-- **Database**: PostgreSQL with Drizzle ORM for type-safe relational data storage
+- **Database**: MongoDB with Mongoose ODM for flexible document-based data storage
 - **Authentication**: JWT-based authentication with bcrypt password hashing
 - **Styling**: Tailwind CSS with shadcn/ui component library
 - **Build Tools**: Vite for fast development and optimized production builds
@@ -133,63 +133,60 @@ Jobbit follows a modern full-stack architecture with clear separation of concern
 
 #### Database Schema Architecture
 
-The application uses PostgreSQL with Drizzle ORM, leveraging robust relational data storage for the core business entities:
+The application uses MongoDB with Mongoose ODM, leveraging flexible document-based storage for the core business entities:
 
-**Users Table**
-```typescript
-export const users = pgTable('users', {
-  id: serial('id').primaryKey(),
-  email: varchar('email', { length: 255 }).unique().notNull(),
-  password: varchar('password', { length: 255 }).notNull(),
-  firstName: varchar('first_name', { length: 100 }).notNull(),
-  lastName: varchar('last_name', { length: 100 }).notNull(),
-  role: varchar('role', { length: 20 }).notNull(), // 'job_seeker' or 'employer'
-  phone: varchar('phone', { length: 20 }),
-  location: varchar('location', { length: 100 }),
-  bio: text('bio'),
-  skills: text('skills').array(), // Array of job seeker skills
-  experience: text('experience'),
-  company: varchar('company', { length: 255 }), // For employers
-  companyDescription: text('company_description'),
-  avatar: text('avatar'), // Base64 encoded profile image
-  createdAt: timestamp('created_at').defaultNow(),
-  updatedAt: timestamp('updated_at').defaultNow()
+**Users Collection**
+```javascript
+const userSchema = new mongoose.Schema({
+  email: { type: String, required: true, unique: true },
+  password: { type: String, required: true },
+  firstName: { type: String, required: true },
+  lastName: { type: String, required: true },
+  role: { type: String, required: true, enum: ['job_seeker', 'employer'] },
+  phone: { type: String },
+  location: { type: String },
+  bio: { type: String },
+  skills: [{ type: String }], // Array of job seeker skills
+  experience: { type: String },
+  company: { type: String }, // For employers
+  companyDescription: { type: String },
+  avatar: { type: String }, // Base64 encoded profile image
+  createdAt: { type: Date, default: Date.now },
+  updatedAt: { type: Date, default: Date.now }
 });
 ```
 
-**Jobs Table**
-```typescript
-export const jobs = pgTable('jobs', {
-  id: serial('id').primaryKey(),
-  title: varchar('title', { length: 255 }).notNull(),
-  description: text('description').notNull(),
-  requirements: text('requirements'),
-  benefits: text('benefits'),
-  company: varchar('company', { length: 255 }).notNull(),
-  location: varchar('location', { length: 100 }).notNull(),
-  category: varchar('category', { length: 100 }).notNull(),
-  type: varchar('type', { length: 50 }).notNull(), // 'full-time', 'part-time', 'contract'
-  workArrangement: varchar('work_arrangement', { length: 20 }).default('on-site'), // 'remote', 'hybrid', 'on-site'
-  averageSalary: integer('average_salary'),
-  skills: text('skills').array(), // Array of required skills
-  employerId: integer('employer_id').references(() => users.id).notNull(),
-  isActive: boolean('is_active').default(true),
-  createdAt: timestamp('created_at').defaultNow(),
-  updatedAt: timestamp('updated_at').defaultNow()
+**Jobs Collection**
+```javascript
+const jobSchema = new mongoose.Schema({
+  title: { type: String, required: true },
+  description: { type: String, required: true },
+  requirements: { type: String },
+  benefits: { type: String },
+  company: { type: String, required: true },
+  location: { type: String, required: true },
+  category: { type: String, required: true },
+  type: { type: String, required: true }, // 'full-time', 'part-time', 'contract'
+  workArrangement: { type: String, default: 'on-site' }, // 'remote', 'hybrid', 'on-site'
+  averageSalary: { type: Number },
+  skills: [{ type: String }], // Array of required skills
+  employerId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  isActive: { type: Boolean, default: true },
+  createdAt: { type: Date, default: Date.now },
+  updatedAt: { type: Date, default: Date.now }
 });
 ```
 
-**Applications Table**
-```typescript
-export const applications = pgTable('applications', {
-  id: serial('id').primaryKey(),
-  jobId: integer('job_id').references(() => jobs.id).notNull(),
-  userId: integer('user_id').references(() => users.id).notNull(),
-  firstName: varchar('first_name', { length: 100 }).notNull(),
-  lastName: varchar('last_name', { length: 100 }).notNull(),
-  email: varchar('email', { length: 255 }).notNull(),
-  phone: varchar('phone', { length: 20 }).notNull(),
-  coverLetter: text('cover_letter'),
+**Applications Collection**
+```javascript
+const applicationSchema = new mongoose.Schema({
+  jobId: { type: mongoose.Schema.Types.ObjectId, ref: 'Job', required: true },
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  firstName: { type: String, required: true },
+  lastName: { type: String, required: true },
+  email: { type: String, required: true },
+  phone: { type: String, required: true },
+  coverLetter: { type: String },
   cvUrl: { type: String },
   status: { type: String, default: 'pending', enum: ['pending', 'accepted', 'rejected'] },
   createdAt: { type: Date, default: Date.now }
