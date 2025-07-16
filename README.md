@@ -72,14 +72,25 @@ A modern, full-stack job board platform specifically designed for the Moroccan j
 
 3. **Set up environment variables**
    Create a `.env` file in the root directory:
+   
+   **For Local MongoDB:**
    ```env
    MONGODB_URI=mongodb://localhost:27017/jobbit
    JWT_SECRET=your-super-secret-jwt-key-here
    NODE_ENV=development
    ```
+   
+   **For MongoDB Atlas:**
+   ```env
+   MONGODB_URI=mongodb+srv://your-username:your-password@cluster0.xxxxx.mongodb.net/jobbit?retryWrites=true&w=majority
+   JWT_SECRET=your-super-secret-jwt-key-here
+   NODE_ENV=development
+   ```
 
 4. **Set up MongoDB**
-   Make sure MongoDB is running on your system:
+   You can use either local MongoDB or MongoDB Atlas:
+
+   **Option A: Local MongoDB**
    ```bash
    # On macOS with Homebrew
    brew services start mongodb-community
@@ -90,6 +101,12 @@ A modern, full-stack job board platform specifically designed for the Moroccan j
    # On Linux
    sudo systemctl start mongod
    ```
+
+   **Option B: MongoDB Atlas (Recommended)**
+   1. Go to [MongoDB Atlas](https://cloud.mongodb.com/)
+   2. Create a free account and cluster
+   3. Get your connection string
+   4. Update your `.env` file with the Atlas connection string
 
 5. **Start the development server**
    ```bash
