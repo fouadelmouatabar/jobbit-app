@@ -1,3 +1,0 @@
-@echo off
-echo Starting Jobbit Application...
-npx tsx server/index.ts
