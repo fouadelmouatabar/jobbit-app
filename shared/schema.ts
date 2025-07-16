@@ -2,107 +2,107 @@
  * DATABASE SCHEMA DEFINITIONS
  * ===================================
  * Centralized schema definitions for all database models.
- * Includes Drizzle ORM schema definitions and Zod validation schemas.
+ * Includes Mongoose schema definitions and Zod validation schemas.
  */
 
 // Database model utilities
-import { pgTable, serial, text, timestamp, boolean, integer, varchar, unique } from "drizzle-orm/pg-core";
+import mongoose from 'mongoose';
 import { z } from "zod";
 
 /* ===================================
- * DRIZZLE ORM SCHEMA DEFINITIONS
+ * MONGOOSE SCHEMA DEFINITIONS
  * ===================================
  */
 
 /**
- * Users table - Stores user accounts for both job seekers and employers
+ * Users collection - Stores user accounts for both job seekers and employers
  * Supports role-based fields with optional company information for employers
  */
-export const users = pgTable('users', {
-  id: serial('id').primaryKey(),
-  email: varchar('email', { length: 255 }).notNull().unique(),
-  password: varchar('password', { length: 255 }).notNull(),
-  firstName: varchar('first_name', { length: 100 }).notNull(),
-  lastName: varchar('last_name', { length: 100 }).notNull(),
-  role: varchar('role', { length: 20 }).notNull(), // 'job_seeker', 'employer'
-  phone: varchar('phone', { length: 20 }),
-  location: varchar('location', { length: 100 }),
-  bio: text('bio'),
-  skills: text('skills').array(), // Job seeker skills
-  experience: text('experience'), // Job seeker experience level
-  company: varchar('company', { length: 200 }), // Employer company name
-  companyDescription: text('company_description'), // Employer company details
-  avatar: text('avatar'), // Base64 encoded profile image
-  createdAt: timestamp('created_at').defaultNow(),
+const userSchema = new mongoose.Schema({
+  email: { type: String, required: true, unique: true },
+  password: { type: String, required: true },
+  firstName: { type: String, required: true },
+  lastName: { type: String, required: true },
+  role: { type: String, required: true, enum: ['job_seeker', 'employer'] },
+  phone: { type: String },
+  location: { type: String },
+  bio: { type: String },
+  skills: [{ type: String }], // Job seeker skills
+  experience: { type: String }, // Job seeker experience level
+  company: { type: String }, // Employer company name
+  companyDescription: { type: String }, // Employer company details
+  avatar: { type: String }, // Base64 encoded profile image
+  createdAt: { type: Date, default: Date.now },
 });
 
-export const jobs = pgTable('jobs', {
-  id: serial('id').primaryKey(),
-  title: varchar('title', { length: 200 }).notNull(),
-  description: text('description').notNull(),
-  requirements: text('requirements'),
-  benefits: text('benefits'),
-  company: varchar('company', { length: 200 }).notNull(),
-  location: varchar('location', { length: 100 }).notNull(),
-  category: varchar('category', { length: 50 }).notNull(),
-  type: varchar('type', { length: 20 }).notNull(), // 'full-time', 'part-time', 'contract'
-  workArrangement: varchar('work_arrangement', { length: 20 }).notNull().default('on-site'), // 'remote', 'hybrid', 'on-site'
-  averageSalary: integer('average_salary'),
-  skills: text('skills').array(),
-  employerId: integer('employer_id').notNull(),
-  isActive: boolean('is_active').default(true),
-  createdAt: timestamp('created_at').defaultNow(),
+const jobSchema = new mongoose.Schema({
+  title: { type: String, required: true },
+  description: { type: String, required: true },
+  requirements: { type: String },
+  benefits: { type: String },
+  company: { type: String, required: true },
+  location: { type: String, required: true },
+  category: { type: String, required: true },
+  type: { type: String, required: true }, // 'full-time', 'part-time', 'contract'
+  workArrangement: { type: String, required: true, default: 'on-site' }, // 'remote', 'hybrid', 'on-site'
+  averageSalary: { type: Number },
+  skills: [{ type: String }],
+  employerId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  isActive: { type: Boolean, default: true },
+  createdAt: { type: Date, default: Date.now },
 });
 
-export const applications = pgTable('applications', {
-  id: serial('id').primaryKey(),
-  jobId: integer('job_id').notNull(),
-  userId: integer('user_id').notNull(),
-  firstName: varchar('first_name', { length: 100 }).notNull(),
-  lastName: varchar('last_name', { length: 100 }).notNull(),
-  email: varchar('email', { length: 255 }).notNull(),
-  phone: varchar('phone', { length: 20 }).notNull(),
-  coverLetter: text('cover_letter'),
-  cvUrl: text('cv_url'),
-  status: varchar('status', { length: 20 }).default('pending'), // 'pending', 'reviewed', 'accepted', 'rejected'
-  createdAt: timestamp('created_at').defaultNow(),
+const applicationSchema = new mongoose.Schema({
+  jobId: { type: mongoose.Schema.Types.ObjectId, ref: 'Job', required: true },
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  firstName: { type: String, required: true },
+  lastName: { type: String, required: true },
+  email: { type: String, required: true },
+  phone: { type: String, required: true },
+  coverLetter: { type: String },
+  cvUrl: { type: String },
+  status: { type: String, default: 'pending', enum: ['pending', 'reviewed', 'accepted', 'rejected'] },
+  createdAt: { type: Date, default: Date.now },
 });
 
-export const bookmarks = pgTable('bookmarks', {
-  id: serial('id').primaryKey(),
-  userId: integer('user_id').notNull(),
-  jobId: integer('job_id').notNull(),
-  createdAt: timestamp('created_at').defaultNow(),
-}, (table) => {
-  return {
-    uniqueUserJob: unique().on(table.userId, table.jobId),
-  };
+const bookmarkSchema = new mongoose.Schema({
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  jobId: { type: mongoose.Schema.Types.ObjectId, ref: 'Job', required: true },
+  createdAt: { type: Date, default: Date.now },
 });
 
-export const conversations = pgTable('conversations', {
-  id: serial('id').primaryKey(),
-  jobSeekerId: integer('job_seeker_id').notNull(),
-  employerId: integer('employer_id').notNull(),
-  jobId: integer('job_id'),
-  lastMessageAt: timestamp('last_message_at').defaultNow(),
-  createdAt: timestamp('created_at').defaultNow(),
-}, (table) => {
-  return {
-    uniqueJobSeekerEmployer: unique().on(table.jobSeekerId, table.employerId),
-  };
+// Ensure unique userId-jobId combination
+bookmarkSchema.index({ userId: 1, jobId: 1 }, { unique: true });
+
+const conversationSchema = new mongoose.Schema({
+  jobSeekerId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  employerId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  jobId: { type: mongoose.Schema.Types.ObjectId, ref: 'Job' },
+  lastMessageAt: { type: Date, default: Date.now },
+  createdAt: { type: Date, default: Date.now },
 });
 
-export const messages = pgTable('messages', {
-  id: serial('id').primaryKey(),
-  conversationId: integer('conversation_id').notNull(),
-  senderId: integer('sender_id').notNull(),
-  content: text('content').notNull(),
-  attachmentUrl: text('attachment_url'),
-  attachmentName: varchar('attachment_name', { length: 255 }),
-  attachmentType: varchar('attachment_type', { length: 50 }),
-  isRead: boolean('is_read').default(false),
-  createdAt: timestamp('created_at').defaultNow(),
+// Ensure unique jobSeeker-employer combination
+conversationSchema.index({ jobSeekerId: 1, employerId: 1 }, { unique: true });
+
+const messageSchema = new mongoose.Schema({
+  conversationId: { type: mongoose.Schema.Types.ObjectId, ref: 'Conversation', required: true },
+  senderId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  content: { type: String, required: true },
+  attachmentUrl: { type: String },
+  attachmentName: { type: String },
+  attachmentType: { type: String },
+  isRead: { type: Boolean, default: false },
+  createdAt: { type: Date, default: Date.now },
 });
+
+// Create and export Mongoose models
+export const User = mongoose.model('User', userSchema);
+export const Job = mongoose.model('Job', jobSchema);
+export const Application = mongoose.model('Application', applicationSchema);
+export const Bookmark = mongoose.model('Bookmark', bookmarkSchema);
+export const Conversation = mongoose.model('Conversation', conversationSchema);
+export const Message = mongoose.model('Message', messageSchema);
 
 /* ===================================
  * ZOD VALIDATION SCHEMAS
@@ -137,13 +137,13 @@ export const insertJobSchema = z.object({
   workArrangement: z.string().default("on-site"),
   averageSalary: z.number().optional(),
   skills: z.array(z.string()).optional(),
-  employerId: z.number(), // integer ID
+  employerId: z.string(), // ObjectId string
   isActive: z.boolean().default(true),
 });
 
 export const insertApplicationSchema = z.object({
-  jobId: z.number(), // integer ID
-  userId: z.number(), // integer ID
+  jobId: z.string(), // ObjectId string
+  userId: z.string(), // ObjectId string
   firstName: z.string().min(1),
   lastName: z.string().min(1),
   email: z.string().email(),
@@ -154,19 +154,19 @@ export const insertApplicationSchema = z.object({
 });
 
 export const insertBookmarkSchema = z.object({
-  userId: z.number(), // integer ID
-  jobId: z.number(), // integer ID
+  userId: z.string(), // ObjectId string
+  jobId: z.string(), // ObjectId string
 });
 
 export const insertConversationSchema = z.object({
-  jobSeekerId: z.number(), // integer ID
-  employerId: z.number(), // integer ID
-  jobId: z.number().optional(), // integer ID
+  jobSeekerId: z.string(), // ObjectId string
+  employerId: z.string(), // ObjectId string
+  jobId: z.string().optional(), // ObjectId string
 });
 
 export const insertMessageSchema = z.object({
-  conversationId: z.number(), // integer ID
-  senderId: z.number(), // integer ID
+  conversationId: z.string(), // ObjectId string
+  senderId: z.string(), // ObjectId string
   content: z.string().min(1),
   attachmentUrl: z.string().optional(),
   attachmentName: z.string().optional(),
@@ -184,13 +184,84 @@ export const loginSchema = z.object({
  * ===================================
  */
 
-// Drizzle inferred types
-export type UserDocument = typeof users.$inferSelect;
-export type JobDocument = typeof jobs.$inferSelect;
-export type ApplicationDocument = typeof applications.$inferSelect;
-export type BookmarkDocument = typeof bookmarks.$inferSelect;
-export type ConversationDocument = typeof conversations.$inferSelect;
-export type MessageDocument = typeof messages.$inferSelect;
+// Mongoose document types
+export type UserDocument = {
+  _id: string;
+  email: string;
+  password: string;
+  firstName: string;
+  lastName: string;
+  role: 'job_seeker' | 'employer';
+  phone?: string;
+  location?: string;
+  bio?: string;
+  skills?: string[];
+  experience?: string;
+  company?: string;
+  companyDescription?: string;
+  avatar?: string;
+  createdAt: Date;
+};
+
+export type JobDocument = {
+  _id: string;
+  title: string;
+  description: string;
+  requirements?: string;
+  benefits?: string;
+  company: string;
+  location: string;
+  category: string;
+  type: string;
+  workArrangement: string;
+  averageSalary?: number;
+  skills?: string[];
+  employerId: string;
+  isActive: boolean;
+  createdAt: Date;
+};
+
+export type ApplicationDocument = {
+  _id: string;
+  jobId: string;
+  userId: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  coverLetter?: string;
+  cvUrl?: string;
+  status: 'pending' | 'reviewed' | 'accepted' | 'rejected';
+  createdAt: Date;
+};
+
+export type BookmarkDocument = {
+  _id: string;
+  userId: string;
+  jobId: string;
+  createdAt: Date;
+};
+
+export type ConversationDocument = {
+  _id: string;
+  jobSeekerId: string;
+  employerId: string;
+  jobId?: string;
+  lastMessageAt: Date;
+  createdAt: Date;
+};
+
+export type MessageDocument = {
+  _id: string;
+  conversationId: string;
+  senderId: string;
+  content: string;
+  attachmentUrl?: string;
+  attachmentName?: string;
+  attachmentType?: string;
+  isRead: boolean;
+  createdAt: Date;
+};
 
 // Insert types for creating new records
 export type InsertUser = z.infer<typeof insertUserSchema>;

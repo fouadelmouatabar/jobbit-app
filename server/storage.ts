@@ -7,7 +7,7 @@
 
 // Database schema and types
 import { 
-  users, jobs, applications, bookmarks, conversations, messages,
+  User, Job, Application, Bookmark, Conversation, Message,
   type UserDocument, type JobDocument, type ApplicationDocument,
   type BookmarkDocument, type ConversationDocument, type MessageDocument,
   type InsertUser, type InsertJob, type InsertApplication, 
@@ -15,12 +15,11 @@ import {
 } from "@shared/schema";
 
 // Database utilities
-import { db } from "./db";
-import { eq, and, desc, asc, like, gte, lte, or, sql } from 'drizzle-orm';
+import mongoose from 'mongoose';
 import bcrypt from "bcryptjs";
 
 // Query helpers and utilities
-import { buildJobConditions, type JobFilters, handleDatabaseError } from "./query-helpers";
+import { type JobFilters, handleDatabaseError } from "./query-helpers";
 
 // Storage interface - defines what methods our storage layer needs to implement
 export interface IStorage {

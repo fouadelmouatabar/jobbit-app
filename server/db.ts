@@ -1,43 +1,31 @@
 /* ===================================
- * POSTGRESQL DATABASE CONNECTION
+ * MONGODB DATABASE CONNECTION
  * ===================================
- * PostgreSQL connection using Drizzle ORM with environment configuration
+ * MongoDB connection using Mongoose ODM with environment configuration
  */
 
-import { drizzle } from 'drizzle-orm/postgres-js';
-import postgres from 'postgres';
+import mongoose from 'mongoose';
 
-// PostgreSQL connection string from environment variables
-const DATABASE_URL = process.env.DATABASE_URL || 'postgresql://localhost:5432/jobbit';
+// MongoDB connection string from environment variables
+const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/jobbit';
 
-// Create PostgreSQL client
-const queryClient = postgres(DATABASE_URL, {
-  max: 10,
-  idle_timeout: 20,
-  connect_timeout: 10,
-});
-
-// Create Drizzle database instance
-export const db = drizzle(queryClient);
-
-// Connect to PostgreSQL
+// Connect to MongoDB
 export const connectDB = async () => {
   try {
-    console.log('Connecting to PostgreSQL...');
-    // Test the connection
-    await queryClient`SELECT 1`;
-    console.log('PostgreSQL connected successfully');
+    console.log('Connecting to MongoDB...');
+    await mongoose.connect(MONGODB_URI);
+    console.log('MongoDB connected successfully');
   } catch (error) {
-    console.error('PostgreSQL connection error:', error);
+    console.error('MongoDB connection error:', error);
     process.exit(1);
   }
 };
 
 // Graceful shutdown
 process.on('SIGINT', async () => {
-  await queryClient.end();
-  console.log('PostgreSQL connection closed through app termination');
+  await mongoose.connection.close();
+  console.log('MongoDB connection closed through app termination');
   process.exit(0);
 });
 
-export default db;
+export default mongoose;
