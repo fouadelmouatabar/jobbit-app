@@ -41,8 +41,8 @@ A modern, full-stack job board platform specifically designed for the Moroccan j
 - **Node.js** with Express.js
 - **TypeScript** with ES modules
 - **JWT Authentication** with bcrypt
-- **MongoDB** database
-- **Mongoose ODM** for type-safe database operations
+- **PostgreSQL** database
+- **Drizzle ORM** for type-safe database operations
 - **RESTful API** design
 
 ### Development Tools
@@ -54,7 +54,7 @@ A modern, full-stack job board platform specifically designed for the Moroccan j
 
 ### Prerequisites
 - Node.js 18+ 
-- MongoDB database
+- PostgreSQL database
 - npm or yarn package manager
 
 ### Setup Instructions
@@ -72,41 +72,15 @@ A modern, full-stack job board platform specifically designed for the Moroccan j
 
 3. **Set up environment variables**
    Create a `.env` file in the root directory:
-   
-   **For Local MongoDB:**
    ```env
-   MONGODB_URI=mongodb://localhost:27017/jobbit
-   JWT_SECRET=your-super-secret-jwt-key-here
-   NODE_ENV=development
-   ```
-   
-   **For MongoDB Atlas:**
-   ```env
-   MONGODB_URI=mongodb+srv://your-username:your-password@cluster0.xxxxx.mongodb.net/jobbit?retryWrites=true&w=majority
-   JWT_SECRET=your-super-secret-jwt-key-here
-   NODE_ENV=development
+   DATABASE_URL=postgresql://username:password@localhost:5432/jobbit
+   JWT_SECRET=your-jwt-secret-key
    ```
 
-4. **Set up MongoDB**
-   You can use either local MongoDB or MongoDB Atlas:
-
-   **Option A: Local MongoDB**
+4. **Set up the database**
    ```bash
-   # On macOS with Homebrew
-   brew services start mongodb-community
-   
-   # On Windows
-   net start MongoDB
-   
-   # On Linux
-   sudo systemctl start mongod
+   npm run db:push
    ```
-
-   **Option B: MongoDB Atlas (Recommended)**
-   1. Go to [MongoDB Atlas](https://cloud.mongodb.com/)
-   2. Create a free account and cluster
-   3. Get your connection string
-   4. Update your `.env` file with the Atlas connection string
 
 5. **Start the development server**
    ```bash
