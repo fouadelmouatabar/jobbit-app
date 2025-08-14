@@ -8,8 +8,8 @@ class Database {
     private $username = 'root';
     private $password = '';
     
-    // For demonstration - using SQLite in-memory database
-    private $useSQLite = true;
+    // Use MySQL database for XAMPP
+    private $useSQLite = false;
     
     private function __construct() {
         try {
