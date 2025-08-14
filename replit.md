@@ -1,7 +1,7 @@
-# Jobbit - Moroccan Job Portal (PHP/MySQL Implementation)
+# Jobbit - Moroccan Job Portal
 
 ## Overview
-Jobbit is a full-stack web application designed to connect job seekers with employers in Morocco. Originally built with Node.js/PostgreSQL, the application has been completely transformed to PHP/MySQL architecture while maintaining all functionality. It provides a comprehensive platform for job posting, searching, and application management with role-based access control. The project demonstrates modern web application migration and aims to streamline the job search and hiring process within the Moroccan market.
+Jobbit is a full-stack job marketplace platform connecting job seekers with employers in Morocco. Features React frontend with PHP backend and MySQL database, providing comprehensive job posting, searching, application management, and messaging capabilities with role-based access control.
 
 ## User Preferences
 Preferred communication style: Simple, everyday language.
