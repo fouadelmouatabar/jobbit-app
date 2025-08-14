@@ -8,7 +8,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { User } from "@shared/schema";
 import { getStoredAuth, setStoredAuth, clearStoredAuth, AuthState } from "@/lib/auth";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 /* ===================================
  * TYPE DEFINITIONS
@@ -18,6 +18,7 @@ interface AuthContextType extends AuthState {
   login: (email: string, password: string) => Promise<void>;
   register: (userData: any) => Promise<void>;
   logout: () => void;
+  refreshUser: () => void;
   isLoading: boolean;
 }
 
@@ -26,13 +27,14 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [authState, setAuthState] = useState<AuthState>(getStoredAuth());
+  const queryClient = useQueryClient();
 
   // Query to verify token and get current user
   const { data: user, isLoading } = useQuery({
     queryKey: ["/api/auth/me"],
     enabled: !!authState.token && authState.isAuthenticated,
     retry: false,
-    staleTime: 5 * 60 * 1000, // 5 minutes
+    staleTime: 1 * 60 * 1000, // 1 minute instead of 5
   });
 
   useEffect(() => {
@@ -57,6 +59,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const { user, token } = await response.json();
     setAuthState({ user, token, isAuthenticated: true });
     setStoredAuth(user, token);
+    
+    // Refresh user data to get the latest from the database
+    queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
   };
 
   const register = async (userData: any) => {
@@ -83,11 +88,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     window.location.href = '/';
   };
 
+  const refreshUser = () => {
+    queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
+  };
+
   const value: AuthContextType = {
     ...authState,
     login,
     register,
     logout,
+    refreshUser,
     isLoading,
   };
 
