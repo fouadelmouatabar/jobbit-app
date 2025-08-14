@@ -143,9 +143,7 @@ export function Footer() {
               </div>
             </div>
             <div className="flex items-center text-gray-300 text-sm">
-              <span>© {currentYear} Jobbit. Made with</span>
-              <Heart className="w-4 h-4 mx-1 text-moroccan-red fill-current" />
-              <span>in Morocco</span>
+              <span>© {currentYear} Jobbit.</span>
             </div>
           </div>
         </div>
