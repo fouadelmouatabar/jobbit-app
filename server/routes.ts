@@ -1,5 +1,5 @@
 // Main routes file for the job board application
-import type { Express } from "express";
+import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
@@ -7,7 +7,7 @@ import { storage } from "./storage";
 import { insertUserSchema, insertJobSchema, insertApplicationSchema, loginSchema, insertMessageSchema } from "@shared/schema";
 
 const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key";
-interface AuthRequest extends Express.Request {
+interface AuthRequest extends Request {
   user?: { id: number; email: string; role: string };
 }
 
@@ -20,7 +20,7 @@ interface AuthRequest extends Express.Request {
  * Middleware to verify JWT token from Authorization header
  * Extracts user information and attaches to request object
  */
-const authenticateToken = (req: AuthRequest, res: Express.Response, next: Express.NextFunction) => {
+const authenticateToken = (req: AuthRequest, res: Response, next: NextFunction) => {
   const authHeader = req.headers.authorization;
   const token = authHeader && authHeader.split(' ')[1];
 
@@ -42,7 +42,7 @@ const authenticateToken = (req: AuthRequest, res: Express.Response, next: Expres
  * @param role - Required user role (e.g., 'employer', 'job_seeker')
  */
 const requireRole = (role: string) => {
-  return (req: AuthRequest, res: Express.Response, next: Express.NextFunction) => {
+  return (req: AuthRequest, res: Response, next: NextFunction) => {
     if (req.user?.role !== role) {
       return res.status(403).json({ message: 'Insufficient permissions' });
     }

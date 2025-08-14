@@ -99,6 +99,12 @@ export class MemStorage implements IStorage {
       createdAt: new Date(),
       skills: insertUser.skills || [],
       avatar: insertUser.avatar || null,
+      phone: insertUser.phone || null,
+      location: insertUser.location || null,
+      bio: insertUser.bio || null,
+      experience: insertUser.experience || null,
+      company: insertUser.company || null,
+      companyDescription: insertUser.companyDescription || null,
     };
     this.users.set(id, user);
     return user;
@@ -180,6 +186,8 @@ export class MemStorage implements IStorage {
       workArrangement: insertJob.workArrangement || "on-site",
       averageSalary: insertJob.averageSalary || null,
       isActive: insertJob.isActive ?? true,
+      requirements: insertJob.requirements || null,
+      benefits: insertJob.benefits || null,
     };
     this.jobs.set(id, job);
     return job;
@@ -221,6 +229,9 @@ export class MemStorage implements IStorage {
       ...insertApplication, 
       id, 
       createdAt: new Date(),
+      status: insertApplication.status || null,
+      coverLetter: insertApplication.coverLetter || null,
+      cvUrl: insertApplication.cvUrl || null,
     };
     this.applications.set(id, application);
     return application;
@@ -233,6 +244,88 @@ export class MemStorage implements IStorage {
     const updatedApplication = { ...application, ...updates };
     this.applications.set(id, updatedApplication);
     return updatedApplication;
+  }
+
+  async deleteApplication(id: number): Promise<boolean> {
+    return this.applications.delete(id);
+  }
+
+  // Bookmark methods
+  async getBookmarksByUser(userId: number): Promise<number[]> {
+    return [];
+  }
+
+  async isBookmarked(userId: number, jobId: number): Promise<boolean> {
+    return false;
+  }
+
+  async addBookmark(bookmark: InsertBookmark): Promise<Bookmark> {
+    const id = 1;
+    const newBookmark: Bookmark = { ...bookmark, id, createdAt: new Date() };
+    return newBookmark;
+  }
+
+  async removeBookmark(userId: number, jobId: number): Promise<boolean> {
+    return true;
+  }
+
+  // Messaging methods
+  async getConversations(userId: number): Promise<Conversation[]> {
+    return [];
+  }
+
+  async getConversation(id: number): Promise<Conversation | undefined> {
+    return undefined;
+  }
+
+  async createConversation(conversation: InsertConversation): Promise<Conversation> {
+    const id = 1;
+    const newConversation: Conversation = { 
+      ...conversation, 
+      id, 
+      createdAt: new Date(),
+      lastMessageAt: new Date(),
+      jobId: conversation.jobId || null
+    };
+    return newConversation;
+  }
+
+  async getOrCreateConversation(jobSeekerId: number, employerId: number, jobId?: number): Promise<Conversation> {
+    return this.createConversation({ jobSeekerId, employerId, jobId });
+  }
+
+  async deleteConversation(id: number): Promise<boolean> {
+    return true;
+  }
+
+  async cleanupDuplicateConversations(): Promise<void> {
+    // No-op for memory storage
+  }
+
+  async getMessages(conversationId: number): Promise<Message[]> {
+    return [];
+  }
+
+  async createMessage(message: InsertMessage): Promise<Message> {
+    const id = 1;
+    const newMessage: Message = { 
+      ...message, 
+      id, 
+      createdAt: new Date(),
+      attachmentUrl: message.attachmentUrl || null,
+      attachmentName: message.attachmentName || null,
+      attachmentType: message.attachmentType || null,
+      isRead: message.isRead ?? false
+    };
+    return newMessage;
+  }
+
+  async markMessagesAsRead(conversationId: number, userId: number): Promise<void> {
+    // No-op for memory storage
+  }
+
+  async getUnreadMessageCount(userId: number): Promise<number> {
+    return 0;
   }
 }
 
@@ -275,6 +368,7 @@ export class DatabaseStorage implements IStorage {
       benefits: jobs.benefits,
       location: jobs.location,
       company: jobs.company,
+      category: jobs.category,
       type: jobs.type,
       workArrangement: jobs.workArrangement,
       averageSalary: jobs.averageSalary,
@@ -299,6 +393,7 @@ export class DatabaseStorage implements IStorage {
         benefits: jobs.benefits,
         location: jobs.location,
         company: jobs.company,
+        category: jobs.category,
         type: jobs.type,
         workArrangement: jobs.workArrangement,
         averageSalary: jobs.averageSalary,
@@ -313,7 +408,7 @@ export class DatabaseStorage implements IStorage {
       const conditions = buildJobConditions(filters || {});
       
       if (conditions) {
-        query = query.where(conditions);
+        query = query.where(conditions) as any;
       }
 
       return await query;
@@ -541,10 +636,10 @@ export class DatabaseStorage implements IStorage {
     }
     
     // For each group with duplicates, keep the oldest and delete the rest
-    for (const [key, conversations] of conversationGroups) {
+    for (const [key, conversations] of Array.from(conversationGroups.entries())) {
       if (conversations.length > 1) {
         // Sort by creation date, keep the oldest
-        conversations.sort((a, b) => new Date(a.createdAt!).getTime() - new Date(b.createdAt!).getTime());
+        conversations.sort((a: any, b: any) => new Date(a.createdAt!).getTime() - new Date(b.createdAt!).getTime());
         const keepConversation = conversations[0];
         const duplicates = conversations.slice(1);
         
