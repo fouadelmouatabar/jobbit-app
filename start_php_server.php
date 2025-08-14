@@ -1,7 +1,16 @@
 <?php
-// Simple PHP built-in server router for Jobbit API
+// Simple PHP built-in server router for Jobbit API with debugging
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+
 $uri = $_SERVER['REQUEST_URI'];
 $method = $_SERVER['REQUEST_METHOD'];
+
+// Debug route - intercept signup requests for debugging
+if ($uri === '/api/auth/register' && file_exists('debug-raw-request.php')) {
+    require_once 'debug-raw-request.php';
+    return true;
+}
 
 // Handle static files
 if (preg_match('/\.(?:png|jpg|jpeg|gif|css|js|ico|svg)$/', $uri)) {
