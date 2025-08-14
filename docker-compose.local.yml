@@ -1,0 +1,76 @@
+version: '3.8'
+
+services:
+  # MySQL Database
+  mysql:
+    image: mysql:8.0
+    container_name: jobbit_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: jobbit_password
+      MYSQL_DATABASE: jobbit
+      MYSQL_USER: jobbit_user
+      MYSQL_PASSWORD: jobbit_user_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./setup_database.sql:/docker-entrypoint-initdb.d/01-init.sql
+    command: --default-authentication-plugin=mysql_native_password
+
+  # PHP Backend
+  php:
+    image: php:8.3-cli
+    container_name: jobbit_php
+    restart: unless-stopped
+    working_dir: /var/www
+    volumes:
+      - .:/var/www
+    ports:
+      - "8080:8080"
+    depends_on:
+      - mysql
+    environment:
+      DB_HOST: mysql
+      DB_DATABASE: jobbit
+      DB_USERNAME: jobbit_user
+      DB_PASSWORD: jobbit_user_password
+      JWT_SECRET: your-super-secret-jwt-key-here
+    command: php -S 0.0.0.0:8080 start_php_server.php
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  # Node.js for Frontend Development
+  node:
+    image: node:18-alpine
+    container_name: jobbit_frontend
+    restart: unless-stopped
+    working_dir: /app
+    volumes:
+      - .:/app
+      - node_modules:/app/node_modules
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+    command: sh -c "npm install && npm run dev:frontend"
+    depends_on:
+      - php
+
+  # phpMyAdmin (optional - for database management)
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: jobbit_phpmyadmin
+    restart: unless-stopped
+    environment:
+      PMA_HOST: mysql
+      PMA_USER: root
+      PMA_PASSWORD: jobbit_password
+    ports:
+      - "8081:80"
+    depends_on:
+      - mysql
+
+volumes:
+  mysql_data:
+  node_modules:
