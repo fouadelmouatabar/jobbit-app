@@ -60,7 +60,7 @@ Preferred communication style: Simple, everyday language.
 - MySQL/MariaDB database
 
 ### Development Tools
-- PHP built-in development server
-- MySQL command line tools
-- Static HTML/CSS/JS frontend
-- Comprehensive documentation
+- TypeScript
+- ESLint and Prettier
+- Vite plugins
+- Drizzle Kit
