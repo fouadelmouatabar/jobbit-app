@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jobbit - Job Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50">
+    <div id="app">
+        <!-- Navigation -->
+        <nav class="bg-white shadow-lg">
+            <div class="max-w-7xl mx-auto px-4">
+                <div class="flex justify-between h-16">
+                    <div class="flex items-center">
+                        <h1 class="text-xl font-bold text-primary-600">Jobbit</h1>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <button id="loginBtn" class="text-gray-700 hover:text-primary-600">Login</button>
+                        <button id="registerBtn" class="bg-primary-600 text-white px-4 py-2 rounded-md hover:bg-primary-700">Register</button>
+                        <button id="logoutBtn" class="text-gray-700 hover:text-primary-600 hidden">Logout</button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="max-w-7xl mx-auto py-6 px-4">
+            <!-- Hero Section -->
+            <div id="heroSection" class="text-center py-12">
+                <h2 class="text-4xl font-bold text-gray-900 mb-4">Find Your Dream Job in Morocco</h2>
+                <p class="text-xl text-gray-600 mb-8">Connect with top employers and discover opportunities that match your skills</p>
+                <div class="max-w-md mx-auto">
+                    <div class="flex">
+                        <input type="text" id="searchInput" placeholder="Search jobs..." class="flex-1 px-4 py-2 border border-gray-300 rounded-l-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                        <button id="searchBtn" class="bg-primary-600 text-white px-6 py-2 rounded-r-md hover:bg-primary-700">Search</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Auth Forms -->
+            <div id="authForms" class="hidden">
+                <!-- Login Form -->
+                <div id="loginForm" class="max-w-md mx-auto bg-white p-6 rounded-lg shadow">
+                    <h3 class="text-2xl font-bold mb-4">Login</h3>
+                    <form id="loginFormElement">
+                        <div class="mb-4">
+                            <label class="block text-gray-700 text-sm font-bold mb-2">Email</label>
+                            <input type="email" id="loginEmail" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-gray-700 text-sm font-bold mb-2">Password</label>
+                            <input type="password" id="loginPassword" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                        </div>
+                        <button type="submit" class="w-full bg-primary-600 text-white py-2 rounded-md hover:bg-primary-700">Login</button>
+                    </form>
+                    <p class="mt-4 text-center">
+                        Don't have an account? 
+                        <button id="showRegisterBtn" class="text-primary-600 hover:underline">Register here</button>
+                    </p>
+                </div>
+
+                <!-- Register Form -->
+                <div id="registerForm" class="max-w-md mx-auto bg-white p-6 rounded-lg shadow hidden">
+                    <h3 class="text-2xl font-bold mb-4">Register</h3>
+                    <form id="registerFormElement">
+                        <div class="mb-4">
+                            <label class="block text-gray-700 text-sm font-bold mb-2">First Name</label>
+                            <input type="text" id="registerFirstName" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-gray-700 text-sm font-bold mb-2">Last Name</label>
+                            <input type="text" id="registerLastName" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-gray-700 text-sm font-bold mb-2">Email</label>
+                            <input type="email" id="registerEmail" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-gray-700 text-sm font-bold mb-2">Password</label>
+                            <input type="password" id="registerPassword" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-gray-700 text-sm font-bold mb-2">Role</label>
+                            <select id="registerRole" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                <option value="">Select Role</option>
+                                <option value="job_seeker">Job Seeker</option>
+                                <option value="employer">Employer</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="w-full bg-primary-600 text-white py-2 rounded-md hover:bg-primary-700">Register</button>
+                    </form>
+                    <p class="mt-4 text-center">
+                        Already have an account? 
+                        <button id="showLoginBtn" class="text-primary-600 hover:underline">Login here</button>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Jobs Section -->
+            <div id="jobsSection" class="hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-2xl font-bold">Available Jobs</h3>
+                    <button id="createJobBtn" class="bg-primary-600 text-white px-4 py-2 rounded-md hover:bg-primary-700 hidden">Post Job</button>
+                </div>
+                <div id="jobsList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            </div>
+
+            <!-- User Dashboard -->
+            <div id="userDashboard" class="hidden">
+                <h3 class="text-2xl font-bold mb-6">Dashboard</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="bg-white p-6 rounded-lg shadow">
+                        <h4 class="text-lg font-semibold mb-2">Profile</h4>
+                        <p class="text-gray-600">Manage your profile information</p>
+                        <button id="editProfileBtn" class="mt-4 bg-primary-600 text-white px-4 py-2 rounded-md hover:bg-primary-700">Edit Profile</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // API Base URL
+        const API_BASE = '/api';
+        
+        // Global state
+        let currentUser = null;
+        let authToken = null;
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuthStatus();
+            setupEventListeners();
+            loadJobs();
+        });
+
+        // Check if user is logged in
+        function checkAuthStatus() {
+            authToken = localStorage.getItem('authToken');
+            if (authToken) {
+                fetchCurrentUser();
+            } else {
+                showHeroSection();
+            }
+        }
+
+        // Fetch current user data
+        async function fetchCurrentUser() {
+            try {
+                const response = await fetch(`${API_BASE}/auth/me`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+
+                if (response.ok) {
+                    currentUser = await response.json();
+                    showUserInterface();
+                } else {
+                    localStorage.removeItem('authToken');
+                    authToken = null;
+                    showHeroSection();
+                }
+            } catch (error) {
+                console.error('Error fetching user:', error);
+                showHeroSection();
+            }
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            document.getElementById('loginBtn').addEventListener('click', showLoginForm);
+            document.getElementById('registerBtn').addEventListener('click', showRegisterForm);
+            document.getElementById('logoutBtn').addEventListener('click', logout);
+            document.getElementById('searchBtn').addEventListener('click', searchJobs);
+            document.getElementById('showRegisterBtn').addEventListener('click', showRegisterForm);
+            document.getElementById('showLoginBtn').addEventListener('click', showLoginForm);
+            
+            document.getElementById('loginFormElement').addEventListener('submit', handleLogin);
+            document.getElementById('registerFormElement').addEventListener('submit', handleRegister);
+        }
+
+        // Show different sections
+        function showHeroSection() {
+            document.getElementById('heroSection').classList.remove('hidden');
+            document.getElementById('authForms').classList.add('hidden');
+            document.getElementById('jobsSection').classList.remove('hidden');
+            document.getElementById('userDashboard').classList.add('hidden');
+            
+            document.getElementById('loginBtn').classList.remove('hidden');
+            document.getElementById('registerBtn').classList.remove('hidden');
+            document.getElementById('logoutBtn').classList.add('hidden');
+            document.getElementById('createJobBtn').classList.add('hidden');
+        }
+
+        function showUserInterface() {
+            document.getElementById('heroSection').classList.add('hidden');
+            document.getElementById('authForms').classList.add('hidden');
+            document.getElementById('jobsSection').classList.remove('hidden');
+            document.getElementById('userDashboard').classList.remove('hidden');
+            
+            document.getElementById('loginBtn').classList.add('hidden');
+            document.getElementById('registerBtn').classList.add('hidden');
+            document.getElementById('logoutBtn').classList.remove('hidden');
+            
+            if (currentUser.role === 'employer') {
+                document.getElementById('createJobBtn').classList.remove('hidden');
+            }
+        }
+
+        function showLoginForm() {
+            document.getElementById('heroSection').classList.add('hidden');
+            document.getElementById('authForms').classList.remove('hidden');
+            document.getElementById('loginForm').classList.remove('hidden');
+            document.getElementById('registerForm').classList.add('hidden');
+            document.getElementById('jobsSection').classList.add('hidden');
+            document.getElementById('userDashboard').classList.add('hidden');
+        }
+
+        function showRegisterForm() {
+            document.getElementById('heroSection').classList.add('hidden');
+            document.getElementById('authForms').classList.remove('hidden');
+            document.getElementById('loginForm').classList.add('hidden');
+            document.getElementById('registerForm').classList.remove('hidden');
+            document.getElementById('jobsSection').classList.add('hidden');
+            document.getElementById('userDashboard').classList.add('hidden');
+        }
+
+        // Authentication handlers
+        async function handleLogin(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            try {
+                const response = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    authToken = data.token;
+                    currentUser = data.user;
+                    localStorage.setItem('authToken', authToken);
+                    showUserInterface();
+                    alert('Login successful!');
+                } else {
+                    alert(data.message || 'Login failed');
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                alert('Login failed');
+            }
+        }
+
+        async function handleRegister(e) {
+            e.preventDefault();
+            
+            const formData = {
+                firstName: document.getElementById('registerFirstName').value,
+                lastName: document.getElementById('registerLastName').value,
+                email: document.getElementById('registerEmail').value,
+                password: document.getElementById('registerPassword').value,
+                role: document.getElementById('registerRole').value
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/auth/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    authToken = data.token;
+                    currentUser = data.user;
+                    localStorage.setItem('authToken', authToken);
+                    showUserInterface();
+                    alert('Registration successful!');
+                } else {
+                    alert(data.message || 'Registration failed');
+                }
+            } catch (error) {
+                console.error('Registration error:', error);
+                alert('Registration failed');
+            }
+        }
+
+        function logout() {
+            authToken = null;
+            currentUser = null;
+            localStorage.removeItem('authToken');
+            showHeroSection();
+            alert('Logged out successfully');
+        }
+
+        // Jobs functionality
+        async function loadJobs() {
+            try {
+                const response = await fetch(`${API_BASE}/jobs`);
+                const jobs = await response.json();
+                displayJobs(jobs);
+            } catch (error) {
+                console.error('Error loading jobs:', error);
+            }
+        }
+
+        async function searchJobs() {
+            const searchTerm = document.getElementById('searchInput').value;
+            try {
+                const response = await fetch(`${API_BASE}/jobs?search=${encodeURIComponent(searchTerm)}`);
+                const jobs = await response.json();
+                displayJobs(jobs);
+            } catch (error) {
+                console.error('Error searching jobs:', error);
+            }
+        }
+
+        function displayJobs(jobs) {
+            const jobsList = document.getElementById('jobsList');
+            jobsList.innerHTML = '';
+
+            if (jobs.length === 0) {
+                jobsList.innerHTML = '<p class="text-gray-500 text-center col-span-full">No jobs found</p>';
+                return;
+            }
+
+            jobs.forEach(job => {
+                const jobCard = document.createElement('div');
+                jobCard.className = 'bg-white p-6 rounded-lg shadow hover:shadow-md transition-shadow';
+                jobCard.innerHTML = `
+                    <h4 class="text-lg font-semibold mb-2">${job.title}</h4>
+                    <p class="text-gray-600 mb-2">${job.company}</p>
+                    <p class="text-gray-500 text-sm mb-2">${job.location} • ${job.type}</p>
+                    <p class="text-gray-700 mb-4">${job.description.substring(0, 150)}...</p>
+                    ${job.averageSalary ? `<p class="text-green-600 font-semibold mb-4">$${job.averageSalary.toLocaleString()}/year</p>` : ''}
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs text-gray-500">${new Date(job.createdAt).toLocaleDateString()}</span>
+                        ${currentUser && currentUser.role === 'job_seeker' ? 
+                            `<button onclick="applyToJob(${job.id})" class="bg-primary-600 text-white px-4 py-2 rounded-md hover:bg-primary-700 text-sm">Apply</button>` : 
+                            ''
+                        }
+                    </div>
+                `;
+                jobsList.appendChild(jobCard);
+            });
+        }
+
+        // Apply to job function
+        async function applyToJob(jobId) {
+            if (!authToken) {
+                alert('Please login to apply for jobs');
+                showLoginForm();
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/applications`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({
+                        jobId: jobId,
+                        firstName: currentUser.firstName,
+                        lastName: currentUser.lastName,
+                        email: currentUser.email,
+                        phone: currentUser.phone || '',
+                        coverLetter: 'I am interested in this position.'
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    alert('Application submitted successfully!');
+                } else {
+                    alert(data.message || 'Application failed');
+                }
+            } catch (error) {
+                console.error('Application error:', error);
+                alert('Application failed');
+            }
+        }
+    </script>
+</body>
+</html>

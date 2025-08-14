@@ -2,7 +2,7 @@
 
 ## Overview
 
-This chapter provides a comprehensive technical overview of the Jobbit job marketplace platform implementation, covering database design, backend architecture, frontend development, authentication system, and deployment strategies. The platform was built using modern web technologies to create a scalable, secure, and user-friendly job portal for the Moroccan market.
+This chapter provides a comprehensive technical overview of the Jobbit job marketplace platform implementation, covering database design, backend architecture, frontend development, authentication system, and deployment strategies. The platform was transformed from Node.js/PostgreSQL to PHP/MySQL architecture to demonstrate modern web application migration while maintaining all functionality and creating a scalable, secure, and user-friendly job portal for the Moroccan market.
 
 ## Technology Stack
 
@@ -45,54 +45,54 @@ This chapter provides a comprehensive technical overview of the Jobbit job marke
 
 ### Backend Technologies
 
-#### Node.js with Express.js
-- **Runtime**: Node.js for server-side JavaScript execution
-- **Framework**: Express.js for building RESTful APIs
-- **Architecture**: Event-driven, non-blocking I/O for high performance
-- **Features**: Middleware support, routing, request/response handling
+#### PHP with Custom Router
+- **Runtime**: PHP 8.3+ for server-side execution
+- **Framework**: Custom lightweight router for RESTful API handling
+- **Architecture**: Modular route-based architecture with clean separation of concerns
+- **Features**: Middleware support, dynamic routing, efficient request/response handling
 
-#### TypeScript with ES Modules
-- **Language**: TypeScript for static typing and enhanced code quality
-- **Module System**: ES modules for better tree-shaking and modern tooling
-- **Benefits**: Reduced runtime errors, improved maintainability, better IDE support
+#### Pure PHP Implementation
+- **Language**: PHP 8.3+ with modern object-oriented programming
+- **Module System**: PSR-4 autoloading with organized namespace structure
+- **Benefits**: Wide hosting support, mature ecosystem, excellent performance for web applications
 
 #### Authentication & Security
-- **JWT**: JSON Web Tokens for stateless authentication
-- **bcrypt**: Password hashing with salt for security
-- **Middleware**: Custom authentication and authorization middleware
-- **Session Management**: Secure token-based session handling
+- **JWT**: JSON Web Tokens for stateless authentication using Firebase JWT library
+- **Password Hashing**: PHP's native password_hash() and password_verify() functions
+- **Middleware**: Custom authentication and authorization middleware system
+- **Session Management**: Secure JWT token-based session handling with expiration
 
 #### Database Layer
-- **Database**: PostgreSQL for robust relational data storage
-- **ORM**: Drizzle ORM for type-safe database operations
-- **Features**: Schema inference, migrations, query building
-- **Benefits**: ACID compliance, complex queries, data integrity
+- **Database**: MySQL/MariaDB for robust relational data storage
+- **Data Access**: Native PDO with prepared statements for security
+- **Features**: Full-text search, JSON columns, optimized indexing
+- **Benefits**: ACID compliance, excellent performance, widespread hosting support
 
 ### Database Technologies
 
-#### PostgreSQL
+#### MySQL/MariaDB
 - **Type**: Relational database management system
-- **Features**: ACID compliance, complex queries, JSON support, indexing
-- **Performance**: Optimized for read/write operations with proper indexing
-- **Scalability**: Supports connection pooling and read replicas
+- **Features**: ACID compliance, full-text search, JSON support, optimized indexing
+- **Performance**: Excellent performance for web applications with proper query optimization
+- **Scalability**: Supports master-slave replication, clustering, and connection pooling
 
-#### Drizzle ORM
-- **Purpose**: TypeScript-first ORM for PostgreSQL
-- **Features**: Type-safe queries, schema inference, automatic migrations
-- **Benefits**: Better developer experience, compile-time error checking
-- **Integration**: Seamless integration with TypeScript backend
+#### Native PDO Access
+- **Purpose**: Direct database access with prepared statements
+- **Features**: Cross-database compatibility, secure parameterized queries, transaction support
+- **Benefits**: Maximum performance, fine-grained control, built-in security
+- **Integration**: Native PHP extension with excellent MySQL optimization
 
 ### Development Tools
 
-#### tsx Runner
-- **Purpose**: Zero-config TypeScript execution for development
-- **Benefits**: No compilation step required, faster development cycle
-- **Usage**: Running backend services during development
+#### PHP Built-in Server
+- **Purpose**: Development server for rapid prototyping and testing
+- **Benefits**: No additional server configuration required, instant startup
+- **Usage**: Running PHP API during development with built-in routing
 
-#### Drizzle Kit
-- **Role**: Database schema management and migrations
-- **Features**: Automatic migration generation, schema snapshots
-- **Benefits**: Database version control, consistent deployments
+#### Composer Package Manager
+- **Role**: Dependency management and autoloading
+- **Features**: PSR-4 autoloading, version management, package installation
+- **Benefits**: Industry-standard PHP dependency management, optimized autoloading
 
 #### Code Quality Tools
 - **ESLint**: Static code analysis and error detection
@@ -112,116 +112,150 @@ This chapter provides a comprehensive technical overview of the Jobbit job marke
 - **Assets**: Static file serving through Express.js
 
 #### Deployment Strategy
-- **Platform**: Designed for deployment on Replit and similar platforms
-- **Database**: PostgreSQL database with persistent storage
-- **Scaling**: Horizontal scaling support with stateless architecture
+- **Platform**: Compatible with shared hosting, VPS, and cloud platforms
+- **Database**: MySQL database with persistent storage and replication support
+- **Scaling**: Horizontal scaling support with stateless JWT authentication
+- **Hosting**: Works with Apache, Nginx, and PHP built-in server
 
 ## Technical Architecture
 
 ### System Architecture Overview
 
-Jobbit follows a modern full-stack architecture with clear separation of concerns:
+Jobbit follows a modern full-stack architecture with clear separation of concerns, successfully transformed from Node.js/PostgreSQL to PHP/MySQL:
 
-- **Frontend**: React.js with TypeScript for type safety and component-based UI
-- **Backend**: Node.js with Express.js for RESTful API services  
-- **Database**: PostgreSQL with Drizzle ORM for type-safe relational data storage
-- **Authentication**: JWT-based authentication with bcrypt password hashing
-- **Styling**: Tailwind CSS with shadcn/ui component library
-- **Build Tools**: Vite for fast development and optimized production builds
+- **Frontend**: React.js with TypeScript for type safety and component-based UI (unchanged)
+- **Backend**: PHP 8.3+ with custom router for RESTful API services  
+- **Database**: MySQL with native PDO for efficient relational data storage
+- **Authentication**: JWT-based authentication with PHP's native password hashing
+- **Styling**: Tailwind CSS with shadcn/ui component library (unchanged)
+- **Build Tools**: Vite for frontend, PHP built-in server for API development
 
 ### Database Design and Implementation
 
 #### Database Schema Architecture
 
-The application uses PostgreSQL with Drizzle ORM, leveraging robust relational data storage for the core business entities:
+The application uses MySQL with native PDO, leveraging robust relational data storage optimized for job marketplace operations:
 
 **Users Table**
-```typescript
-export const users = pgTable('users', {
-  id: serial('id').primaryKey(),
-  email: varchar('email', { length: 255 }).unique().notNull(),
-  password: varchar('password', { length: 255 }).notNull(),
-  firstName: varchar('first_name', { length: 100 }).notNull(),
-  lastName: varchar('last_name', { length: 100 }).notNull(),
-  role: varchar('role', { length: 20 }).notNull(), // 'job_seeker' or 'employer'
-  phone: varchar('phone', { length: 20 }),
-  location: varchar('location', { length: 100 }),
-  bio: text('bio'),
-  skills: text('skills').array(), // Array of job seeker skills
-  experience: text('experience'),
-  company: varchar('company', { length: 255 }), // For employers
-  companyDescription: text('company_description'),
-  avatar: text('avatar'), // Base64 encoded profile image
-  createdAt: timestamp('created_at').defaultNow(),
-  updatedAt: timestamp('updated_at').defaultNow()
-});
+```sql
+CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    first_name VARCHAR(100) NOT NULL,
+    last_name VARCHAR(100) NOT NULL,
+    role ENUM('job_seeker', 'employer') NOT NULL,
+    phone VARCHAR(20),
+    location VARCHAR(100),
+    bio TEXT,
+    skills JSON, -- JSON array of job seeker skills
+    experience TEXT,
+    company VARCHAR(255), -- For employers
+    company_description TEXT,
+    avatar LONGTEXT, -- Base64 encoded profile image
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_email (email),
+    INDEX idx_role (role)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 ```
 
 **Jobs Table**
-```typescript
-export const jobs = pgTable('jobs', {
-  id: serial('id').primaryKey(),
-  title: varchar('title', { length: 255 }).notNull(),
-  description: text('description').notNull(),
-  requirements: text('requirements'),
-  benefits: text('benefits'),
-  company: varchar('company', { length: 255 }).notNull(),
-  location: varchar('location', { length: 100 }).notNull(),
-  category: varchar('category', { length: 100 }).notNull(),
-  type: varchar('type', { length: 50 }).notNull(), // 'full-time', 'part-time', 'contract'
-  workArrangement: varchar('work_arrangement', { length: 20 }).default('on-site'), // 'remote', 'hybrid', 'on-site'
-  averageSalary: integer('average_salary'),
-  skills: text('skills').array(), // Array of required skills
-  employerId: integer('employer_id').references(() => users.id).notNull(),
-  isActive: boolean('is_active').default(true),
-  createdAt: timestamp('created_at').defaultNow(),
-  updatedAt: timestamp('updated_at').defaultNow()
-});
+```sql
+CREATE TABLE jobs (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(255) NOT NULL,
+    description TEXT NOT NULL,
+    requirements TEXT,
+    benefits TEXT,
+    company VARCHAR(255) NOT NULL,
+    location VARCHAR(100) NOT NULL,
+    category VARCHAR(100) NOT NULL,
+    type VARCHAR(50) NOT NULL, -- 'full-time', 'part-time', 'contract'
+    work_arrangement VARCHAR(20) DEFAULT 'on-site', -- 'remote', 'hybrid', 'on-site'
+    average_salary INT,
+    skills JSON, -- JSON array of required skills
+    employer_id INT NOT NULL,
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (employer_id) REFERENCES users(id) ON DELETE CASCADE,
+    INDEX idx_employer (employer_id),
+    INDEX idx_active (is_active),
+    INDEX idx_location (location),
+    INDEX idx_category (category),
+    INDEX idx_created (created_at),
+    FULLTEXT(title, description)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 ```
 
 **Applications Table**
-```typescript
-export const applications = pgTable('applications', {
-  id: serial('id').primaryKey(),
-  jobId: integer('job_id').references(() => jobs.id).notNull(),
-  userId: integer('user_id').references(() => users.id).notNull(),
-  firstName: varchar('first_name', { length: 100 }).notNull(),
-  lastName: varchar('last_name', { length: 100 }).notNull(),
-  email: varchar('email', { length: 255 }).notNull(),
-  phone: varchar('phone', { length: 20 }).notNull(),
-  coverLetter: text('cover_letter'),
-  cvUrl: { type: String },
-  status: { type: String, default: 'pending', enum: ['pending', 'accepted', 'rejected'] },
-  createdAt: { type: Date, default: Date.now }
-});
+```sql
+CREATE TABLE applications (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    job_id INT NOT NULL,
+    user_id INT NOT NULL,
+    first_name VARCHAR(100) NOT NULL,
+    last_name VARCHAR(100) NOT NULL,
+    email VARCHAR(255) NOT NULL,
+    phone VARCHAR(20) NOT NULL,
+    cover_letter TEXT,
+    cv_url TEXT,
+    status ENUM('pending', 'accepted', 'rejected') DEFAULT 'pending',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (job_id) REFERENCES jobs(id) ON DELETE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    UNIQUE KEY unique_application (job_id, user_id),
+    INDEX idx_job (job_id),
+    INDEX idx_user (user_id),
+    INDEX idx_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 ```
 
-**Additional Collections**
-- **bookmarks**: User job bookmarks with ObjectId references
+**Additional Tables**
+- **bookmarks**: User job bookmarks with proper foreign key relationships
 - **conversations**: Messaging system conversations between users
-- **messages**: Individual messages with file attachment support
+- **messages**: Individual messages with file attachment support and read status
 
 #### Database Connection and Management
 
-The application uses MongoDB with Mongoose for flexible document-based data management:
+The application uses MySQL with native PDO for secure, efficient database operations:
 
-```typescript
-// Database connection configuration
-import mongoose from 'mongoose';
-
-const connectDB = async () => {
-  try {
-    const conn = await mongoose.connect(process.env.MONGODB_URI!, {
-      useNewUrlParser: true,
-      useUnifiedTopology: true,
-    });
+```php
+<?php
+class Database {
+    private static $instance = null;
+    private $connection;
     
-    console.log(`MongoDB connected: ${conn.connection.host}`);
-  } catch (error) {
-    console.error('Database connection error:', error);
-    process.exit(1);
-  }
-};
+    private function __construct() {
+        try {
+            $this->connection = new PDO(
+                "mysql:host={$this->host};dbname={$this->database};charset=utf8mb4",
+                $this->username,
+                $this->password,
+                [
+                    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                    PDO::ATTR_EMULATE_PREPARES => false
+                ]
+            );
+        } catch (PDOException $e) {
+            throw new Exception("Database connection failed: " . $e->getMessage());
+        }
+    }
+    
+    public static function getInstance() {
+        if (self::$instance === null) {
+            self::$instance = new Database();
+        }
+        return self::$instance;
+    }
+    
+    public function getConnection() {
+        return $this->connection;
+    }
+}
 ```
 
 Database management features:

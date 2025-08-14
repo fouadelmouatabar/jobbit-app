@@ -1,7 +1,7 @@
-# Jobbit - Moroccan Job Portal
+# Jobbit - Moroccan Job Portal (PHP/MySQL Implementation)
 
 ## Overview
-Jobbit is a full-stack web application designed to connect job seekers with employers in Morocco. It provides a comprehensive platform for job posting, searching, and application management with role-based access control. The project aims to streamline the job search and hiring process within the Moroccan market, offering a robust and user-friendly experience for both job seekers and employers.
+Jobbit is a full-stack web application designed to connect job seekers with employers in Morocco. Originally built with Node.js/PostgreSQL, the application has been completely transformed to PHP/MySQL architecture while maintaining all functionality. It provides a comprehensive platform for job posting, searching, and application management with role-based access control. The project demonstrates modern web application migration and aims to streamline the job search and hiring process within the Moroccan market.
 
 ## User Preferences
 Preferred communication style: Simple, everyday language.
@@ -18,13 +18,13 @@ Preferred communication style: Simple, everyday language.
 - **Build Tool**: Vite
 
 ### Backend
-- **Runtime**: Node.js with Express.js
-- **Language**: TypeScript with ES modules
-- **Authentication**: JWT-based authentication with bcrypt
+- **Runtime**: PHP 8.3+ with custom router
+- **Language**: Pure PHP with object-oriented programming
+- **Authentication**: JWT-based authentication with password_hash()
 - **API Design**: RESTful API with role-based access control
-- **ORM**: Drizzle ORM
-- **Database**: PostgreSQL
-- **Schema Management**: Drizzle Kit
+- **Database Access**: Native PDO with prepared statements
+- **Database**: MySQL/MariaDB
+- **Schema Management**: Direct SQL with optimized indexing
 
 ### Key Features
 - **Authentication System**: JWT token-based authentication, role-based authorization (job_seeker, employer), password hashing with bcrypt, protected routes.
@@ -37,9 +37,10 @@ Preferred communication style: Simple, everyday language.
 - **UI/UX**: Responsive design, dark/light theme support, toast notifications, loading states, error handling, Moroccan cultural design elements, standardized blue primary color (hsl(213, 79%, 57%)).
 
 ### Core Decisions
-- **Data Flow**: User registration/login, job search, job application, employer dashboard for job and application management, real-time updates via TanStack Query.
-- **Deployment Strategy**: Designed for platforms like Replit, Vercel, or Railway with environment-based configuration, Vite for frontend build, and esbuild for backend bundling.
-- **Codebase Organization**: Reusable components, utility functions for database operations, streamlined storage layer with centralized query helpers, and enhanced type safety.
+- **Data Flow**: User registration/login, job search, job application, employer dashboard for job and application management, real-time updates via TanStack Query (frontend unchanged).
+- **Deployment Strategy**: Compatible with shared hosting, VPS, and cloud platforms, supports Apache/Nginx, PHP built-in server for development.
+- **Codebase Organization**: Modular PHP architecture, secure PDO database operations, optimized MySQL queries with proper indexing, and comprehensive error handling.
+- **Migration Strategy**: Complete transformation from Node.js/PostgreSQL to PHP/MySQL while preserving all functionality and API contracts.
 
 ## External Dependencies
 
@@ -52,11 +53,11 @@ Preferred communication style: Simple, everyday language.
 - date-fns, lucide-react icons
 
 ### Backend
-- express, cors, helmet
-- jsonwebtoken, bcryptjs
-- drizzle-orm, @neondatabase/serverless
-- tsx, nodemon (equivalent)
-- connect-pg-simple
+- PHP 8.3+ with built-in libraries
+- Firebase JWT for token handling
+- Native PDO for database access
+- Custom autoloader (PSR-4 compatible)
+- MySQL/MariaDB database
 
 ### Development Tools
 - TypeScript
