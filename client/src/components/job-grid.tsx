@@ -12,6 +12,7 @@ interface JobGridProps {
   onBookmark?: (jobId: number) => void;
   showBookmark?: boolean;
   emptyStateMessage?: string;
+  showEmptyAction?: boolean;
 }
 
 export function JobGrid({ 
@@ -21,7 +22,8 @@ export function JobGrid({
   bookmarkedJobIds = [], 
   onBookmark,
   showBookmark = true,
-  emptyStateMessage = "No jobs available at the moment."
+  emptyStateMessage = "No jobs available at the moment.",
+  showEmptyAction = true
 }: JobGridProps) {
   if (isLoading) {
     return (
@@ -37,8 +39,8 @@ export function JobGrid({
         icon={Building}
         title="No jobs found"
         description={emptyStateMessage}
-        actionText="Browse All Jobs"
-        actionHref="/jobs"
+        actionText={showEmptyAction ? "Browse All Jobs" : undefined}
+        actionHref={showEmptyAction ? "/jobs" : undefined}
       />
     );
   }

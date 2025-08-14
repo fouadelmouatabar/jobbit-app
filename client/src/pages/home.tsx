@@ -190,15 +190,18 @@ export default function Home() {
             userApplications={userApplications}
             showBookmark={false}
             emptyStateMessage="No jobs available at the moment."
+            showEmptyAction={false}
           />
 
-          <div className="text-center mt-8 sm:mt-12">
-            <Link href="/jobs">
-              <Button className="bg-moroccan-red text-white px-6 sm:px-8 py-3 rounded-lg font-semibold hover:bg-red-700 transition-colors">
-                View All Jobs
-              </Button>
-            </Link>
-          </div>
+          {featuredJobs.length > 0 && (
+            <div className="text-center mt-8 sm:mt-12">
+              <Link href="/jobs">
+                <Button className="bg-moroccan-red text-white px-6 sm:px-8 py-3 rounded-lg font-semibold hover:bg-red-700 transition-colors">
+                  View All Jobs
+                </Button>
+              </Link>
+            </div>
+          )}
         </div>
       </section>
 
