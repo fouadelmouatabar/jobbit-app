@@ -1,290 +1,221 @@
-# Jobbit - Moroccan Job Portal
+# 🇲🇦 Jobbit - Moroccan Job Portal (PHP/MySQL)
 
-A modern, full-stack job board platform specifically designed for the Moroccan job market. Jobbit connects job seekers with employers through an intuitive interface, featuring role-based dashboards, real-time messaging, and comprehensive job management tools.
+A comprehensive job marketplace platform built with PHP and MySQL, designed specifically for the Moroccan job market.
+
+## 📋 Project Overview
+
+Jobbit is a full-stack web application that connects job seekers with employers in Morocco. This implementation uses PHP 8.3+ with MySQL for optimal performance and wide hosting compatibility.
+
+## 🛠 Technology Stack
+
+- **Backend**: PHP 8.3+ with custom routing
+- **Database**: MySQL/MariaDB with optimized schema
+- **Authentication**: JWT-based with secure password hashing
+- **Frontend**: Static HTML with Tailwind CSS
+- **API**: RESTful architecture with comprehensive endpoints
 
 ## 🚀 Features
 
 ### For Job Seekers
-- **Job Search & Filtering**: Advanced search with location, category, and salary filters
-- **Application Management**: Track application status and history
-- **Bookmark System**: Save interesting job postings for later
-- **Profile Management**: Upload CV, manage personal information
-- **Direct Messaging**: Communicate with employers
-- **Company Profiles**: Research potential employers
+- User registration and profile management
+- Advanced job search and filtering
+- Job application system with status tracking
+- Bookmark favorite jobs
+- In-app messaging with employers
+- CV/cover letter management
 
 ### For Employers
-- **Job Posting**: Create and manage job listings
-- **Application Review**: Review candidates with CV downloads
-- **Applicant Communication**: Direct messaging with job seekers
-- **Dashboard Analytics**: Track job performance and applications
-- **Company Profile**: Showcase company information and culture
+- Company profile creation
+- Job posting and management
+- Application review and response
+- Candidate communication
+- Dashboard for job analytics
 
-### General Features
-- **Role-based Authentication**: Separate interfaces for job seekers and employers
-- **Real-time Messaging**: File attachments and instant communication
-- **Responsive Design**: Mobile-friendly interface
-- **Moroccan Localization**: Tailored for Moroccan cities and culture
-- **Dark/Light Theme**: User preference-based theming
+### System Features
+- Secure JWT authentication
+- Role-based access control
+- File upload support
+- Real-time messaging
+- Responsive design
+- MySQL full-text search
 
-## 🛠 Tech Stack
+## 📁 Project Structure
 
-### Frontend
-- **React 18** with TypeScript
-- **Wouter** for client-side routing
-- **TanStack Query** for server state management
-- **shadcn/ui** component library
-- **Tailwind CSS** for styling
-- **React Hook Form** with Zod validation
-- **Vite** for build tooling
+```
+├── api/                    # PHP Backend API
+│   ├── index.php          # Main router
+│   ├── config/            # Database configuration
+│   ├── middleware/        # Authentication middleware
+│   ├── routes/            # API endpoints
+│   └── vendor/            # Dependencies
+├── client/                # Frontend files
+├── setup_database.sql     # Database schema
+├── start_php_server.php   # Development server
+└── run_php_demo.sh        # Setup script
+```
 
-### Backend
-- **Node.js** with Express.js
-- **TypeScript** with ES modules
-- **JWT Authentication** with bcrypt
-- **PostgreSQL** database
-- **Drizzle ORM** for type-safe database operations
-- **RESTful API** design
-
-### Development Tools
-- **tsx** for TypeScript execution
-- **Drizzle Kit** for database migrations
-- **ESLint** and **Prettier** for code quality
-
-## 📦 Installation
+## 🏗 Installation & Setup
 
 ### Prerequisites
-- Node.js 18+ 
-- PostgreSQL database
-- npm or yarn package manager
+- PHP 8.3 or higher
+- MySQL 5.7+ or MariaDB
+- Web server (Apache/Nginx) or PHP built-in server
 
-### Setup Instructions
-
-1. **Clone the repository**
-   ```bash
-   git clone <repository-url>
-   cd jobbit
-   ```
-
-2. **Install dependencies**
-   ```bash
-   npm install
-   ```
-
-3. **Set up environment variables**
-   Create a `.env` file in the root directory:
-   ```env
-   DATABASE_URL=postgresql://username:password@localhost:5432/jobbit
-   JWT_SECRET=your-jwt-secret-key
-   ```
-
-4. **Set up the database**
-   ```bash
-   npm run db:push
-   ```
-
-5. **Start the development server**
-   ```bash
-   npm run dev
-   ```
-
-   The application will be available at `http://localhost:5000`
-
-## 🏗 Project Structure
-
-```
-jobbit/
-├── client/                 # Frontend React application
-│   ├── src/
-│   │   ├── components/     # Reusable UI components
-│   │   ├── pages/          # Route components
-│   │   ├── lib/            # Utilities and constants
-│   │   └── hooks/          # Custom React hooks
-├── server/                 # Backend Express server
-│   ├── db.ts              # Database connection
-│   ├── routes.ts          # API routes
-│   ├── storage.ts         # Data access layer
-│   └── index.ts           # Server entry point
-├── shared/                 # Shared types and schemas
-│   └── schema.ts          # Database schema and types
-└── package.json           # Dependencies and scripts
+### Database Setup
+1. Create MySQL database:
+```sql
+CREATE DATABASE jobbit CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
-## 🗄 Database Schema
+2. Import schema and sample data:
+```bash
+mysql -u root -p jobbit < setup_database.sql
+```
 
-### Users Table
-- **id**: Primary key
-- **email**: User email (unique)
-- **password**: Hashed password
-- **role**: 'job_seeker' or 'employer'
-- **firstName**, **lastName**: Personal information
-- **phone**, **location**: Contact details
-- **avatar**: Profile picture (base64)
-- **company**: Employer-specific field
-- **bio**: User description
+### Configuration
+1. Configure database credentials in `api/config/database.php`:
+```php
+private $host = 'localhost';
+private $database = 'jobbit';
+private $username = 'your_username';
+private $password = 'your_password';
+```
 
-### Jobs Table
-- **id**: Primary key
-- **title**: Job title
-- **description**: Job description
-- **location**: Job location
-- **type**: Employment type (full-time, part-time, etc.)
-- **category**: Job category
-- **workArrangement**: Remote/hybrid/on-site
-- **averageSalary**: Salary information
-- **skills**: Required skills array
-- **employerId**: Foreign key to users table
-- **isActive**: Job status
+### Running the Application
 
-### Applications Table
-- **id**: Primary key
-- **jobId**: Foreign key to jobs
-- **userId**: Foreign key to users (job seeker)
-- **status**: Application status
-- **firstName**, **lastName**: Applicant information
-- **email**, **phone**: Contact details
-- **coverLetter**: Application cover letter
-- **cvUrl**: CV file (base64)
+#### Development Server
+```bash
+php -S 0.0.0.0:8080 start_php_server.php
+```
 
-### Additional Tables
-- **bookmarks**: Saved jobs
-- **conversations**: Chat conversations
-- **messages**: Individual chat messages
+#### Production Deployment
+- Upload files to web server document root
+- Configure virtual host to point to project directory
+- Ensure proper file permissions
 
 ## 🔧 API Endpoints
 
 ### Authentication
-- `POST /api/auth/login` - User login
 - `POST /api/auth/register` - User registration
+- `POST /api/auth/login` - User login
 - `GET /api/auth/me` - Get current user
 
 ### Jobs
-- `GET /api/jobs` - List jobs with filters
+- `GET /api/jobs` - List jobs with filtering
 - `POST /api/jobs` - Create job (employers only)
-- `PUT /api/jobs/:id` - Update job
-- `DELETE /api/jobs/:id` - Delete job
-- `GET /api/jobs/:id` - Get job details
+- `PUT /api/jobs/{id}` - Update job
+- `DELETE /api/jobs/{id}` - Delete job
 
 ### Applications
 - `POST /api/applications` - Submit application
-- `GET /api/applications/user` - Get user's applications
-- `GET /api/applications/job/:jobId` - Get job applications (employers)
-- `PUT /api/applications/:id` - Update application status
+- `GET /api/applications/user` - User's applications
+- `GET /api/applications/job/{id}` - Job applications
+- `PUT /api/applications/{id}` - Update application status
 
-### Messaging
-- `GET /api/conversations` - Get user conversations
-- `POST /api/conversations` - Create conversation
-- `GET /api/conversations/:id/messages` - Get messages
-- `POST /api/conversations/:id/messages` - Send message
+### Additional Endpoints
+- User profiles, messaging, bookmarks, file uploads
 
-### Bookmarks
-- `GET /api/bookmarks` - Get user bookmarks
-- `POST /api/bookmarks` - Add bookmark
-- `DELETE /api/bookmarks` - Remove bookmark
+## 🔐 Security Features
 
-## 🎨 UI Components
+- JWT token authentication with expiration
+- PHP's native password hashing
+- SQL injection prevention via prepared statements
+- Input validation and sanitization
+- CORS handling for API access
+- Role-based authorization
 
-The project uses shadcn/ui components for consistent design:
+## 📊 Database Schema
 
-### Custom Components
-- **JobCard**: Job listing display
-- **JobGrid**: Job listings container
-- **JobFilters**: Search and filter interface
-- **ApplicationCard**: Application display
-- **Navigation**: Header navigation
-- **AuthProvider**: Authentication context
-- **LoadingSkeleton**: Loading states
-- **EmptyState**: Empty state displays
+The MySQL database includes optimized tables for:
+- Users (job seekers and employers)
+- Jobs with full-text search capability
+- Applications with status tracking
+- Messaging system (conversations and messages)
+- Bookmarks for saved jobs
 
-### Form Components
-- **FormWrapper**: Consistent form styling
-- **ActionButton**: Action buttons with loading states
-- **JobSeekerProfileModal**: Profile viewing modal
+Key optimizations:
+- Proper indexing for common queries
+- Foreign key constraints for data integrity
+- JSON columns for flexible data storage
+- UTF8MB4 encoding for emoji support
 
-## 🔒 Authentication & Authorization
+## 🎯 Sample Data
 
-### JWT Authentication
-- Secure token-based authentication
-- Role-based access control
-- Protected routes and API endpoints
+The database comes pre-populated with:
+- Sample employers and job seekers
+- Job postings across various categories
+- Application workflow examples
+- Realistic Moroccan market data
 
-### User Roles
-- **Job Seekers**: Apply for jobs, message employers, manage applications
-- **Employers**: Post jobs, review applications, message candidates
+## 📚 Documentation
 
-## 🎯 Development Guidelines
+- `PROJECT_IMPLEMENTATION.md` - Technical implementation details
+- `TRANSFORMATION_SUMMARY.md` - Migration documentation
+- `PHP_DEMO_STATUS.md` - Project completion status
+- `API.md` - Detailed API documentation
 
-### Code Style
-- TypeScript for type safety
-- ESLint configuration for consistent code style
-- Prettier for code formatting
-- Tailwind CSS for styling
+## 🧪 Testing
 
-### Database Operations
-- Use Drizzle ORM for all database operations
-- Run migrations with `npm run db:push`
-- Never write raw SQL migrations
-
-### API Development
-- RESTful API design
-- Consistent error handling
-- Input validation with Zod schemas
-- Proper HTTP status codes
-
-## 📱 Responsive Design
-
-The application is fully responsive and optimized for:
-- **Desktop**: Full-featured interface
-- **Tablet**: Adapted layouts
-- **Mobile**: Touch-friendly navigation with hamburger menu
-
-## 🌍 Moroccan Localization
-
-### Localized Features
-- Moroccan cities in location dropdowns
-- MAD currency formatting
-- Arabic cultural considerations
-- Local job market focus
-
-### Supported Cities
-Casablanca, Rabat, Fez, Marrakech, Agadir, Tangier, Meknes, Oujda, and more.
-
-## 🚀 Deployment
-
-### Production Build
+### API Testing Examples
 ```bash
-npm run build
+# User login
+curl -X POST http://localhost:8080/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"employer@example.com","password":"password"}'
+
+# List jobs
+curl -X GET "http://localhost:8080/api/jobs?category=Technology"
+
+# Submit application
+curl -X POST http://localhost:8080/api/applications \
+  -H "Authorization: Bearer [token]" \
+  -H "Content-Type: application/json" \
+  -d '{"job_id":1,"cover_letter":"I am interested in this position"}'
 ```
 
-### Database Migration
-```bash
-npm run db:push
-```
+## 🚀 Deployment Options
 
-### Environment Variables
-Set the following in production:
-- `DATABASE_URL`: PostgreSQL connection string
-- `JWT_SECRET`: Secure JWT signing key
-- `NODE_ENV=production`
+### Shared Hosting
+- Compatible with most PHP hosting providers
+- No special requirements beyond PHP/MySQL
+- Upload files via FTP/cPanel
+
+### VPS/Cloud
+- Ubuntu/CentOS with LAMP stack
+- Docker containers supported
+- Automatic scaling configurations
+
+### Local Development
+- XAMPP/WAMP/MAMP stacks
+- PHP built-in server for testing
+- Easy configuration changes
+
+## 🏆 Academic Project Features
+
+This implementation demonstrates:
+- Modern web development practices
+- Secure authentication and authorization
+- Database design and optimization
+- API development and documentation
+- Technology migration strategies
+- Comprehensive project documentation
+
+## 📈 Performance Considerations
+
+- Optimized MySQL queries with proper indexing
+- Lightweight PHP implementation
+- Efficient JSON serialization
+- Connection pooling support
+- Caching headers for static assets
 
 ## 🤝 Contributing
 
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Test thoroughly
-5. Submit a pull request
+This project serves as a demonstration of PHP/MySQL web development. For academic use, refer to the comprehensive documentation provided.
 
 ## 📄 License
 
-This project is licensed under the MIT License - see the LICENSE file for details.
-
-## 🆘 Support
-
-For support and questions:
-- Check the documentation
-- Review the codebase comments
-- Create an issue for bugs or feature requests
+MIT License - See project documentation for details.
 
 ---
 
-**Built with ❤️ for the Moroccan job market**
+**Jobbit** - Connecting talent with opportunity across Morocco 🇲🇦

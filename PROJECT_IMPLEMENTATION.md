@@ -107,9 +107,9 @@ This chapter provides a comprehensive technical overview of the Jobbit job marke
 - **Flexibility**: Easy configuration changes without code modification
 
 #### Build Process
-- **Frontend**: Vite build process for optimized static assets
-- **Backend**: TypeScript compilation and bundling
-- **Assets**: Static file serving through Express.js
+- **Frontend**: Static HTML/CSS/JS files served directly by PHP
+- **Backend**: PHP files with no compilation required
+- **Assets**: Static file serving through web server (Apache/Nginx) or PHP built-in server
 
 #### Deployment Strategy
 - **Platform**: Compatible with shared hosting, VPS, and cloud platforms
