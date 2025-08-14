@@ -94,46 +94,115 @@ move "%LOCAL_PATH%\api\config\database.php.new" "%LOCAL_PATH%\api\config\databas
 
 echo Database configuration updated!
 
-REM Create test backend file
-echo Creating backend test file...
+REM Add missing password functions to auth middleware
+echo Adding missing functions to auth middleware...
+(
+echo.
+echo // Add missing functions if not exist
+echo if ^(!function_exists^('hashPassword'^)^) {
+echo     function hashPassword^($password^) {
+echo         return password_hash^($password, PASSWORD_DEFAULT^);
+echo     }
+echo }
+echo.
+echo if ^(!function_exists^('verifyPassword'^)^) {
+echo     function verifyPassword^($password, $hash^) {
+echo         return password_verify^($password, $hash^);
+echo     }
+echo }
+) >> "%LOCAL_PATH%\api\middleware\auth.php"
+
+echo Password functions added!
+
+REM Create signup debug script
+echo Creating signup debug script...
 (
 echo ^<?php
-echo // Test script to check backend connectivity
-echo header^('Content-Type: application/json'^);
+echo // Debug signup functionality
+echo error_reporting^(E_ALL^);
+echo ini_set^('display_errors', 1^);
+echo header^('Content-Type: text/html'^);
 echo header^('Access-Control-Allow-Origin: *'^);
-echo header^('Access-Control-Allow-Methods: GET, POST, OPTIONS'^);
-echo header^('Access-Control-Allow-Headers: Content-Type, Authorization'^);
-echo 
-echo if ^($_SERVER['REQUEST_METHOD'] === 'OPTIONS'^) {
-echo     exit^(0^);
-echo }
+echo echo "^<h2^>Jobbit Signup Debug Test^</h2^>";
 echo 
 echo try {
-echo     // Test database connection
 echo     require_once 'api/config/database.php';
+echo     echo "^<p style='color:green'^>✓ Database config loaded^</p^>";
+echo     
 echo     $database = Database::getInstance^(^);
 echo     $db = $database-^>getConnection^(^);
+echo     echo "^<p style='color:green'^>✓ Database connected^</p^>";
 echo     
-echo     // Test query
-echo     $stmt = $db-^>query^("SELECT COUNT^(*^) as count FROM users"^);
-echo     $result = $stmt-^>fetch^(^);
+echo     // Check if users table exists
+echo     $stmt = $db-^>query^("SHOW TABLES LIKE 'users'"^);
+echo     if ^($stmt-^>rowCount^(^) ^> 0^) {
+echo         echo "^<p style='color:green'^>✓ Users table exists^</p^>";
+echo     } else {
+echo         echo "^<p style='color:red'^>✗ Users table missing^</p^>";
+echo         echo "^<p^>Run this SQL in phpMyAdmin:^</p^>";
+echo         echo "^<textarea rows='10' cols='80'^>";
+echo         echo file_get_contents^('setup_database.sql'^);
+echo         echo "^</textarea^>";
+echo     }
 echo     
-echo     echo json_encode^([
-echo         'status' =^> 'success',
-echo         'message' =^> 'Backend is working',
-echo         'database' =^> 'connected',
-echo         'users_count' =^> $result['count']
-echo     ]^);
+echo     // Test signup endpoint
+echo     echo "^<h3^>Testing Signup Endpoint^</h3^>";
+echo     echo "^<p^>URL: http://localhost:8080/api/auth/register^</p^>";
+echo     
+echo     // Create test form
+echo     echo "^<form method='POST' action='test-signup.php'^>";
+echo     echo "Email: ^<input type='email' name='email' value='test@example.com'^>^<br^>^<br^>";
+echo     echo "Password: ^<input type='password' name='password' value='password123'^>^<br^>^<br^>";
+echo     echo "First Name: ^<input type='text' name='firstName' value='Test'^>^<br^>^<br^>";
+echo     echo "Last Name: ^<input type='text' name='lastName' value='User'^>^<br^>^<br^>";
+echo     echo "Role: ^<select name='role'^>^<option value='job_seeker'^>Job Seeker^</option^>^<option value='employer'^>Employer^</option^>^</select^>^<br^>^<br^>";
+echo     echo "^<input type='submit' value='Test Signup'^>";
+echo     echo "^</form^>";
 echo     
 echo } catch ^(Exception $e^) {
-echo     http_response_code^(500^);
-echo     echo json_encode^([
-echo         'status' =^> 'error',
-echo         'message' =^> $e-^>getMessage^(^)
-echo     ]^);
+echo     echo "^<p style='color:red'^>Error: " . $e-^>getMessage^(^) . "^</p^>";
 echo }
 echo ?^>
-) > "%LOCAL_PATH%\test-backend.php"
+) > "%LOCAL_PATH%\debug-signup.php"
+
+REM Create signup test processor
+echo Creating signup test processor...
+(
+echo ^<?php
+echo header^('Content-Type: application/json'^);
+echo header^('Access-Control-Allow-Origin: *'^);
+echo error_reporting^(E_ALL^);
+echo ini_set^('display_errors', 1^);
+echo 
+echo if ^($_SERVER['REQUEST_METHOD'] === 'POST'^) {
+echo     try {
+echo         require_once 'api/config/database.php';
+echo         require_once 'api/middleware/auth.php';
+echo         
+echo         $data = [
+echo             'email' =^> $_POST['email'],
+echo             'password' =^> $_POST['password'],
+echo             'firstName' =^> $_POST['firstName'],
+echo             'lastName' =^> $_POST['lastName'],
+echo             'role' =^> $_POST['role']
+echo         ];
+echo         
+echo         // Simulate API call
+echo         $jsonData = json_encode^($data^);
+echo         file_put_contents^('php://input', $jsonData^);
+echo         
+echo         include 'api/routes/auth.php';
+echo         handleAuthRegister^(^);
+echo         
+echo     } catch ^(Exception $e^) {
+echo         http_response_code^(500^);
+echo         echo json_encode^(['error' =^> $e-^>getMessage^(^)]^);
+echo     }
+echo } else {
+echo     echo json_encode^(['message' =^> 'POST required']^);
+echo }
+echo ?^>
+) > "%LOCAL_PATH%\test-signup.php"
 
 echo Backend test file created!
 
@@ -162,18 +231,24 @@ echo pause
 
 echo Start scripts created!
 
-REM Create quick test script
+REM Create comprehensive test script
 (
 echo @echo off
 echo echo Testing Jobbit Backend...
 echo echo.
-echo echo 1. Testing database connection...
-echo curl -s http://localhost:8080/test-backend.php
+echo echo 1. Opening debug page...
+echo start http://localhost:8080/debug-signup.php
 echo echo.
-echo echo 2. Testing API endpoint...
-echo curl -s http://localhost:8080/api/jobs
+echo echo 2. Testing database connection...
+echo curl -s "http://localhost:8080/api/jobs" ^| head -5
 echo echo.
-echo echo If you see JSON responses above, the backend is working!
+echo echo 3. Testing signup endpoint...
+echo echo Testing signup with curl...
+echo curl -X POST http://localhost:8080/api/auth/register ^
+echo      -H "Content-Type: application/json" ^
+echo      -d "{\"email\":\"test@test.com\",\"password\":\"password123\",\"firstName\":\"Test\",\"lastName\":\"User\",\"role\":\"job_seeker\"}"
+echo echo.
+echo echo Check the browser window that opened for detailed diagnostics.
 echo pause
 ) > "%LOCAL_PATH%\test-connection.bat"
 
@@ -186,10 +261,18 @@ echo Files updated in: %LOCAL_PATH%
 echo.
 echo Next steps:
 echo 1. Make sure XAMPP Apache and MySQL are running
-echo 2. Double-click start-backend.bat
-echo 3. Double-click start-frontend.bat  
-echo 4. Visit http://localhost:5173
+echo 2. Import setup_database.sql into phpMyAdmin to create tables
+echo 3. Double-click start-backend.bat
+echo 4. Double-click start-frontend.bat  
+echo 5. Visit http://localhost:5173
 echo.
-echo To test: Double-click test-connection.bat
+echo To debug signup issues:
+echo 1. Import setup_database.sql into phpMyAdmin first!
+echo 2. Double-click test-connection.bat
+echo 3. Use the form in the browser to test signup
+echo 4. Check browser developer tools for errors
+echo.
+echo IMPORTANT: Make sure you have imported the database schema
+echo from setup_database.sql into phpMyAdmin before testing!
 echo.
 pause
