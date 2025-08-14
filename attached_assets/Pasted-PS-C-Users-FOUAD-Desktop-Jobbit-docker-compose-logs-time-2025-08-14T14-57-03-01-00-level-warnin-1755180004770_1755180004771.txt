@@ -1,0 +1,330 @@
+PS C:\Users\FOUAD\Desktop\Jobbit> docker-compose logs
+time="2025-08-14T14:57:03+01:00" level=warning msg="C:\\Users\\FOUAD\\Desktop\\Jobbit\\docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+jobbit_phpmyadmin  | AH00558: apache2: Could not reliably determine the server's fully qualified domain name, using 172.19.0.3. Set the 'ServerName' directive globally to suppress this message
+jobbit_phpmyadmin  | AH00558: apache2: Could not reliably determine the server's fully qualified domain name, using 172.19.0.3. Set the 'ServerName' directive globally to suppress this message
+jobbit_phpmyadmin  | [Thu Aug 14 13:51:18.405392 2025] [mpm_prefork:notice] [pid 1:tid 1] AH00163: Apache/2.4.62 (Debian) PHP/8.2.27 configured -- resuming normal operations
+jobbit_phpmyadmin  | [Thu Aug 14 13:51:18.405568 2025] [core:notice] [pid 1:tid 1] AH00094: Command line: 'apache2 -D FOREGROUND'
+jobbit_frontend    | npm warn deprecated @esbuild-kit/esm-loader@2.6.5: Merged into tsx: https://tsx.is
+jobbit_frontend    | npm warn deprecated @esbuild-kit/core-utils@3.3.2: Merged into tsx: https://tsx.is
+jobbit_frontend    |
+jobbit_frontend    | added 497 packages, and audited 498 packages in 1m
+jobbit_frontend    |
+jobbit_frontend    | 67 packages are looking for funding
+jobbit_frontend    |   run `npm fund` for details
+jobbit_frontend    |
+jobbit_frontend    | 10 vulnerabilities (3 low, 7 moderate)
+jobbit_php         | [Thu Aug 14 13:51:18 2025] PHP 8.3.24 Development Server (http://0.0.0.0:8080) started
+jobbit_mysql       | 2025-08-14 13:51:17+00:00 [Note] [Entrypoint]: Entrypoint script for MySQL Server 8.0.43-1.el9 started.
+jobbit_mysql       | 2025-08-14 13:51:18+00:00 [Note] [Entrypoint]: Switching to dedicated user 'mysql'
+jobbit_mysql       | 2025-08-14 13:51:18+00:00 [Note] [Entrypoint]: Entrypoint script for MySQL Server 8.0.43-1.el9 started.
+jobbit_mysql       | 2025-08-14 13:51:18+00:00 [Note] [Entrypoint]: Initializing database files
+jobbit_mysql       | 2025-08-14T13:51:18.586637Z 0 [Warning] [MY-011068] [Server] The syntax '--skip-host-cache' is deprecated and will be removed in a future release. Please use SET GLOBAL host_cache_size=0 instead.
+jobbit_mysql       | 2025-08-14T13:51:18.586787Z 0 [Warning] [MY-010918] [Server] 'default_authentication_plugin' is deprecated and will be removed in a future release. Please use authentication_policy instead.
+jobbit_mysql       | 2025-08-14T13:51:18.586808Z 0 [System] [MY-013169] [Server] /usr/sbin/mysqld (mysqld 8.0.43) initializing of server in progress as process 80
+jobbit_mysql       | 2025-08-14T13:51:18.617802Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+jobbit_mysql       | 2025-08-14T13:51:19.409590Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+jobbit_mysql       | 2025-08-14T13:51:21.768553Z 6 [Warning] [MY-010453] [Server] root@localhost is created with an empty password ! Please consider switching off the --initialize-insecure option.
+jobbit_mysql       | 2025-08-14T13:51:22.118585Z 6 [Warning] [MY-013360] [Server] Plugin mysql_native_password reported: ''mysql_native_password' is deprecated and will be removed in a future release. Please use caching_sha2_password instead'
+jobbit_mysql       | 2025-08-14 13:51:26+00:00 [Note] [Entrypoint]: Database files initialized
+jobbit_mysql       | 2025-08-14 13:51:26+00:00 [Note] [Entrypoint]: Starting temporary server
+jobbit_mysql       | 2025-08-14T13:51:26.904673Z 0 [Warning] [MY-011068] [Server] The syntax '--skip-host-cache' is deprecated and will be removed in a future release. Please use SET GLOBAL host_cache_size=0 instead.
+jobbit_mysql       | 2025-08-14T13:51:26.909531Z 0 [Warning] [MY-010918] [Server] 'default_authentication_plugin' is deprecated and will be removed in a future release. Please use authentication_policy instead.
+jobbit_mysql       | 2025-08-14T13:51:26.909561Z 0 [System] [MY-010116] [Server] /usr/sbin/mysqld (mysqld 8.0.43) starting as process 124      
+jobbit_mysql       | 2025-08-14T13:51:26.933718Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+jobbit_mysql       | 2025-08-14T13:51:27.258759Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+jobbit_mysql       | 2025-08-14T13:51:27.654977Z 0 [Warning] [MY-010068] [Server] CA certificate ca.pem is self signed.
+jobbit_mysql       | 2025-08-14T13:51:27.655054Z 0 [System] [MY-013602] [Server] Channel mysql_main configured to support TLS. Encrypted connections are now supported for this channel.
+jobbit_mysql       | 2025-08-14T13:51:27.660042Z 0 [Warning] [MY-011810] [Server] Insecure configuration for --pid-file: Location '/var/run/mysqld' in the path is accessible to all OS users. Consider choosing a different directory.
+jobbit_mysql       | 2025-08-14T13:51:27.687940Z 0 [System] [MY-011323] [Server] X Plugin ready for connections. Socket: /var/run/mysqld/mysqlx.sock
+jobbit_mysql       | 2025-08-14T13:51:27.688367Z 0 [System] [MY-010931] [Server] /usr/sbin/mysqld: ready for connections. Version: '8.0.43'  socket: '/var/run/mysqld/mysqld.sock'  port: 0  MySQL Community Server - GPL.
+jobbit_mysql       | 2025-08-14 13:51:27+00:00 [Note] [Entrypoint]: Temporary server started.
+jobbit_mysql       | '/var/lib/mysql/mysql.sock' -> '/var/run/mysqld/mysqld.sock'
+jobbit_mysql       | 2025-08-14T13:51:27.746342Z 8 [Warning] [MY-013360] [Server] Plugin mysql_native_password reported: ''mysql_native_password' is deprecated and will be removed in a future release. Please use caching_sha2_password instead'
+jobbit_mysql       | Warning: Unable to load '/usr/share/zoneinfo/iso3166.tab' as time zone. Skipping it.
+jobbit_mysql       | Warning: Unable to load '/usr/share/zoneinfo/leap-seconds.list' as time zone. Skipping it.
+jobbit_mysql       | Warning: Unable to load '/usr/share/zoneinfo/leapseconds' as time zone. Skipping it.
+jobbit_mysql       | Warning: Unable to load '/usr/share/zoneinfo/tzdata.zi' as time zone. Skipping it.
+jobbit_mysql       | Warning: Unable to load '/usr/share/zoneinfo/zone.tab' as time zone. Skipping it.
+jobbit_mysql       | Warning: Unable to load '/usr/share/zoneinfo/zone1970.tab' as time zone. Skipping it.
+jobbit_mysql       | 2025-08-14 13:51:32+00:00 [Note] [Entrypoint]: Creating database jobbit
+jobbit_mysql       | 2025-08-14 13:51:32+00:00 [Note] [Entrypoint]: Creating user jobbit_user
+jobbit_mysql       | 2025-08-14 13:51:32+00:00 [Note] [Entrypoint]: Giving user jobbit_user access to schema jobbit
+jobbit_mysql       |
+jobbit_frontend    |
+jobbit_frontend    | To address issues that do not require attention, run:
+jobbit_frontend    |   npm audit fix
+jobbit_frontend    |
+jobbit_frontend    | To address all issues (including breaking changes), run:
+jobbit_frontend    |   npm audit fix --force
+jobbit_frontend    |
+jobbit_frontend    | Run `npm audit` for details.
+jobbit_frontend    | npm notice
+jobbit_frontend    | npm notice New major version of npm available! 10.8.2 -> 11.5.2
+jobbit_frontend    | npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.5.2
+jobbit_frontend    | npm notice To update run: npm install -g npm@11.5.2
+jobbit_frontend    | npm notice
+jobbit_frontend    | npm error Missing script: "dev:frontend"
+jobbit_frontend    | npm error
+jobbit_frontend    | npm error To see a list of scripts, run:
+jobbit_frontend    | npm error   npm run
+jobbit_frontend    | npm error A complete log of this run can be found in: /root/.npm/_logs/2025-08-14T13_52_30_493Z-debug-0.log
+jobbit_frontend    |
+jobbit_frontend    | up to date, audited 498 packages in 3s
+jobbit_frontend    |
+jobbit_frontend    | 67 packages are looking for funding
+jobbit_frontend    |   run `npm fund` for details
+jobbit_frontend    |
+jobbit_frontend    | 10 vulnerabilities (3 low, 7 moderate)
+jobbit_frontend    |
+jobbit_frontend    | To address issues that do not require attention, run:
+jobbit_frontend    |   npm audit fix
+jobbit_frontend    |
+jobbit_frontend    | To address all issues (including breaking changes), run:
+jobbit_frontend    |   npm audit fix --force
+jobbit_frontend    |
+jobbit_frontend    | Run `npm audit` for details.
+jobbit_mysql       | 2025-08-14 13:51:32+00:00 [Note] [Entrypoint]: /usr/local/bin/docker-entrypoint.sh: running /docker-entrypoint-initdb.d/01-init.sql
+jobbit_frontend    | npm error Missing script: "dev:frontend"
+jobbit_frontend    | npm error
+jobbit_frontend    | npm error To see a list of scripts, run:
+jobbit_frontend    | npm error   npm run
+jobbit_frontend    | npm error A complete log of this run can be found in: /root/.npm/_logs/2025-08-14T13_52_34_512Z-debug-0.log
+jobbit_frontend    |
+jobbit_frontend    | up to date, audited 498 packages in 4s
+jobbit_frontend    |
+jobbit_frontend    | 67 packages are looking for funding
+jobbit_frontend    |   run `npm fund` for details
+jobbit_frontend    |
+jobbit_frontend    | 10 vulnerabilities (3 low, 7 moderate)
+jobbit_frontend    |
+jobbit_frontend    | To address issues that do not require attention, run:
+jobbit_frontend    |   npm audit fix
+jobbit_frontend    |
+jobbit_frontend    | To address all issues (including breaking changes), run:
+jobbit_frontend    |   npm audit fix --force
+jobbit_frontend    |
+jobbit_frontend    | Run `npm audit` for details.
+jobbit_frontend    | npm error Missing script: "dev:frontend"
+jobbit_frontend    | npm error
+jobbit_frontend    | npm error To see a list of scripts, run:
+jobbit_frontend    | npm error   npm run
+jobbit_frontend    | npm error A complete log of this run can be found in: /root/.npm/_logs/2025-08-14T13_52_39_352Z-debug-0.log
+jobbit_frontend    |
+jobbit_frontend    | up to date, audited 498 packages in 2s
+jobbit_frontend    |
+jobbit_frontend    | 67 packages are looking for funding
+jobbit_frontend    |   run `npm fund` for details
+jobbit_frontend    |
+jobbit_frontend    | 10 vulnerabilities (3 low, 7 moderate)
+jobbit_frontend    |
+jobbit_frontend    | To address issues that do not require attention, run:
+jobbit_frontend    |   npm audit fix
+jobbit_frontend    |
+jobbit_frontend    | To address all issues (including breaking changes), run:
+jobbit_frontend    |   npm audit fix --force
+jobbit_frontend    |
+jobbit_frontend    | Run `npm audit` for details.
+jobbit_frontend    | npm error Missing script: "dev:frontend"
+jobbit_frontend    | npm error
+jobbit_frontend    | npm error To see a list of scripts, run:
+jobbit_frontend    | npm error   npm run
+jobbit_frontend    | npm error A complete log of this run can be found in: /root/.npm/_logs/2025-08-14T13_52_42_994Z-debug-0.log
+jobbit_frontend    |
+jobbit_frontend    | up to date, audited 498 packages in 3s
+jobbit_frontend    |
+jobbit_mysql       | ERROR 1064 (42000) at line 98: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'user1_id, user2_id), GREATEST(user1_id, user2_id)),
+jobbit_mysql       |     INDEX idx_user1 (user1_i' at line 9
+jobbit_mysql       | 2025-08-14 13:51:34+00:00 [Note] [Entrypoint]: Entrypoint script for MySQL Server 8.0.43-1.el9 started.
+jobbit_mysql       | 2025-08-14 13:51:34+00:00 [Note] [Entrypoint]: Switching to dedicated user 'mysql'
+jobbit_mysql       | 2025-08-14 13:51:34+00:00 [Note] [Entrypoint]: Entrypoint script for MySQL Server 8.0.43-1.el9 started.
+jobbit_mysql       | '/var/lib/mysql/mysql.sock' -> '/var/run/mysqld/mysqld.sock'
+jobbit_frontend    | 67 packages are looking for funding
+jobbit_frontend    |   run `npm fund` for details
+jobbit_frontend    |
+jobbit_frontend    | 10 vulnerabilities (3 low, 7 moderate)
+jobbit_frontend    |
+jobbit_frontend    | To address issues that do not require attention, run:
+jobbit_frontend    |   npm audit fix
+jobbit_frontend    |
+jobbit_frontend    | To address all issues (including breaking changes), run:
+jobbit_frontend    |   npm audit fix --force
+jobbit_frontend    |
+jobbit_frontend    | Run `npm audit` for details.
+jobbit_frontend    | npm error Missing script: "dev:frontend"
+jobbit_frontend    | npm error
+jobbit_frontend    | npm error To see a list of scripts, run:
+jobbit_frontend    | npm error   npm run
+jobbit_frontend    | npm error A complete log of this run can be found in: /root/.npm/_logs/2025-08-14T13_52_47_229Z-debug-0.log
+jobbit_frontend    |
+jobbit_frontend    | up to date, audited 498 packages in 3s
+jobbit_frontend    |
+jobbit_frontend    | 67 packages are looking for funding
+jobbit_frontend    |   run `npm fund` for details
+jobbit_frontend    |
+jobbit_frontend    | 10 vulnerabilities (3 low, 7 moderate)
+jobbit_frontend    |
+jobbit_frontend    | To address issues that do not require attention, run:
+jobbit_frontend    |   npm audit fix
+jobbit_frontend    |
+jobbit_frontend    | To address all issues (including breaking changes), run:
+jobbit_frontend    |   npm audit fix --force
+jobbit_frontend    |
+jobbit_frontend    | Run `npm audit` for details.
+jobbit_frontend    | npm error Missing script: "dev:frontend"
+jobbit_frontend    | npm error
+jobbit_frontend    | npm error To see a list of scripts, run:
+jobbit_frontend    | npm error   npm run
+jobbit_frontend    | npm error A complete log of this run can be found in: /root/.npm/_logs/2025-08-14T13_52_52_084Z-debug-0.log
+jobbit_frontend    |
+jobbit_frontend    | up to date, audited 498 packages in 2s
+jobbit_frontend    |
+jobbit_frontend    | 67 packages are looking for funding
+jobbit_frontend    |   run `npm fund` for details
+jobbit_frontend    |
+jobbit_frontend    | 10 vulnerabilities (3 low, 7 moderate)
+jobbit_frontend    |
+jobbit_frontend    | To address issues that do not require attention, run:
+jobbit_frontend    |   npm audit fix
+jobbit_frontend    |
+jobbit_frontend    | To address all issues (including breaking changes), run:
+jobbit_frontend    |   npm audit fix --force
+jobbit_frontend    |
+jobbit_frontend    | Run `npm audit` for details.
+jobbit_frontend    | npm error Missing script: "dev:frontend"
+jobbit_frontend    | npm error
+jobbit_frontend    | npm error To see a list of scripts, run:
+jobbit_frontend    | npm error   npm run
+jobbit_frontend    | npm error A complete log of this run can be found in: /root/.npm/_logs/2025-08-14T13_52_58_131Z-debug-0.log
+jobbit_frontend    |
+jobbit_frontend    | up to date, audited 498 packages in 2s
+jobbit_frontend    |
+jobbit_frontend    | 67 packages are looking for funding
+jobbit_frontend    |   run `npm fund` for details
+jobbit_frontend    | 
+jobbit_frontend    | 10 vulnerabilities (3 low, 7 moderate)
+jobbit_frontend    |
+jobbit_frontend    | To address issues that do not require attention, run:
+jobbit_frontend    |   npm audit fix
+jobbit_frontend    |
+jobbit_frontend    | To address all issues (including breaking changes), run:
+jobbit_frontend    |   npm audit fix --force
+jobbit_frontend    |
+jobbit_frontend    | Run `npm audit` for details.
+jobbit_frontend    | npm error Missing script: "dev:frontend"
+jobbit_frontend    | npm error
+jobbit_frontend    | npm error To see a list of scripts, run:
+jobbit_frontend    | npm error   npm run
+jobbit_frontend    | npm error A complete log of this run can be found in: /root/.npm/_logs/2025-08-14T13_53_07_419Z-debug-0.log
+jobbit_frontend    |
+jobbit_frontend    | up to date, audited 498 packages in 2s
+jobbit_frontend    |
+jobbit_frontend    | 67 packages are looking for funding
+jobbit_frontend    |   run `npm fund` for details
+jobbit_frontend    |
+jobbit_frontend    | 10 vulnerabilities (3 low, 7 moderate)
+jobbit_frontend    |
+jobbit_frontend    | To address issues that do not require attention, run:
+jobbit_frontend    |   npm audit fix
+jobbit_frontend    |
+jobbit_frontend    | To address all issues (including breaking changes), run:
+jobbit_frontend    |   npm audit fix --force
+jobbit_frontend    |
+jobbit_frontend    | Run `npm audit` for details.
+jobbit_frontend    | npm error Missing script: "dev:frontend"
+jobbit_frontend    | npm error
+jobbit_mysql       | 2025-08-14T13:51:35.296874Z 0 [Warning] [MY-011068] [Server] The syntax '--skip-host-cache' is deprecated and will be removed in a future release. Please use SET GLOBAL host_cache_size=0 instead.
+jobbit_mysql       | 2025-08-14T13:51:35.301206Z 0 [Warning] [MY-010918] [Server] 'default_authentication_plugin' is deprecated and will be removed in a future release. Please use authentication_policy instead.
+jobbit_frontend    | npm error To see a list of scripts, run:
+jobbit_frontend    | npm error   npm run
+jobbit_frontend    | npm error A complete log of this run can be found in: /root/.npm/_logs/2025-08-14T13_53_22_779Z-debug-0.log
+jobbit_frontend    |
+jobbit_frontend    | up to date, audited 498 packages in 2s
+jobbit_frontend    |
+jobbit_frontend    | 67 packages are looking for funding
+jobbit_frontend    |   run `npm fund` for details
+jobbit_frontend    |
+jobbit_frontend    | 10 vulnerabilities (3 low, 7 moderate)
+jobbit_frontend    |
+jobbit_frontend    | To address issues that do not require attention, run:
+jobbit_frontend    |   npm audit fix
+jobbit_frontend    |
+jobbit_frontend    | To address all issues (including breaking changes), run:
+jobbit_frontend    |   npm audit fix --force
+jobbit_frontend    |
+jobbit_frontend    | Run `npm audit` for details.
+jobbit_frontend    | npm error Missing script: "dev:frontend"
+jobbit_frontend    | npm error
+jobbit_frontend    | npm error To see a list of scripts, run:
+jobbit_frontend    | npm error   npm run
+jobbit_frontend    | npm error A complete log of this run can be found in: /root/.npm/_logs/2025-08-14T13_53_51_120Z-debug-0.log
+jobbit_frontend    |
+jobbit_frontend    | up to date, audited 498 packages in 2s
+jobbit_frontend    |
+jobbit_frontend    | 67 packages are looking for funding
+jobbit_frontend    |   run `npm fund` for details
+jobbit_frontend    |
+jobbit_frontend    | 10 vulnerabilities (3 low, 7 moderate)
+jobbit_frontend    |
+jobbit_frontend    | To address issues that do not require attention, run:
+jobbit_frontend    |   npm audit fix
+jobbit_frontend    |
+jobbit_frontend    | To address all issues (including breaking changes), run:
+jobbit_frontend    |   npm audit fix --force
+jobbit_frontend    |
+jobbit_frontend    | Run `npm audit` for details.
+jobbit_frontend    | npm error Missing script: "dev:frontend"
+jobbit_frontend    | npm error
+jobbit_frontend    | npm error To see a list of scripts, run:
+jobbit_frontend    | npm error   npm run
+jobbit_frontend    | npm error A complete log of this run can be found in: /root/.npm/_logs/2025-08-14T13_54_44_871Z-debug-0.log
+jobbit_frontend    |
+jobbit_frontend    | up to date, audited 498 packages in 2s
+jobbit_frontend    |
+jobbit_frontend    | 67 packages are looking for funding
+jobbit_frontend    |   run `npm fund` for details
+jobbit_frontend    |
+jobbit_frontend    | 10 vulnerabilities (3 low, 7 moderate)
+jobbit_frontend    |
+jobbit_frontend    | To address issues that do not require attention, run:
+jobbit_frontend    |   npm audit fix
+jobbit_frontend    |
+jobbit_frontend    | To address all issues (including breaking changes), run:
+jobbit_frontend    |   npm audit fix --force
+jobbit_frontend    |
+jobbit_frontend    | Run `npm audit` for details.
+jobbit_frontend    | npm error Missing script: "dev:frontend"
+jobbit_frontend    | npm error
+jobbit_frontend    | npm error To see a list of scripts, run:
+jobbit_frontend    | npm error   npm run
+jobbit_frontend    | npm error A complete log of this run can be found in: /root/.npm/_logs/2025-08-14T13_55_47_449Z-debug-0.log
+jobbit_frontend    |
+jobbit_frontend    | up to date, audited 498 packages in 2s
+jobbit_frontend    |
+jobbit_frontend    | 67 packages are looking for funding
+jobbit_frontend    |   run `npm fund` for details
+jobbit_frontend    |
+jobbit_frontend    | 10 vulnerabilities (3 low, 7 moderate)
+jobbit_frontend    |
+jobbit_frontend    | To address issues that do not require attention, run:
+jobbit_frontend    |   npm audit fix
+jobbit_frontend    |
+jobbit_frontend    | To address all issues (including breaking changes), run:
+jobbit_frontend    |   npm audit fix --force
+jobbit_frontend    |
+jobbit_frontend    | Run `npm audit` for details.
+jobbit_frontend    | npm error Missing script: "dev:frontend"
+jobbit_frontend    | npm error
+jobbit_frontend    | npm error To see a list of scripts, run:
+jobbit_frontend    | npm error   npm run
+jobbit_frontend    | npm error A complete log of this run can be found in: /root/.npm/_logs/2025-08-14T13_56_50_030Z-debug-0.log
+jobbit_mysql       | 2025-08-14T13:51:35.301241Z 0 [System] [MY-010116] [Server] /usr/sbin/mysqld (mysqld 8.0.43) starting as process 1        
+jobbit_mysql       | 2025-08-14T13:51:35.315376Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+jobbit_mysql       | 2025-08-14T13:51:37.633135Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+jobbit_mysql       | 2025-08-14T13:51:37.826309Z 0 [System] [MY-010229] [Server] Starting XA crash recovery...
+jobbit_mysql       | 2025-08-14T13:51:37.856699Z 0 [System] [MY-010232] [Server] XA crash recovery finished.
+jobbit_mysql       | 2025-08-14T13:51:37.969561Z 0 [Warning] [MY-010068] [Server] CA certificate ca.pem is self signed.
+jobbit_mysql       | 2025-08-14T13:51:37.969660Z 0 [System] [MY-013602] [Server] Channel mysql_main configured to support TLS. Encrypted connections are now supported for this channel.
+jobbit_mysql       | 2025-08-14T13:51:37.974924Z 0 [Warning] [MY-011810] [Server] Insecure configuration for --pid-file: Location '/var/run/mysqld' in the path is accessible to all OS users. Consider choosing a different directory.
+jobbit_mysql       | 2025-08-14T13:51:38.000718Z 0 [System] [MY-011323] [Server] X Plugin ready for connections. Bind-address: '::' port: 33060, socket: /var/run/mysqld/mysqlx.sock
+jobbit_mysql       | 2025-08-14T13:51:38.001111Z 0 [System] [MY-010931] [Server] /usr/sbin/mysqld: ready for connections. Version: '8.0.43'  socket: '/var/run/mysqld/mysqld.sock'  port: 3306  MySQL Community Server - GPL.
+PS C:\Users\FOUAD\Desktop\Jobbit>
