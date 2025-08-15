@@ -205,7 +205,7 @@ export default function EmployerDashboard() {
       const response = await apiRequest("POST", "/api/conversations", {
         otherUserId: userId,
       });
-      setLocation("/messages");
+      setLocation(`/messages?conversation=${response.id}`);
       toast({
         title: "Conversation started",
         description: "Redirecting to messages...",

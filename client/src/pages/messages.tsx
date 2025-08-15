@@ -148,10 +148,8 @@ export default function Messages() {
       }
     } else if (!selectedConversation && conversations.length > 0) {
       // Auto-select most recent conversation when no specific conversation is requested
-      const sortedConversations = [...conversations].sort((a, b) => 
-        new Date(b.createdAt || '').getTime() - new Date(a.createdAt || '').getTime()
-      );
-      setSelectedConversation(sortedConversations[0].id);
+      // Conversations are already sorted by lastMessageAt desc from the API
+      setSelectedConversation(conversations[0].id);
     }
   }, [conversations, location]);
 
