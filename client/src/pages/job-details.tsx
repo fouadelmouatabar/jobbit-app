@@ -1,4 +1,4 @@
-import { Link, useParams } from "wouter";
+import { Link, useParams, useLocation } from "wouter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Job } from "@shared/schema";
 import { useAuth } from "@/components/auth-provider";
@@ -26,6 +26,7 @@ import { useToast } from "@/hooks/use-toast";
 
 export default function JobDetails() {
   const { id } = useParams();
+  const [, setLocation] = useLocation();
   const { user, isAuthenticated } = useAuth();
   const queryClient = useQueryClient();
   const { toast } = useToast();
