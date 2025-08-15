@@ -474,10 +474,11 @@ App
 #### 4.1.1 Environnement de Développement
 
 **IDE et Outils :**
-- **Replit** : Environnement de développement cloud intégré
-- **Visual Studio Code** : IDE principal avec extensions TypeScript
-- **Git** : Gestionnaire de versions distribué
+- **Visual Studio Code** : IDE principal avec extensions TypeScript, ESLint, Prettier
+- **Git** : Gestionnaire de versions distribué avec GitFlow
 - **npm** : Gestionnaire de packages Node.js
+- **Postman** : Tests et documentation API
+- **pgAdmin** : Administration base de données PostgreSQL
 
 **Stack Technologique :**
 
@@ -520,122 +521,1296 @@ App
 
 ### 4.2 Réalisation du Projet
 
-#### 4.2.1 Développement Backend
+#### 4.2.1 Architecture et Configuration Initiale
 
-**1. Configuration Serveur Express :**
+**1. Configuration de l'Environnement de Développement :**
+
+L'environnement de développement a été configuré avec les outils suivants :
+
+```bash
+# Installation des outils globaux
+npm install -g typescript tsx nodemon
+npm install -g drizzle-kit @types/node
+
+# Configuration Git avec hooks
+git config --global init.defaultBranch main
+git config --global user.name "Équipe Jobbit"
+git config --global user.email "dev@jobbit.ma"
+
+# Installation des hooks pre-commit
+npx husky install
+npx husky add .husky/pre-commit "npm run lint && npm test"
+```
+
+**2. Structure du Projet :**
+
+```
+jobbit/
+├── client/                 # Application React frontend
+│   ├── src/
+│   │   ├── components/     # Composants réutilisables
+│   │   ├── pages/         # Pages de l'application
+│   │   ├── hooks/         # Custom hooks React
+│   │   ├── lib/           # Utilitaires et configurations
+│   │   └── types/         # Types TypeScript
+│   ├── public/            # Assets statiques
+│   └── package.json
+├── server/                # API backend Node.js
+│   ├── routes/           # Définition des routes API
+│   ├── middleware/       # Middleware Express
+│   ├── utils/           # Utilitaires serveur
+│   └── index.ts         # Point d'entrée serveur
+├── shared/               # Code partagé client/serveur
+│   ├── schema.ts        # Schémas Drizzle ORM
+│   └── types.ts         # Types partagés
+└── docs/                # Documentation technique
+```
+
+**3. Configuration Base de Données Locale :**
+
+```bash
+# Installation PostgreSQL local
+sudo apt-get install postgresql postgresql-contrib
+sudo -u postgres createuser --interactive jobbit_user
+sudo -u postgres createdb jobbit_dev
+
+# Configuration environnement
+echo "DATABASE_URL=postgresql://jobbit_user:password@localhost:5432/jobbit_dev" > .env
+echo "JWT_SECRET=$(openssl rand -base64 32)" >> .env
+echo "NODE_ENV=development" >> .env
+```
+
+#### 4.2.2 Développement Backend Détaillé
+
+**1. Configuration Serveur Express Avancée :**
 
 ```typescript
-import express from 'express';
+import express, { Express, Request, Response, NextFunction } from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
+import rateLimit from 'express-rate-limit';
+import morgan from 'morgan';
+import compression from 'compression';
 import { authRoutes } from './routes/auth';
 import { jobRoutes } from './routes/jobs';
+import { applicationRoutes } from './routes/applications';
+import { conversationRoutes } from './routes/conversations';
+import { bookmarkRoutes } from './routes/bookmarks';
+import { errorHandler } from './middleware/errorHandler';
+import { logger } from './utils/logger';
 
-const app = express();
+const app: Express = express();
 
-// Middleware sécurité
-app.use(helmet());
-app.use(cors({
-  origin: process.env.FRONTEND_URL,
-  credentials: true
+// Configuration logging
+app.use(morgan('combined', {
+  stream: {
+    write: (message: string) => logger.info(message.trim())
+  }
 }));
 
-// Middleware parsing
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true }));
+// Middleware compression
+app.use(compression());
+
+// Middleware sécurité avancée
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      styleSrc: ["'self'", "'unsafe-inline'"],
+      scriptSrc: ["'self'"],
+      imgSrc: ["'self'", "data:", "blob:"],
+    },
+  },
+  hsts: {
+    maxAge: 31536000,
+    includeSubDomains: true,
+    preload: true
+  }
+}));
+
+// Rate limiting
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: process.env.NODE_ENV === 'production' ? 100 : 1000,
+  message: {
+    error: 'Trop de requêtes, veuillez réessayer plus tard.'
+  },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+app.use('/api/', limiter);
+
+// CORS configuration
+app.use(cors({
+  origin: process.env.NODE_ENV === 'production' 
+    ? ['https://jobbit.ma', 'https://www.jobbit.ma']
+    : ['http://localhost:3000', 'http://localhost:5173'],
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  exposedHeaders: ['X-Total-Count']
+}));
+
+// Middleware parsing avec validation
+app.use(express.json({ 
+  limit: '10mb',
+  verify: (req: Request, res: Response, buf: Buffer) => {
+    try {
+      JSON.parse(buf.toString());
+    } catch (e) {
+      res.status(400).json({ error: 'JSON invalide' });
+      return;
+    }
+  }
+}));
+app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+
+// Health check endpoint
+app.get('/health', (req: Request, res: Response) => {
+  res.status(200).json({
+    status: 'OK',
+    timestamp: new Date().toISOString(),
+    uptime: process.uptime(),
+    memory: process.memoryUsage(),
+    environment: process.env.NODE_ENV
+  });
+});
 
 // Routes API
 app.use('/api/auth', authRoutes);
 app.use('/api/jobs', jobRoutes);
+app.use('/api/applications', applicationRoutes);
+app.use('/api/conversations', conversationRoutes);
+app.use('/api/bookmarks', bookmarkRoutes);
+
+// Middleware de gestion d'erreurs global
+app.use(errorHandler);
+
+// Middleware 404
+app.use('*', (req: Request, res: Response) => {
+  res.status(404).json({
+    error: 'Route non trouvée',
+    path: req.originalUrl,
+    method: req.method
+  });
+});
 
 export default app;
 ```
 
-**2. Système d'Authentification JWT :**
+**2. Middleware de Gestion d'Erreurs :**
 
 ```typescript
-import jwt from 'jsonwebtoken';
-import bcrypt from 'bcryptjs';
+// middleware/errorHandler.ts
+import { Request, Response, NextFunction } from 'express';
+import { logger } from '../utils/logger';
 
-export const generateToken = (userId: number): string => {
-  return jwt.sign(
-    { userId },
-    process.env.JWT_SECRET!,
-    { expiresIn: '7d' }
-  );
+interface AppError extends Error {
+  statusCode?: number;
+  isOperational?: boolean;
+}
+
+export const errorHandler = (
+  error: AppError,
+  req: Request,
+  res: Response,
+  next: NextFunction
+): void => {
+  const { statusCode = 500, message, stack } = error;
+
+  logger.error({
+    error: {
+      message,
+      stack,
+      statusCode
+    },
+    request: {
+      method: req.method,
+      url: req.originalUrl,
+      headers: req.headers,
+      body: req.body
+    }
+  });
+
+  // Réponse différente selon l'environnement
+  if (process.env.NODE_ENV === 'production') {
+    res.status(statusCode).json({
+      error: statusCode < 500 ? message : 'Erreur interne du serveur',
+      timestamp: new Date().toISOString()
+    });
+  } else {
+    res.status(statusCode).json({
+      error: message,
+      stack: stack,
+      timestamp: new Date().toISOString()
+    });
+  }
 };
 
-export const authenticateToken = (req: Request, res: Response, next: NextFunction) => {
-  const authHeader = req.headers['authorization'];
-  const token = authHeader && authHeader.split(' ')[1];
-
-  if (!token) {
-    return res.status(401).json({ message: 'Token manquant' });
-  }
-
-  jwt.verify(token, process.env.JWT_SECRET!, (err, decoded) => {
-    if (err) return res.status(403).json({ message: 'Token invalide' });
-    req.user = decoded;
-    next();
-  });
+// Gestion des promesses rejetées
+export const asyncHandler = (fn: Function) => {
+  return (req: Request, res: Response, next: NextFunction) => {
+    Promise.resolve(fn(req, res, next)).catch(next);
+  };
 };
 ```
 
-**3. Modèles Drizzle ORM :**
+**3. Système d'Authentification JWT Avancé :**
 
 ```typescript
-import { pgTable, serial, varchar, text, integer, timestamp } from 'drizzle-orm/pg-core';
+// utils/auth.ts
+import jwt, { JwtPayload } from 'jsonwebtoken';
+import bcrypt from 'bcryptjs';
+import crypto from 'crypto';
+import { Request, Response, NextFunction } from 'express';
+import { db } from './database';
+import { users } from '../shared/schema';
+import { eq } from 'drizzle-orm';
+import { logger } from './logger';
 
+interface TokenPayload extends JwtPayload {
+  userId: number;
+  role: 'job_seeker' | 'employer';
+  sessionId: string;
+}
+
+interface AuthRequest extends Request {
+  user?: TokenPayload;
+}
+
+// Configuration tokens
+const TOKEN_CONFIG = {
+  accessToken: {
+    secret: process.env.JWT_SECRET!,
+    expiresIn: '15m'
+  },
+  refreshToken: {
+    secret: process.env.JWT_REFRESH_SECRET!,
+    expiresIn: '7d'
+  }
+};
+
+// Génération de tokens avec session tracking
+export const generateTokens = async (userId: number, role: string): Promise<{
+  accessToken: string;
+  refreshToken: string;
+  sessionId: string;
+}> => {
+  const sessionId = crypto.randomUUID();
+  
+  const accessToken = jwt.sign(
+    { userId, role, sessionId },
+    TOKEN_CONFIG.accessToken.secret,
+    { 
+      expiresIn: TOKEN_CONFIG.accessToken.expiresIn,
+      issuer: 'jobbit-api',
+      audience: 'jobbit-client'
+    }
+  );
+
+  const refreshToken = jwt.sign(
+    { userId, sessionId },
+    TOKEN_CONFIG.refreshToken.secret,
+    { 
+      expiresIn: TOKEN_CONFIG.refreshToken.expiresIn,
+      issuer: 'jobbit-api',
+      audience: 'jobbit-client'
+    }
+  );
+
+  // Stockage session en base (optionnel pour invalidation)
+  await storeSession(userId, sessionId);
+
+  return { accessToken, refreshToken, sessionId };
+};
+
+// Middleware d'authentification renforcé
+export const authenticateToken = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const authHeader = req.headers['authorization'];
+    const token = authHeader?.startsWith('Bearer ') ? authHeader.split(' ')[1] : null;
+
+    if (!token) {
+      res.status(401).json({ 
+        message: 'Token d\'accès requis',
+        code: 'MISSING_TOKEN'
+      });
+      return;
+    }
+
+    const decoded = jwt.verify(
+      token,
+      TOKEN_CONFIG.accessToken.secret,
+      {
+        issuer: 'jobbit-api',
+        audience: 'jobbit-client'
+      }
+    ) as TokenPayload;
+
+    // Vérification utilisateur existe toujours
+    const user = await db.select()
+      .from(users)
+      .where(eq(users.id, decoded.userId))
+      .limit(1);
+
+    if (!user.length) {
+      res.status(401).json({ 
+        message: 'Utilisateur introuvable',
+        code: 'USER_NOT_FOUND'
+      });
+      return;
+    }
+
+    // Vérification session active (si implémentée)
+    const isSessionValid = await validateSession(decoded.userId, decoded.sessionId);
+    if (!isSessionValid) {
+      res.status(401).json({ 
+        message: 'Session expirée',
+        code: 'SESSION_EXPIRED'
+      });
+      return;
+    }
+
+    req.user = decoded;
+    next();
+  } catch (error) {
+    logger.error('Erreur authentification:', error);
+    
+    if (error instanceof jwt.TokenExpiredError) {
+      res.status(401).json({ 
+        message: 'Token expiré',
+        code: 'TOKEN_EXPIRED'
+      });
+    } else if (error instanceof jwt.JsonWebTokenError) {
+      res.status(401).json({ 
+        message: 'Token invalide',
+        code: 'INVALID_TOKEN'
+      });
+    } else {
+      res.status(500).json({ 
+        message: 'Erreur interne d\'authentification',
+        code: 'AUTH_ERROR'
+      });
+    }
+  }
+};
+
+// Middleware d'autorisation par rôle
+export const requireRole = (roles: string | string[]) => {
+  const allowedRoles = Array.isArray(roles) ? roles : [roles];
+  
+  return (req: AuthRequest, res: Response, next: NextFunction): void => {
+    if (!req.user) {
+      res.status(401).json({ message: 'Non authentifié' });
+      return;
+    }
+
+    if (!allowedRoles.includes(req.user.role)) {
+      res.status(403).json({ 
+        message: 'Permissions insuffisantes',
+        required: allowedRoles,
+        current: req.user.role
+      });
+      return;
+    }
+
+    next();
+  };
+};
+
+// Hashage sécurisé des mots de passe
+export const hashPassword = async (password: string): Promise<string> => {
+  const saltRounds = parseInt(process.env.BCRYPT_ROUNDS || '12');
+  return bcrypt.hash(password, saltRounds);
+};
+
+export const verifyPassword = async (password: string, hash: string): Promise<boolean> => {
+  return bcrypt.compare(password, hash);
+};
+
+// Gestion des sessions
+const activeSessions = new Map<string, { userId: number; createdAt: Date }>();
+
+const storeSession = async (userId: number, sessionId: string): Promise<void> => {
+  activeSessions.set(sessionId, { userId, createdAt: new Date() });
+  // Optionnel : persister en base de données
+};
+
+const validateSession = async (userId: number, sessionId: string): Promise<boolean> => {
+  const session = activeSessions.get(sessionId);
+  return session?.userId === userId;
+};
+
+export const invalidateSession = async (sessionId: string): Promise<void> => {
+  activeSessions.delete(sessionId);
+  // Optionnel : supprimer de la base de données
+};
+```
+
+**4. Système de Logging Centralisé :**
+
+```typescript
+// utils/logger.ts
+import winston from 'winston';
+import path from 'path';
+
+const logFormat = winston.format.combine(
+  winston.format.timestamp(),
+  winston.format.errors({ stack: true }),
+  winston.format.json()
+);
+
+export const logger = winston.createLogger({
+  level: process.env.LOG_LEVEL || 'info',
+  format: logFormat,
+  defaultMeta: { service: 'jobbit-api' },
+  transports: [
+    // Écriture dans des fichiers
+    new winston.transports.File({ 
+      filename: path.join('logs', 'error.log'), 
+      level: 'error' 
+    }),
+    new winston.transports.File({ 
+      filename: path.join('logs', 'combined.log') 
+    }),
+    
+    // Console pour développement
+    ...(process.env.NODE_ENV !== 'production' ? [
+      new winston.transports.Console({
+        format: winston.format.combine(
+          winston.format.colorize(),
+          winston.format.simple()
+        )
+      })
+    ] : [])
+  ],
+});
+
+// Middleware de logging des requêtes
+export const requestLogger = (req: any, res: any, next: any) => {
+  const start = Date.now();
+  
+  res.on('finish', () => {
+    const duration = Date.now() - start;
+    logger.info({
+      method: req.method,
+      url: req.originalUrl,
+      statusCode: res.statusCode,
+      duration,
+      userAgent: req.get('User-Agent'),
+      ip: req.ip,
+      userId: req.user?.userId
+    });
+  });
+  
+  next();
+};
+```
+
+**5. Modèles Drizzle ORM Complets :**
+
+```typescript
+// shared/schema.ts
+import { 
+  pgTable, serial, varchar, text, integer, timestamp, boolean,
+  pgEnum, unique, index
+} from 'drizzle-orm/pg-core';
+import { relations } from 'drizzle-orm';
+import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
+import { z } from 'zod';
+
+// Énumérations PostgreSQL
+export const userRoleEnum = pgEnum('user_role', ['job_seeker', 'employer']);
+export const jobTypeEnum = pgEnum('job_type', ['full_time', 'part_time', 'contract', 'internship']);
+export const workArrangementEnum = pgEnum('work_arrangement', ['on_site', 'remote', 'hybrid']);
+export const applicationStatusEnum = pgEnum('application_status', ['pending', 'accepted', 'rejected']);
+
+// Table des utilisateurs avec contraintes avancées
 export const users = pgTable('users', {
   id: serial('id').primaryKey(),
   email: varchar('email', { length: 255 }).notNull().unique(),
   passwordHash: varchar('password_hash', { length: 255 }).notNull(),
-  role: varchar('role').$type<'job_seeker' | 'employer'>().notNull(),
+  role: userRoleEnum('role').notNull(),
   firstName: varchar('first_name', { length: 100 }),
   lastName: varchar('last_name', { length: 100 }),
-  createdAt: timestamp('created_at').defaultNow()
-});
+  phone: varchar('phone', { length: 20 }),
+  location: varchar('location', { length: 100 }),
+  bio: text('bio'),
+  avatarUrl: text('avatar_url'),
+  
+  // Champs spécifiques aux employeurs
+  companyName: varchar('company_name', { length: 100 }),
+  companyDescription: text('company_description'),
+  companyWebsite: varchar('company_website', { length: 255 }),
+  companySize: varchar('company_size', { length: 50 }),
+  
+  // Métadonnées
+  isActive: boolean('is_active').default(true),
+  emailVerified: boolean('email_verified').default(false),
+  lastLoginAt: timestamp('last_login_at'),
+  createdAt: timestamp('created_at').defaultNow(),
+  updatedAt: timestamp('updated_at').defaultNow()
+}, (table) => ({
+  emailIdx: index('users_email_idx').on(table.email),
+  roleIdx: index('users_role_idx').on(table.role),
+  locationIdx: index('users_location_idx').on(table.location),
+}));
 
+// Table des offres d'emploi avec indexation optimisée
 export const jobs = pgTable('jobs', {
   id: serial('id').primaryKey(),
   title: varchar('title', { length: 200 }).notNull(),
   description: text('description').notNull(),
+  requirements: text('requirements'),
   company: varchar('company', { length: 100 }).notNull(),
   location: varchar('location', { length: 100 }).notNull(),
-  employerId: integer('employer_id').references(() => users.id),
+  
+  // Informations salariales
+  salaryMin: integer('salary_min'),
+  salaryMax: integer('salary_max'),
+  currency: varchar('currency', { length: 3 }).default('MAD'),
+  
+  // Classifications
+  type: jobTypeEnum('type').notNull(),
+  workArrangement: workArrangementEnum('work_arrangement').notNull(),
+  category: varchar('category', { length: 100 }),
+  skills: text('skills').array(),
+  
+  // Relations et métadonnées
+  employerId: integer('employer_id').references(() => users.id, { onDelete: 'cascade' }),
+  employerAvatar: text('employer_avatar'),
+  status: varchar('status', { length: 20 }).default('active'),
+  
+  // Tracking
+  viewCount: integer('view_count').default(0),
+  applicationCount: integer('application_count').default(0),
+  
+  // Timestamps
+  createdAt: timestamp('created_at').defaultNow(),
+  updatedAt: timestamp('updated_at').defaultNow(),
+  expiresAt: timestamp('expires_at')
+}, (table) => ({
+  employerIdx: index('jobs_employer_idx').on(table.employerId),
+  locationIdx: index('jobs_location_idx').on(table.location),
+  typeIdx: index('jobs_type_idx').on(table.type),
+  statusIdx: index('jobs_status_idx').on(table.status),
+  createdAtIdx: index('jobs_created_at_idx').on(table.createdAt),
+  categoryIdx: index('jobs_category_idx').on(table.category),
+}));
+
+// Table des candidatures avec suivi complet
+export const applications = pgTable('applications', {
+  id: serial('id').primaryKey(),
+  jobId: integer('job_id').references(() => jobs.id, { onDelete: 'cascade' }),
+  userId: integer('user_id').references(() => users.id, { onDelete: 'cascade' }),
+  
+  // Informations candidat
+  firstName: varchar('first_name', { length: 100 }).notNull(),
+  lastName: varchar('last_name', { length: 100 }).notNull(),
+  email: varchar('email', { length: 255 }).notNull(),
+  phone: varchar('phone', { length: 20 }),
+  
+  // Documents
+  coverLetter: text('cover_letter'),
+  cvUrl: text('cv_url'),
+  portfolioUrl: text('portfolio_url'),
+  
+  // Statut et suivi
+  status: applicationStatusEnum('status').default('pending'),
+  notes: text('notes'), // Notes de l'employeur
+  
+  // Timestamps
+  createdAt: timestamp('created_at').defaultNow(),
+  updatedAt: timestamp('updated_at').defaultNow()
+}, (table) => ({
+  jobUserUnique: unique('applications_job_user_unique').on(table.jobId, table.userId),
+  jobIdx: index('applications_job_idx').on(table.jobId),
+  userIdx: index('applications_user_idx').on(table.userId),
+  statusIdx: index('applications_status_idx').on(table.status),
+}));
+
+// Système de messaging
+export const conversations = pgTable('conversations', {
+  id: serial('id').primaryKey(),
+  user1Id: integer('user1_id').references(() => users.id, { onDelete: 'cascade' }),
+  user2Id: integer('user2_id').references(() => users.id, { onDelete: 'cascade' }),
+  lastMessageAt: timestamp('last_message_at').defaultNow(),
   createdAt: timestamp('created_at').defaultNow()
+}, (table) => ({
+  usersUnique: unique('conversations_users_unique').on(table.user1Id, table.user2Id),
+  user1Idx: index('conversations_user1_idx').on(table.user1Id),
+  user2Idx: index('conversations_user2_idx').on(table.user2Id),
+}));
+
+export const messages = pgTable('messages', {
+  id: serial('id').primaryKey(),
+  conversationId: integer('conversation_id').references(() => conversations.id, { onDelete: 'cascade' }),
+  senderId: integer('sender_id').references(() => users.id, { onDelete: 'cascade' }),
+  content: text('content').notNull(),
+  
+  // Pièces jointes
+  attachmentUrl: text('attachment_url'),
+  attachmentType: varchar('attachment_type', { length: 50 }),
+  attachmentName: varchar('attachment_name', { length: 255 }),
+  
+  // Métadonnées
+  isRead: boolean('is_read').default(false),
+  createdAt: timestamp('created_at').defaultNow()
+}, (table) => ({
+  conversationIdx: index('messages_conversation_idx').on(table.conversationId),
+  senderIdx: index('messages_sender_idx').on(table.senderId),
+  createdAtIdx: index('messages_created_at_idx').on(table.createdAt),
+}));
+
+// Système de favoris/bookmarks
+export const bookmarks = pgTable('bookmarks', {
+  id: serial('id').primaryKey(),
+  userId: integer('user_id').references(() => users.id, { onDelete: 'cascade' }),
+  jobId: integer('job_id').references(() => jobs.id, { onDelete: 'cascade' }),
+  createdAt: timestamp('created_at').defaultNow()
+}, (table) => ({
+  userJobUnique: unique('bookmarks_user_job_unique').on(table.userId, table.jobId),
+  userIdx: index('bookmarks_user_idx').on(table.userId),
+  jobIdx: index('bookmarks_job_idx').on(table.jobId),
+}));
+
+// Relations Drizzle pour les jointures optimisées
+export const usersRelations = relations(users, ({ many }) => ({
+  jobs: many(jobs),
+  applications: many(applications),
+  sentMessages: many(messages),
+  bookmarks: many(bookmarks)
+}));
+
+export const jobsRelations = relations(jobs, ({ one, many }) => ({
+  employer: one(users, {
+    fields: [jobs.employerId],
+    references: [users.id]
+  }),
+  applications: many(applications),
+  bookmarks: many(bookmarks)
+}));
+
+export const applicationsRelations = relations(applications, ({ one }) => ({
+  job: one(jobs, {
+    fields: [applications.jobId],
+    references: [jobs.id]
+  }),
+  user: one(users, {
+    fields: [applications.userId],
+    references: [users.id]
+  })
+}));
+
+// Schémas Zod pour validation
+export const insertUserSchema = createInsertSchema(users, {
+  email: z.string().email('Email invalide'),
+  firstName: z.string().min(2, 'Prénom requis').max(100),
+  lastName: z.string().min(2, 'Nom requis').max(100),
+  phone: z.string().regex(/^(\+212|0)[0-9]{9}$/, 'Numéro de téléphone marocain invalide').optional()
 });
+
+export const insertJobSchema = createInsertSchema(jobs, {
+  title: z.string().min(5, 'Titre trop court').max(200, 'Titre trop long'),
+  description: z.string().min(50, 'Description trop courte'),
+  company: z.string().min(2, 'Nom d\'entreprise requis'),
+  location: z.string().min(2, 'Localisation requise'),
+  salaryMin: z.number().positive('Salaire minimum invalide').optional(),
+  salaryMax: z.number().positive('Salaire maximum invalide').optional()
+}).refine(data => !data.salaryMax || !data.salaryMin || data.salaryMax >= data.salaryMin, {
+  message: 'Le salaire maximum doit être supérieur au minimum',
+  path: ['salaryMax']
+});
+
+// Types TypeScript exportés
+export type User = typeof users.$inferSelect;
+export type InsertUser = z.infer<typeof insertUserSchema>;
+export type Job = typeof jobs.$inferSelect;
+export type InsertJob = z.infer<typeof insertJobSchema>;
+export type Application = typeof applications.$inferSelect;
+export type Message = typeof messages.$inferSelect;
+export type Conversation = typeof conversations.$inferSelect;
 ```
 
-#### 4.2.2 Développement Frontend
-
-**1. Configuration React Query :**
+**6. Couche d'Accès aux Données (Repository Pattern) :**
 
 ```typescript
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+// server/repositories/JobRepository.ts
+import { db } from '../utils/database';
+import { jobs, users, applications } from '../../shared/schema';
+import { eq, desc, ilike, and, sql, count } from 'drizzle-orm';
+import { logger } from '../utils/logger';
 
+export class JobRepository {
+  
+  async findAll(filters: {
+    search?: string;
+    location?: string;
+    type?: string;
+    category?: string;
+    limit?: number;
+    offset?: number;
+  } = {}) {
+    try {
+      const {
+        search,
+        location,
+        type,
+        category,
+        limit = 20,
+        offset = 0
+      } = filters;
+
+      let query = db
+        .select({
+          id: jobs.id,
+          title: jobs.title,
+          description: jobs.description,
+          company: jobs.company,
+          location: jobs.location,
+          salaryMin: jobs.salaryMin,
+          salaryMax: jobs.salaryMax,
+          type: jobs.type,
+          workArrangement: jobs.workArrangement,
+          category: jobs.category,
+          employerId: jobs.employerId,
+          employerAvatar: jobs.employerAvatar,
+          createdAt: jobs.createdAt,
+          applicationCount: jobs.applicationCount,
+          viewCount: jobs.viewCount
+        })
+        .from(jobs)
+        .where(eq(jobs.status, 'active'));
+
+      // Application des filtres
+      const conditions = [];
+
+      if (search) {
+        conditions.push(
+          sql`(${ilike(jobs.title, `%${search}%`)} OR ${ilike(jobs.description, `%${search}%`)} OR ${ilike(jobs.company, `%${search}%`)})`
+        );
+      }
+
+      if (location) {
+        conditions.push(ilike(jobs.location, `%${location}%`));
+      }
+
+      if (type) {
+        conditions.push(eq(jobs.type, type as any));
+      }
+
+      if (category) {
+        conditions.push(eq(jobs.category, category));
+      }
+
+      if (conditions.length > 0) {
+        query = query.where(and(...conditions));
+      }
+
+      const result = await query
+        .orderBy(desc(jobs.createdAt))
+        .limit(limit)
+        .offset(offset);
+
+      // Comptage total pour pagination
+      const totalQuery = db
+        .select({ count: count() })
+        .from(jobs)
+        .where(eq(jobs.status, 'active'));
+
+      if (conditions.length > 0) {
+        totalQuery.where(and(...conditions));
+      }
+
+      const [totalResult] = await totalQuery;
+
+      return {
+        jobs: result,
+        total: totalResult.count,
+        hasMore: offset + limit < totalResult.count
+      };
+    } catch (error) {
+      logger.error('Erreur lors de la récupération des emplois:', error);
+      throw error;
+    }
+  }
+
+  async findById(id: number) {
+    const [job] = await db
+      .select({
+        id: jobs.id,
+        title: jobs.title,
+        description: jobs.description,
+        requirements: jobs.requirements,
+        company: jobs.company,
+        location: jobs.location,
+        salaryMin: jobs.salaryMin,
+        salaryMax: jobs.salaryMax,
+        currency: jobs.currency,
+        type: jobs.type,
+        workArrangement: jobs.workArrangement,
+        category: jobs.category,
+        skills: jobs.skills,
+        employerId: jobs.employerId,
+        employerAvatar: jobs.employerAvatar,
+        createdAt: jobs.createdAt,
+        updatedAt: jobs.updatedAt,
+        // Informations employeur
+        employerName: sql<string>`${users.firstName} || ' ' || ${users.lastName}`.as('employerName'),
+        employerCompany: users.companyName,
+        employerBio: users.companyDescription
+      })
+      .from(jobs)
+      .leftJoin(users, eq(jobs.employerId, users.id))
+      .where(and(eq(jobs.id, id), eq(jobs.status, 'active')));
+
+    // Incrémenter le compteur de vues
+    await db
+      .update(jobs)
+      .set({ viewCount: sql`${jobs.viewCount} + 1` })
+      .where(eq(jobs.id, id));
+
+    return job;
+  }
+
+  async create(jobData: any, employerId: number) {
+    const [newJob] = await db
+      .insert(jobs)
+      .values({
+        ...jobData,
+        employerId,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      })
+      .returning();
+
+    logger.info(`Nouvel emploi créé: ${newJob.id} par employeur ${employerId}`);
+    return newJob;
+  }
+
+  async update(id: number, jobData: any, employerId: number) {
+    const [updatedJob] = await db
+      .update(jobs)
+      .set({
+        ...jobData,
+        updatedAt: new Date()
+      })
+      .where(and(eq(jobs.id, id), eq(jobs.employerId, employerId)))
+      .returning();
+
+    if (!updatedJob) {
+      throw new Error('Emploi non trouvé ou non autorisé');
+    }
+
+    return updatedJob;
+  }
+
+  async delete(id: number, employerId: number) {
+    const [deletedJob] = await db
+      .update(jobs)
+      .set({ status: 'deleted', updatedAt: new Date() })
+      .where(and(eq(jobs.id, id), eq(jobs.employerId, employerId)))
+      .returning();
+
+    if (!deletedJob) {
+      throw new Error('Emploi non trouvé ou non autorisé');
+    }
+
+    return deletedJob;
+  }
+
+  async getByEmployer(employerId: number, status?: string) {
+    let query = db
+      .select()
+      .from(jobs)
+      .where(eq(jobs.employerId, employerId));
+
+    if (status) {
+      query = query.where(and(eq(jobs.employerId, employerId), eq(jobs.status, status)));
+    }
+
+    return query.orderBy(desc(jobs.createdAt));
+  }
+}
+```
+
+#### 4.2.3 Développement Frontend Approfondi
+
+**1. Configuration React Query et Architecture État :**
+
+```typescript
+// client/src/lib/queryClient.ts
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
+import { toast } from '../hooks/use-toast';
+
+// Configuration avancée du client React Query
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       staleTime: 5 * 60 * 1000, // 5 minutes
-      cacheTime: 10 * 60 * 1000, // 10 minutes
-      retry: 2,
-      refetchOnWindowFocus: false
+      gcTime: 10 * 60 * 1000, // 10 minutes (anciennement cacheTime)
+      retry: (failureCount, error: any) => {
+        // Pas de retry pour les erreurs 401/403
+        if (error?.status === 401 || error?.status === 403) {
+          return false;
+        }
+        // Retry jusqu'à 3 fois pour les autres erreurs
+        return failureCount < 3;
+      },
+      retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
+      refetchOnWindowFocus: false,
+      refetchOnReconnect: true,
+      networkMode: 'online'
+    },
+    mutations: {
+      retry: 1,
+      networkMode: 'online',
+      onError: (error: any) => {
+        // Gestion globale des erreurs de mutation
+        if (error?.status !== 401) {
+          toast({
+            title: 'Erreur',
+            description: error?.message || 'Une erreur est survenue',
+            variant: 'destructive'
+          });
+        }
+      }
     }
   }
 });
 
-// Configuration fetch par défaut
+// Fonction fetch personnalisée avec gestion d'erreurs
+export const apiRequest = async (
+  method: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH',
+  url: string,
+  data?: any,
+  options?: RequestInit
+): Promise<any> => {
+  const token = localStorage.getItem('auth_token');
+  
+  const config: RequestInit = {
+    method,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token && { Authorization: `Bearer ${token}` }),
+      ...options?.headers
+    },
+    ...options
+  };
+
+  if (data && method !== 'GET') {
+    config.body = JSON.stringify(data);
+  }
+
+  try {
+    const response = await fetch(url, config);
+    
+    // Gestion des erreurs HTTP
+    if (!response.ok) {
+      let errorMessage = 'Erreur réseau';
+      
+      try {
+        const errorData = await response.json();
+        errorMessage = errorData.message || errorData.error || errorMessage;
+      } catch {
+        errorMessage = response.statusText || errorMessage;
+      }
+
+      const error = new Error(errorMessage) as any;
+      error.status = response.status;
+      error.statusText = response.statusText;
+      
+      // Redirection vers login pour les erreurs 401
+      if (response.status === 401) {
+        localStorage.removeItem('auth_token');
+        window.location.href = '/login';
+      }
+      
+      throw error;
+    }
+
+    // Gestion des réponses vides (204 No Content)
+    if (response.status === 204) {
+      return null;
+    }
+
+    const contentType = response.headers.get('content-type');
+    if (contentType?.includes('application/json')) {
+      return response.json();
+    }
+    
+    return response.text();
+  } catch (error: any) {
+    // Gestion des erreurs réseau
+    if (!navigator.onLine) {
+      error.message = 'Connexion internet requise';
+    } else if (error.name === 'TypeError' && error.message.includes('fetch')) {
+      error.message = 'Impossible de contacter le serveur';
+    }
+    
+    throw error;
+  }
+};
+
+// Configuration des query defaults avec la fonction fetch personnalisée
 queryClient.setQueryDefaults(['api'], {
-  queryFn: async ({ queryKey }) => {
-    const response = await fetch(queryKey[0] as string);
-    if (!response.ok) throw new Error('Erreur réseau');
-    return response.json();
+  queryFn: async ({ queryKey, signal }) => {
+    const [url, ...params] = queryKey as [string, ...any[]];
+    
+    // Construction de l'URL avec paramètres
+    let fullUrl = url;
+    if (params.length > 0) {
+      const searchParams = new URLSearchParams();
+      params.forEach((param, index) => {
+        if (param !== undefined && param !== null) {
+          searchParams.append(`param_${index}`, String(param));
+        }
+      });
+      fullUrl += `?${searchParams.toString()}`;
+    }
+
+    return apiRequest('GET', fullUrl, undefined, { signal });
   }
 });
+
+export { queryClient };
+
+// Provider React Query avec DevTools
+export const QueryProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  return (
+    <QueryClientProvider client={queryClient}>
+      {children}
+      {process.env.NODE_ENV === 'development' && (
+        <ReactQueryDevtools initialIsOpen={false} position="bottom-right" />
+      )}
+    </QueryClientProvider>
+  );
+};
 ```
 
-**2. Composants UI Réutilisables :**
+**2. Hooks Personnalisés pour la Gestion d'État :**
+
+```typescript
+// client/src/hooks/useJobs.ts
+import { useQuery, useMutation, useInfiniteQuery } from '@tanstack/react-query';
+import { apiRequest, queryClient } from '../lib/queryClient';
+import { Job } from '../../shared/schema';
+
+interface JobFilters {
+  search?: string;
+  location?: string;
+  type?: string;
+  category?: string;
+  workArrangement?: string;
+}
+
+export const useJobs = (filters: JobFilters = {}) => {
+  return useQuery({
+    queryKey: ['/api/jobs', filters],
+    queryFn: async () => {
+      const params = new URLSearchParams();
+      Object.entries(filters).forEach(([key, value]) => {
+        if (value) params.append(key, value);
+      });
+      
+      const url = `/api/jobs${params.toString() ? `?${params.toString()}` : ''}`;
+      return apiRequest('GET', url);
+    },
+    staleTime: 2 * 60 * 1000, // 2 minutes pour les recherches d'emplois
+  });
+};
+
+export const useInfiniteJobs = (filters: JobFilters = {}) => {
+  return useInfiniteQuery({
+    queryKey: ['/api/jobs/infinite', filters],
+    queryFn: async ({ pageParam = 0 }) => {
+      const params = new URLSearchParams();
+      Object.entries(filters).forEach(([key, value]) => {
+        if (value) params.append(key, value);
+      });
+      params.append('offset', pageParam.toString());
+      params.append('limit', '20');
+      
+      const url = `/api/jobs?${params.toString()}`;
+      return apiRequest('GET', url);
+    },
+    getNextPageParam: (lastPage, allPages) => {
+      if (!lastPage.hasMore) return undefined;
+      return allPages.length * 20; // Offset pour la page suivante
+    },
+    initialPageParam: 0
+  });
+};
+
+export const useJob = (id: number) => {
+  return useQuery({
+    queryKey: ['/api/jobs', id],
+    queryFn: async () => apiRequest('GET', `/api/jobs/${id}`),
+    enabled: !!id,
+    staleTime: 5 * 60 * 1000, // 5 minutes pour un job spécifique
+  });
+};
+
+export const useCreateJob = () => {
+  return useMutation({
+    mutationFn: async (jobData: any) => {
+      return apiRequest('POST', '/api/jobs', jobData);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/jobs'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/employer/jobs'] });
+    }
+  });
+};
+
+export const useUpdateJob = () => {
+  return useMutation({
+    mutationFn: async ({ id, ...jobData }: { id: number; [key: string]: any }) => {
+      return apiRequest('PUT', `/api/jobs/${id}`, jobData);
+    },
+    onSuccess: (data, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['/api/jobs'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/jobs', variables.id] });
+      queryClient.invalidateQueries({ queryKey: ['/api/employer/jobs'] });
+    }
+  });
+};
+
+export const useDeleteJob = () => {
+  return useMutation({
+    mutationFn: async (id: number) => {
+      return apiRequest('DELETE', `/api/jobs/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/jobs'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/employer/jobs'] });
+    }
+  });
+};
+```
+
+```typescript
+// client/src/hooks/useAuth.ts
+import { useQuery, useMutation } from '@tanstack/react-query';
+import { apiRequest, queryClient } from '../lib/queryClient';
+import { useLocation } from 'wouter';
+import { toast } from './use-toast';
+
+interface LoginData {
+  email: string;
+  password: string;
+}
+
+interface RegisterData {
+  email: string;
+  password: string;
+  firstName: string;
+  lastName: string;
+  role: 'job_seeker' | 'employer';
+  companyName?: string;
+}
+
+export const useAuth = () => {
+  const [, setLocation] = useLocation();
+
+  // Récupération des informations utilisateur
+  const { data: user, isLoading, error } = useQuery({
+    queryKey: ['/api/auth/me'],
+    queryFn: async () => {
+      const token = localStorage.getItem('auth_token');
+      if (!token) throw new Error('No token');
+      return apiRequest('GET', '/api/auth/me');
+    },
+    retry: false,
+    staleTime: 10 * 60 * 1000, // 10 minutes
+  });
+
+  // Mutation de connexion
+  const loginMutation = useMutation({
+    mutationFn: async (data: LoginData) => {
+      const response = await apiRequest('POST', '/api/auth/login', data);
+      localStorage.setItem('auth_token', response.token);
+      return response;
+    },
+    onSuccess: (data) => {
+      queryClient.setQueryData(['/api/auth/me'], data.user);
+      toast({
+        title: 'Connexion réussie',
+        description: `Bienvenue ${data.user.firstName}!`
+      });
+      
+      // Redirection basée sur le rôle
+      if (data.user.role === 'employer') {
+        setLocation('/employer-dashboard');
+      } else {
+        setLocation('/dashboard');
+      }
+    },
+    onError: (error: any) => {
+      toast({
+        title: 'Erreur de connexion',
+        description: error.message || 'Identifiants incorrects',
+        variant: 'destructive'
+      });
+    }
+  });
+
+  // Mutation d'inscription
+  const registerMutation = useMutation({
+    mutationFn: async (data: RegisterData) => {
+      const response = await apiRequest('POST', '/api/auth/register', data);
+      localStorage.setItem('auth_token', response.token);
+      return response;
+    },
+    onSuccess: (data) => {
+      queryClient.setQueryData(['/api/auth/me'], data.user);
+      toast({
+        title: 'Inscription réussie',
+        description: `Bienvenue sur Jobbit, ${data.user.firstName}!`
+      });
+      
+      setLocation(data.user.role === 'employer' ? '/employer-dashboard' : '/dashboard');
+    },
+    onError: (error: any) => {
+      toast({
+        title: 'Erreur d\'inscription',
+        description: error.message || 'Impossible de créer le compte',
+        variant: 'destructive'
+      });
+    }
+  });
+
+  // Fonction de déconnexion
+  const logout = () => {
+    localStorage.removeItem('auth_token');
+    queryClient.removeQueries({ queryKey: ['/api/auth/me'] });
+    queryClient.clear(); // Nettoyer tout le cache
+    setLocation('/login');
+    toast({
+      title: 'Déconnexion',
+      description: 'À bientôt sur Jobbit!'
+    });
+  };
+
+  return {
+    user,
+    isLoading,
+    isAuthenticated: !!user && !error,
+    login: loginMutation.mutate,
+    register: registerMutation.mutate,
+    logout,
+    isLoginLoading: loginMutation.isPending,
+    isRegisterLoading: registerMutation.isPending
+  };
+};
+```
+
+**3. Composants UI Avancés et Réutilisables :**
 
 ```typescript
 interface JobCardProps {
@@ -823,9 +1998,9 @@ artillery quick --count 100 --num 10 http://localhost:5000/api/jobs
 **Stratégie de Déploiement :**
 
 **1. Environnements :**
-- **Développement :** Replit Cloud
-- **Staging :** Serveur de test
-- **Production :** Infrastructure cloud scalable
+- **Développement :** Machine locale avec Docker
+- **Staging :** Serveur de test sur VPS
+- **Production :** Infrastructure cloud scalable (AWS/DigitalOcean)
 
 **2. Pipeline CI/CD :**
 
