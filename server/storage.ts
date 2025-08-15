@@ -636,12 +636,12 @@ export class DatabaseStorage implements IStorage {
     }
     
     // For each group with duplicates, keep the oldest and delete the rest
-    for (const [key, conversations] of Array.from(conversationGroups.entries())) {
-      if (conversations.length > 1) {
+    for (const [key, groupConversations] of Array.from(conversationGroups.entries())) {
+      if (groupConversations.length > 1) {
         // Sort by creation date, keep the oldest
-        conversations.sort((a: any, b: any) => new Date(a.createdAt!).getTime() - new Date(b.createdAt!).getTime());
-        const keepConversation = conversations[0];
-        const duplicates = conversations.slice(1);
+        groupConversations.sort((a: any, b: any) => new Date(a.createdAt!).getTime() - new Date(b.createdAt!).getTime());
+        const keepConversation = groupConversations[0];
+        const duplicates = groupConversations.slice(1);
         
         // Move all messages from duplicates to the main conversation
         for (const duplicate of duplicates) {
