@@ -1,3 +1,4 @@
+import { useState, useCallback, useEffect, useRef } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useAuth } from "@/components/auth-provider";
@@ -16,9 +17,13 @@ import { formatRelativeTime } from "@/lib/utils";
 import { WORK_ARRANGEMENTS } from "@/lib/constants";
 import { useToast } from "@/hooks/use-toast";
 
+const ITEMS_PER_LOAD = 6;
+
 export default function AllSavedJobs() {
   const { user } = useAuth();
   const [, setLocation] = useLocation();
+  const [displayedJobs, setDisplayedJobs] = useState(ITEMS_PER_LOAD);
+  const observerRef = useRef<HTMLDivElement>(null);
 
   const { toast } = useToast();
 
@@ -58,29 +63,6 @@ export default function AllSavedJobs() {
     removeBookmarkMutation.mutate(jobId);
   };
 
-  // Infinite scroll callback
-  const loadMoreJobs = useCallback(() => {
-    setDisplayedJobs(prev => Math.min(prev + ITEMS_PER_LOAD, savedJobsQuery.data?.length || 0));
-  }, [savedJobsQuery.data?.length, ITEMS_PER_LOAD]);
-
-  // Intersection Observer for infinite scroll
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting && savedJobsQuery.data && displayedJobs < savedJobsQuery.data.length) {
-          loadMoreJobs();
-        }
-      },
-      { threshold: 0.1 }
-    );
-
-    if (observerRef.current && savedJobsQuery.data && displayedJobs < savedJobsQuery.data.length) {
-      observer.observe(observerRef.current);
-    }
-
-    return () => observer.disconnect();
-  }, [loadMoreJobs, displayedJobs, savedJobsQuery.data]);
-
   // Fetch user bookmarks
   const { data: bookmarkedJobIds = [] } = useQuery<number[]>({
     queryKey: ["/api/bookmarks"],
@@ -110,6 +92,29 @@ export default function AllSavedJobs() {
     },
     enabled: bookmarkedJobIds.length > 0,
   });
+
+  // Infinite scroll callback
+  const loadMoreJobs = useCallback(() => {
+    setDisplayedJobs(prev => Math.min(prev + ITEMS_PER_LOAD, savedJobsQuery.data?.length || 0));
+  }, [savedJobsQuery.data?.length]);
+
+  // Intersection Observer for infinite scroll
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && savedJobsQuery.data && displayedJobs < savedJobsQuery.data.length) {
+          loadMoreJobs();
+        }
+      },
+      { threshold: 0.1 }
+    );
+
+    if (observerRef.current && savedJobsQuery.data && displayedJobs < savedJobsQuery.data.length) {
+      observer.observe(observerRef.current);
+    }
+
+    return () => observer.disconnect();
+  }, [loadMoreJobs, displayedJobs, savedJobsQuery.data]);
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -144,13 +149,13 @@ export default function AllSavedJobs() {
               </div>
             ) : savedJobsQuery.data && savedJobsQuery.data.length > 0 ? (
               <div className="space-y-4">
-                {savedJobsQuery.data.map((job) => (
+                {savedJobsQuery.data.slice(0, displayedJobs).map((job) => (
                   <div key={job.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
                     <div className="flex items-center space-x-4">
                       <Avatar className="w-10 h-10">
-                        <AvatarImage src={job.employerAvatar} alt={job.company} />
-                        <AvatarFallback className={`${getAvatarFallback(job.company).className} font-semibold text-sm`}>
-                          {getAvatarFallback(job.company).initials}
+                        <AvatarImage src={job.employerAvatar || ""} alt={job.company} />
+                        <AvatarFallback className={`${getAvatarFallback(job.company || "Company").className} font-semibold text-sm`}>
+                          {getAvatarFallback(job.company || "Company").initials}
                         </AvatarFallback>
                       </Avatar>
                       <div>
@@ -182,6 +187,22 @@ export default function AllSavedJobs() {
                     </div>
                   </div>
                 ))}
+                
+                {/* Show More Button */}
+                {savedJobsQuery.data && displayedJobs < savedJobsQuery.data.length && (
+                  <div className="text-center pt-4">
+                    <Button 
+                      variant="outline" 
+                      onClick={loadMoreJobs}
+                      className="w-full"
+                    >
+                      Show More ({savedJobsQuery.data.length - displayedJobs} remaining)
+                    </Button>
+                  </div>
+                )}
+                
+                {/* Intersection Observer Target */}
+                <div ref={observerRef} className="h-4" />
               </div>
             ) : (
               <div className="text-center py-8">
