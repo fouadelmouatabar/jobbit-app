@@ -21,22 +21,9 @@ export default function Home() {
     queryKey: ["/api/jobs"],
   });
 
-  // Get popular search terms from actual job data
+  // Get popular search terms
   const getPopularSearches = () => {
-    if (!jobs.length) return ['Technology', 'Engineering', 'Finance', 'Customer Service'];
-    
-    // Get most common categories from active jobs
-    const categoryCount: Record<string, number> = {};
-    jobs.filter(job => job.isActive).forEach(job => {
-      categoryCount[job.category] = (categoryCount[job.category] || 0) + 1;
-    });
-    
-    const popularCategories = Object.entries(categoryCount)
-      .sort(([, a], [, b]) => b - a)
-      .slice(0, 4)
-      .map(([category]) => category);
-    
-    return popularCategories.length > 0 ? popularCategories : ['Technology', 'Engineering', 'Finance', 'Operations'];
+    return ['Customer', 'Banking', 'Analyst', 'Operations', 'Manager'];
   };
 
   // Get user's applications if they're a job seeker
