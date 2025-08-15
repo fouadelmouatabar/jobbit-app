@@ -21,6 +21,24 @@ export default function Home() {
     queryKey: ["/api/jobs"],
   });
 
+  // Get popular search terms from actual job data
+  const getPopularSearches = () => {
+    if (!jobs.length) return ['Technology', 'Engineering', 'Finance', 'Customer Service'];
+    
+    // Get most common categories from active jobs
+    const categoryCount: Record<string, number> = {};
+    jobs.filter(job => job.isActive).forEach(job => {
+      categoryCount[job.category] = (categoryCount[job.category] || 0) + 1;
+    });
+    
+    const popularCategories = Object.entries(categoryCount)
+      .sort(([, a], [, b]) => b - a)
+      .slice(0, 4)
+      .map(([category]) => category);
+    
+    return popularCategories.length > 0 ? popularCategories : ['Technology', 'Engineering', 'Finance', 'Operations'];
+  };
+
   // Get user's applications if they're a job seeker
   const { data: userApplications } = useQuery<Array<{ jobId: number; [key: string]: any }>>({
     queryKey: ['/api/applications/user'],
@@ -107,7 +125,7 @@ export default function Home() {
                     <div className="mt-4 flex flex-wrap gap-2 justify-center">
                       <span className="text-xs sm:text-sm text-gray-500 mr-2 hidden sm:inline">Popular searches:</span>
                       <span className="text-xs text-gray-500 mr-2 sm:hidden">Popular:</span>
-                      {['React Developer', 'Marketing Manager', 'Data Analyst', 'Sales Representative'].map((term) => (
+                      {getPopularSearches().map((term) => (
                         <button
                           key={term}
                           type="button"
