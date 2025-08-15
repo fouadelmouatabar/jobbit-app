@@ -1,4 +1,4 @@
-import { and, eq, like, gte, lte } from "drizzle-orm";
+import { and, eq, like, gte, lte, ilike, or } from "drizzle-orm";
 import { jobs } from "@shared/schema";
 
 export interface JobFilters {
@@ -13,7 +13,14 @@ export function buildJobConditions(filters: JobFilters) {
   const conditions = [];
 
   if (filters.search) {
-    conditions.push(like(jobs.title, `%${filters.search}%`));
+    // Case-insensitive search across title, description, and skills
+    conditions.push(
+      or(
+        ilike(jobs.title, `%${filters.search}%`),
+        ilike(jobs.description, `%${filters.search}%`),
+        ilike(jobs.company, `%${filters.search}%`)
+      )
+    );
   }
   if (filters.location && filters.location !== "All Cities") {
     conditions.push(eq(jobs.location, filters.location));
