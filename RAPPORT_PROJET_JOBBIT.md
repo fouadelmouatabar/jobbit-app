@@ -199,26 +199,10 @@ Cache Layer → Database Pool → File Storage
 
 1. **Authentification et Autorisation :**
    ```typescript
-   // Exemple configuration sécurité
    const securityConfig = {
-     jwt: {
-       algorithm: 'RS256',
-       expiresIn: '15m',
-       refreshTokenExpiry: '7d',
-       rotationEnabled: true
-     },
-     passwords: {
-       minLength: 12,
-       requireSpecialChars: true,
-       bcryptRounds: 12,
-       preventReuse: 5 // derniers mots de passe
-     },
-     sessions: {
-       httpOnly: true,
-       secure: true,
-       sameSite: 'strict',
-       maxAge: 24 * 60 * 60 * 1000 // 24h
-     }
+     jwt: { algorithm: 'RS256', expiresIn: '15m' },
+     passwords: { minLength: 12, bcryptRounds: 12 },
+     sessions: { httpOnly: true, secure: true }
    }
    ```
 
@@ -239,11 +223,9 @@ Cache Layer → Database Pool → File Storage
 
 1. **Responsive Design Multi-Device :**
    ```css
-   /* Breakpoints optimisés pour marché marocain */
-   @media (max-width: 320px) { /* Feature phones */ }
-   @media (min-width: 321px) and (max-width: 768px) { /* Smartphones */ }
-   @media (min-width: 769px) and (max-width: 1024px) { /* Tablets */ }
-   @media (min-width: 1025px) { /* Desktop */ }
+   /* Breakpoints : Mobile (320px), Tablet (768px), Desktop (1024px+) */
+   @media (max-width: 768px) { /* Mobile first */ }
+   @media (min-width: 1024px) { /* Desktop */ }
    ```
 
 2. **Accessibilité WCAG 2.1 AA :**
@@ -256,16 +238,8 @@ Cache Layer → Database Pool → File Storage
 3. **Internationalisation (i18n) :**
    ```json
    {
-     "fr": {
-       "job.apply": "Postuler",
-       "job.salary": "Salaire",
-       "job.location": "Localisation"
-     },
-     "ar": {
-       "job.apply": "التقديم",
-       "job.salary": "الراتب", 
-       "job.location": "الموقع"
-     }
+     "fr": { "job.apply": "Postuler", "job.salary": "Salaire" },
+     "ar": { "job.apply": "التقديم", "job.salary": "الراتب" }
    }
    ```
 
@@ -632,70 +606,35 @@ App
 | **Total Blocking Time** | 89ms | < 300ms | **Excellent** ✅ |
 | **Speed Index** | 1.4s | < 3.4s | **Excellent** ✅ |
 
-**Analyse Détaillée Bundle JavaScript :**
+**Analyse Bundle JavaScript :**
 ```
-Production Bundle Analysis:
-├── Main Bundle: 187KB (gzipped: 62KB)
-│   ├── React Runtime: 45KB
-│   ├── Application Code: 89KB  
-│   ├── UI Components: 31KB
-│   └── Utils/Helpers: 22KB
-├── Vendor Bundle: 312KB (gzipped: 98KB)
-│   ├── React Query: 47KB
-│   ├── Form Libraries: 33KB
-│   ├── Date/UI Libraries: 89KB
-│   └── Other Dependencies: 143KB
-└── Dynamic Imports: 156KB (lazy-loaded)
-    ├── Dashboard Routes: 67KB
-    ├── Employer Features: 51KB
-    └── Admin Interface: 38KB
-
-Total Initial Load: 499KB → 160KB (gzipped)
+Production Bundle: 499KB → 160KB (gzipped)
+├── Main Bundle: 187KB (React + App code)
+├── Vendor Bundle: 312KB (Libraries)
+└── Dynamic Imports: 156KB (lazy-loaded routes)
 ```
 
 **Performance Backend - Analyse Approfondie :**
 
-**Métriques API (Tests de charge Artillery - 1000 utilisateurs simultanés) :**
+**Tests de Charge (1000 utilisateurs simultanés) :**
 ```bash
-# Configuration test
-artillery quick --count 1000 --num 50 --duration 300 http://jobbit.ma/api
+artillery quick --count 1000 --duration 300 http://jobbit.ma/api
 
-Résultats:
-├── Requests Total: 847,239
-├── Request Rate: 2,824/sec (pic)
-├── Response Times:
-│   ├── min: 12ms
-│   ├── median: 156ms
-│   ├── p95: 287ms
-│   ├── p99: 445ms
-│   └── max: 1,247ms
-├── HTTP Codes:
-│   ├── 200: 98.7% (836,289 requests)
-│   ├── 429: 1.1% (9,319 rate limited)
-│   ├── 500: 0.2% (1,631 server errors)
-│   └── autres: <0.1%
-└── Connection Errors: 0.02%
+Résultats: 847K requests, 2.8K req/sec
+├── Response Times: median 156ms, p95 287ms
+├── Success Rate: 98.7% (200 OK)
+└── Error Rate: 0.2% (500 errors)
 ```
 
-**Analyse Performance Base de Données :**
+**Optimisation Base de Données :**
 ```sql
--- Requêtes les plus coûteuses (pg_stat_statements)
-SELECT 
-  query,
-  calls,
-  total_time,
-  mean_time,
-  stddev_time
-FROM pg_stat_statements 
-WHERE total_time > 1000
-ORDER BY total_time DESC;
-
-Top 5 Requêtes Optimisées:
-1. Jobs Search (with filters): 23ms avg
-2. User Authentication: 15ms avg  
-3. Application Creation: 31ms avg
-4. Messages Fetch: 19ms avg
-5. Dashboard Analytics: 45ms avg
+-- Requêtes optimisées (pg_stat_statements)
+Top 5 Query Performance:
+├── Jobs Search: 23ms avg
+├── User Auth: 15ms avg  
+├── Application Creation: 31ms avg
+├── Messages: 19ms avg
+└── Dashboard: 45ms avg
 ```
 
 **Optimisations Appliquées :**
@@ -710,51 +649,18 @@ Top 5 Requêtes Optimisées:
 **Métriques d'Adoption Utilisateur (90 jours post-lancement) :**
 
 **Acquisition :**
-```
-Utilisateurs Enregistrés: 2,847
-├── Job Seekers: 2,156 (75.7%)
-├── Employers: 691 (24.3%)
-└── Conversion Signup: 23.4% (vs 8% marché)
-
-Canaux d'Acquisition:
-├── Recherche Organique: 34.2%
-├── Réseaux Sociaux: 28.7%
-├── Bouche-à-oreille: 19.4%
-├── Publicité Payante: 12.1%
-└── Autres: 5.6%
-```
+- **Utilisateurs** : 2,847 (75.7% job seekers, 24.3% employers)
+- **Conversion** : 23.4% vs 8% marché
+- **Canaux** : Organique 34%, Social 29%, Bouche-à-oreille 19%
 
 **Engagement et Rétention :**
-```
-Métriques d'Engagement (30 jours):
-├── DAU (Daily Active Users): 1,247
-├── WAU (Weekly Active Users): 2,089
-├── MAU (Monthly Active Users): 2,634
-├── Session Duration: 8.4 min (vs 4.2 min industrie)
-├── Pages per Session: 5.7
-└── Bounce Rate: 21.3% (vs 68% sites emploi)
+- **Utilisateurs actifs** : 1,247 DAU, 2,634 MAU
+- **Session** : 8.4 min (vs 4.2 industrie), 5.7 pages/session
+- **Rétention** : J1: 78%, J7: 52%, J30: 35%
 
-Rétention:
-├── Jour 1: 78.4%
-├── Jour 7: 52.1% 
-├── Jour 30: 34.7%
-└── Jour 90: 23.2%
-```
-
-**Performance Business - Jobs & Applications :**
-```
-Jobs Posted: 1,456
-├── Active Jobs: 1,089 (74.8%)
-├── Filled Positions: 367 (25.2%)
-└── Average Time to Fill: 18.4 jours
-
-Applications Submitted: 8,934
-├── Pending Review: 2,156 (24.1%)
-├── Interview Stage: 1,789 (20.0%)  
-├── Hired: 734 (8.2%)
-├── Rejected: 4,255 (47.7%)
-└── Application Success Rate: 8.2% (vs 2.4% industrie)
-```
+**Performance Business :**
+- **Jobs** : 1,456 postés, 1,089 actifs, 367 pourvus (18.4 jours avg)
+- **Applications** : 8,934 soumises, taux succès 8.2% (vs 2.4% industrie)
 
 **Analyse Comparative Industrie :**
 | KPI | Jobbit | Industrie | Performance |
@@ -769,57 +675,19 @@ Applications Submitted: 8,934
 
 **Architecture de Monitoring :**
 ```
-Application Monitoring Stack:
-├── APM: New Relic/DataDog
-│   ├── Performance Tracking
-│   ├── Error Monitoring  
-│   ├── Database Insights
-│   └── User Experience
-├── Infrastructure: Prometheus + Grafana
-│   ├── Server Metrics
-│   ├── Container Health
-│   ├── Network Performance
-│   └── Resource Utilization
-├── Logs: ELK Stack (Elasticsearch, Logstash, Kibana)
-│   ├── Application Logs
-│   ├── Access Logs
-│   ├── Error Logs  
-│   └── Audit Trails
-└── Uptime: Pingdom + Custom Health Checks
-    ├── Endpoint Monitoring
-    ├── SSL Certificate Tracking
-    ├── Performance Benchmarks
-    └── Alerting Rules
+Stack de Monitoring:
+├── APM: DataDog (Performance, Errors, DB)
+├── Infrastructure: Prometheus + Grafana 
+├── Logs: ELK Stack (Application, Access, Audit)
+└── Uptime: Pingdom + Health Checks
 ```
 
-**Tableau de Bord Métiers :**
+**KPI Dashboard :**
 ```typescript
-// KPI Dashboard automatisé
 const dashboardMetrics = {
-  recruitment: {
-    jobsPosted: count('jobs', { status: 'active' }),
-    applicationsReceived: count('applications'),
-    interviewsScheduled: count('applications', { status: 'interview' }),
-    hiresCompleted: count('applications', { status: 'hired' }),
-    averageTimeToHire: avg('applications.created_at - applications.updated_at')
-  },
-  
-  userEngagement: {
-    dailyActiveUsers: uniqueCount('user_sessions', { date: 'today' }),
-    averageSessionDuration: avg('user_sessions.duration'),
-    featuresUsage: {
-      messaging: count('messages'),
-      jobBookmarks: count('bookmarks'),
-      profileViews: count('profile_views')
-    }
-  },
-  
-  platformHealth: {
-    apiResponseTime: percentile('api_requests.duration', 95),
-    errorRate: rate('api_requests', { status: 'error' }),
-    databaseConnections: current('db_connections.active'),
-    serverMemoryUsage: current('server.memory.percentage')
-  }
+  recruitment: { jobsPosted, applicationsReceived, hiresCompleted },
+  engagement: { dailyUsers, sessionDuration, featureUsage },
+  health: { apiResponseTime, errorRate, serverMetrics }
 }
 ```
 
@@ -854,1564 +722,55 @@ const dashboardMetrics = {
 
 ## CHAPITRE 4 : RÉALISATION DU PROJET
 
-### 4.1 Arsenal Technologique et Méthodologique de Développement
+### 4.1 Outils de Réalisation
 
-#### 4.1.1 Infrastructure de Développement Professionnelle
+#### 4.1.1 Environnement de Développement
 
-**Architecture de l'Environnement de Développement :**
+**IDE et Outils :**
+- **Visual Studio Code** : IDE principal avec extensions TypeScript, ESLint, Prettier
+- **Git** : Gestionnaire de versions distribué avec GitFlow
+- **npm** : Gestionnaire de packages Node.js
+- **Postman** : Tests et documentation API
+- **pgAdmin** : Administration base de données PostgreSQL
 
-Notre approche méthodologique repose sur une infrastructure de développement robuste, standardisée et évolutive. L'écosystème technique a été conçu pour optimiser la productivité, garantir la qualité du code et faciliter la collaboration en équipe.
+**Stack Technologique :**
 
-**1. Stations de Développement - Configuration Optimisée :**
-
-```bash
-# Configuration poste développeur principal
-Specifications recommandées:
-├── CPU: Intel i7-13700K / AMD Ryzen 7 7700X (8+ cores)
-├── RAM: 32GB DDR4-3200 (minimum 16GB pour build optimal)
-├── SSD: NVMe 1TB Samsung 980 Pro (Read: 7000MB/s, Write: 5000MB/s)
-├── OS: Ubuntu 22.04 LTS / Windows 11 Pro + WSL2
-└── Réseau: Fibre optique 1Gbps (crucial pour npm install)
-
-# Environnements virtualisés pour tests
-├── Docker Desktop 4.25+ (containers isolation)
-├── VirtualBox 7.0+ (tests multi-OS)
-└── VMware Workstation Pro (environnements production-like)
-```
-
-**2. IDE et Éditeurs - Écosystème Visual Studio Code Avancé :**
-
-```json
-// .vscode/settings.json - Configuration workspace professionnelle
-{
-  "workbench.colorTheme": "GitHub Dark Dimmed",
-  "workbench.iconTheme": "material-icon-theme",
-  "workbench.startupEditor": "welcomePage",
-  
-  // Configuration TypeScript avancée
-  "typescript.preferences.importModuleSpecifier": "relative",
-  "typescript.preferences.includePackageJsonAutoImports": "on",
-  "typescript.suggest.autoImports": true,
-  "typescript.updateImportsOnFileMove.enabled": "always",
-  "typescript.inlayHints.parameterNames.enabled": "all",
-  "typescript.inlayHints.variableTypes.enabled": true,
-  "typescript.inlayHints.functionLikeReturnTypes.enabled": true,
-  
-  // TailwindCSS Intelligence
-  "tailwindCSS.emmetCompletions": true,
-  "tailwindCSS.includeLanguages": {
-    "typescript": "javascript",
-    "typescriptreact": "javascript"
-  },
-  "tailwindCSS.experimental.classRegex": [
-    ["cn\\(([^)]*)\\)", "'([^']*)'"],
-    ["clsx\\(([^)]*)\\)", "'([^']*)'"]
-  ],
-  
-  // Formatage automatique professionnel
-  "editor.formatOnSave": true,
-  "editor.formatOnPaste": true,
-  "editor.defaultFormatter": "esbenp.prettier-vscode",
-  "editor.codeActionsOnSave": {
-    "source.fixAll.eslint": true,
-    "source.organizeImports": true,
-    "source.removeUnusedImports": true
-  },
-  
-  // Configuration Git intégrée
-  "git.autofetch": true,
-  "git.enableSmartCommit": true,
-  "git.confirmSync": false,
-  "git.detectSubmodules": true,
-  "git.showProgress": true,
-  "git.enableCommitSigning": true,
-  
-  // Performance et productivité
-  "files.autoSave": "onFocusChange",
-  "files.trimTrailingWhitespace": true,
-  "files.insertFinalNewline": true,
-  "search.smartCase": true,
-  "search.followSymlinks": false,
-  "search.exclude": {
-    "**/node_modules": true,
-    "**/dist": true,
-    "**/build": true,
-    "**/.next": true,
-    "**/coverage": true,
-    "**/.git": true
-  },
-  
-  // Terminal intégré optimisé
-  "terminal.integrated.defaultProfile.windows": "Ubuntu-22.04 (WSL)",
-  "terminal.integrated.fontSize": 14,
-  "terminal.integrated.cursorStyle": "line",
-  "terminal.integrated.copyOnSelection": true,
-  
-  // Extensions spécifiques
-  "emmet.includeLanguages": {
-    "typescript": "html",
-    "typescriptreact": "html",
-    "javascript": "html"
-  }
-}
-```
-
-**Extensions VS Code - Suite Complète de Productivité :**
-
-```json
-// .vscode/extensions.json - Extensions critiques optimisées
-{
-  "recommendations": [
-    // Core Development Stack
-    "ms-vscode.vscode-typescript-next",
-    "ms-vscode.vscode-eslint",
-    "esbenp.prettier-vscode",
-    "bradlc.vscode-tailwindcss",
-    "ms-vscode.vscode-json",
-    "redhat.vscode-yaml",
-    
-    // React/Frontend Ecosystem
-    "dsznajder.es7-react-js-snippets",
-    "formulahendry.auto-rename-tag",
-    "burkeholland.simple-react-snippets",
-    "ms-vscode.vscode-react-native",
-    "steoates.autoimport-es6-ts",
-    "bradlc.vscode-tailwindcss",
-    "csstools.postcss",
-    
-    // Database & Backend Tools
-    "ckolkman.vscode-postgres",
-    "mtxr.sqltools",
-    "mtxr.sqltools-driver-pg",
-    "ms-mssql.mssql",
-    "mongodb.mongodb-vscode",
-    
-    // Version Control Advanced
-    "eamodio.gitlens",
-    "github.vscode-pull-request-github",
-    "github.vscode-github-actions",
-    "donjayamanne.githistory",
-    "mhutchie.git-graph",
-    "github.copilot",
-    "github.copilot-chat",
-    
-    // Testing & Quality Assurance
-    "orta.vscode-jest",
-    "ms-playwright.playwright",
-    "hbenl.vscode-test-explorer",
-    "ms-vscode.test-adapter-converter",
-    "bradlc.vscode-tailwindcss",
-    "streetsidesoftware.code-spell-checker",
-    
-    // API Development & Documentation
-    "humao.rest-client",
-    "rangav.vscode-thunder-client",
-    "42crunch.vscode-openapi",
-    "arjun.swagger-viewer",
-    "ms-vscode.vscode-thunder-client",
-    
-    // DevOps & Deployment
-    "ms-vscode-remote.remote-wsl",
-    "ms-vscode-remote.remote-ssh",
-    "ms-azuretools.vscode-docker",
-    "hashicorp.terraform",
-    "redhat.vscode-kubernetes",
-    "ms-kubernetes-tools.vscode-kubernetes-tools",
-    
-    // Productivity & UI Enhancement
-    "alefragnani.bookmarks",
-    "gruntfuggly.todo-tree",
-    "aaron-bond.better-comments",
-    "oderwat.indent-rainbow",
-    "pkief.material-icon-theme",
-    "github.github-vscode-theme",
-    "ms-vscode.hexeditor",
-    "chrmarti.regex",
-    
-    // Documentation & Markdown
-    "yzhang.markdown-all-in-one",
-    "shd101wyy.markdown-preview-enhanced",
-    "davidanson.vscode-markdownlint",
-    "bierner.markdown-mermaid",
-    
-    // Performance & Monitoring
-    "ms-vscode.vscode-network-pulse",
-    "ms-vscode.remote-repositories",
-    "visualstudioexptteam.vscodeintellicode"
-  ]
-}
-```
-
-**3. Gestionnaire de Versions - Git Configuration Avancée :**
-
-```bash
-# .gitconfig global - Configuration professionnelle
-[user]
-    name = "Équipe Développement Jobbit"
-    email = "dev@jobbit.ma"
-    signingkey = GPG_KEY_ID
-
-[core]
-    editor = code --wait
-    autocrlf = input
-    safecrlf = warn
-    filemode = false
-    pager = delta
-    preloadindex = true
-    fscache = true
-
-[init]
-    defaultBranch = main
-
-[pull]
-    rebase = true
-    ff = only
-
-[push]
-    default = current
-    autoSetupRemote = true
-    followTags = true
-
-[merge]
-    tool = vscode
-    conflictstyle = diff3
-    ff = false
-
-[mergetool "vscode"]
-    cmd = code --wait --merge $REMOTE $LOCAL $BASE $MERGED
-    trustExitCode = false
-
-[diff]
-    tool = vscode
-    algorithm = histogram
-    colorMoved = default
-
-[difftool "vscode"]
-    cmd = code --wait --diff $LOCAL $REMOTE
-
-[commit]
-    gpgsign = true
-    template = ~/.gitmessage
-
-[rebase]
-    autoStash = true
-    autoSquash = true
-
-[status]
-    showUntrackedFiles = all
-    submoduleSummary = true
-
-[log]
-    abbrevCommit = true
-    decorate = short
-
-[alias]
-    # Status et information
-    st = status --short --branch
-    last = log -1 HEAD --stat
-    unstage = reset HEAD --
-    
-    # Branches
-    br = branch
-    co = checkout
-    cob = checkout -b
-    
-    # Logs et historique
-    lg = log --oneline --graph --decorate --all
-    tree = log --graph --pretty=format:'%C(red)%h%C(reset) -%C(yellow)%d%C(reset) %s %C(green)(%cr) %C(bold blue)<%an>%C(reset)' --abbrev-commit --all
-    
-    # Commits
-    cm = commit -m
-    ca = commit --amend
-    cane = commit --amend --no-edit
-    
-    # Utilitaires
-    aliases = config --get-regexp alias
-    ignored = ls-files --others --ignored --exclude-standard
-    
-[delta]
-    features = side-by-side line-numbers decorations
-    syntax-theme = GitHub
-    plus-style = "syntax #012800"
-    minus-style = "syntax #340001"
-
-[credential]
-    helper = manager-core
-    useHttpPath = true
-
-[filter "lfs"]
-    clean = git-lfs clean -- %f
-    smudge = git-lfs smudge -- %f
-    process = git-lfs filter-process
-    required = true
-```
-
-**4. Gestion des Packages et Dépendances :**
-
-```json
-// package.json - Configuration racine du projet
-{
-  "name": "jobbit-platform",
-  "version": "1.0.0",
-  "description": "Plateforme de recrutement innovante pour le marché marocain",
-  "private": true,
-  "workspaces": [
-    "client",
-    "server",
-    "shared"
-  ],
-  "engines": {
-    "node": ">=20.10.0",
-    "npm": ">=9.8.0"
-  },
-  "scripts": {
-    "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\"",
-    "dev:client": "cd client && npm run dev",
-    "dev:server": "cd server && npm run dev",
-    "build": "npm run build:shared && npm run build:client && npm run build:server",
-    "build:client": "cd client && npm run build",
-    "build:server": "cd server && npm run build",
-    "build:shared": "cd shared && npm run build",
-    "test": "npm run test:unit && npm run test:integration && npm run test:e2e",
-    "test:unit": "jest --projects client server",
-    "test:integration": "cd server && npm run test:integration",
-    "test:e2e": "cd client && npm run test:e2e",
-    "lint": "npm run lint:client && npm run lint:server",
-    "lint:client": "cd client && npm run lint",
-    "lint:server": "cd server && npm run lint",
-    "lint:fix": "npm run lint:client -- --fix && npm run lint:server -- --fix",
-    "type-check": "npm run type-check:client && npm run type-check:server",
-    "type-check:client": "cd client && npm run type-check",
-    "type-check:server": "cd server && npm run type-check",
-    "db:generate": "cd server && npm run db:generate",
-    "db:push": "cd server && npm run db:push",
-    "db:studio": "cd server && npm run db:studio",
-    "db:seed": "cd server && npm run db:seed",
-    "security:audit": "npm audit && npm run security:check",
-    "security:check": "snyk test",
-    "performance:analyze": "npm run build && npm run performance:lighthouse",
-    "performance:lighthouse": "lhci autorun",
-    "deploy:staging": "npm run build && npm run deploy:staging:server",
-    "deploy:production": "npm run build && npm run deploy:production:server",
-    "clean": "npm run clean:client && npm run clean:server && npm run clean:root",
-    "clean:client": "cd client && rm -rf dist node_modules",
-    "clean:server": "cd server && rm -rf dist node_modules",
-    "clean:root": "rm -rf node_modules",
-    "prepare": "husky install"
-  },
-  "devDependencies": {
-    "@types/node": "^20.10.0",
-    "concurrently": "^8.2.2",
-    "husky": "^8.0.3",
-    "lint-staged": "^15.2.0",
-    "typescript": "^5.3.3",
-    "jest": "^29.7.0",
-    "@types/jest": "^29.5.8",
-    "snyk": "^1.1240.0",
-    "@lhci/cli": "^0.12.0"
-  },
-  "lint-staged": {
-    "*.{js,ts,tsx}": [
-      "eslint --fix",
-      "prettier --write"
-    ],
-    "*.{json,md,yml,yaml}": [
-      "prettier --write"
-    ]
-  },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/jobbit-ma/platform.git"
-  },
-  "keywords": [
-    "job-board",
-    "recruitment",
-    "morocco",
-    "react",
-    "nodejs",
-    "postgresql"
-  ],
-  "license": "MIT",
-  "author": "Équipe Jobbit <contact@jobbit.ma>"
-}
-```
-
-#### 4.1.2 Stack Technologique Complète et Justifications
-
-**Architecture Full-Stack Moderne :**
-
-Notre choix technologique s'appuie sur des technologies éprouvées et performantes, sélectionnées pour leur robustesse, leur écosystème mature et leur adéquation avec les exigences du projet.
-
-**1. Frontend - Écosystème React Avancé :**
-
-```json
-// client/package.json - Dépendances frontend optimisées
-{
-  "name": "@jobbit/client",
-  "version": "1.0.0",
-  "private": true,
-  "dependencies": {
-    // Core React Stack
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0",
-    "typescript": "^5.3.3",
-    
-    // Routing & Navigation
-    "wouter": "^3.0.0",
-    "wouter-preact": "^3.0.0",
-    
-    // State Management & API
-    "@tanstack/react-query": "^5.15.0",
-    "@tanstack/react-query-devtools": "^5.15.0",
-    
-    // UI Framework & Components
-    "@radix-ui/react-accordion": "^1.1.2",
-    "@radix-ui/react-alert-dialog": "^1.0.5",
-    "@radix-ui/react-aspect-ratio": "^1.0.3",
-    "@radix-ui/react-avatar": "^1.0.4",
-    "@radix-ui/react-checkbox": "^1.0.4",
-    "@radix-ui/react-collapsible": "^1.0.3",
-    "@radix-ui/react-context-menu": "^2.1.5",
-    "@radix-ui/react-dialog": "^1.0.5",
-    "@radix-ui/react-dropdown-menu": "^2.0.6",
-    "@radix-ui/react-hover-card": "^1.0.7",
-    "@radix-ui/react-label": "^2.0.2",
-    "@radix-ui/react-menubar": "^1.0.4",
-    "@radix-ui/react-navigation-menu": "^1.1.4",
-    "@radix-ui/react-popover": "^1.0.7",
-    "@radix-ui/react-progress": "^1.0.3",
-    "@radix-ui/react-radio-group": "^1.1.3",
-    "@radix-ui/react-scroll-area": "^1.0.5",
-    "@radix-ui/react-select": "^2.0.0",
-    "@radix-ui/react-separator": "^1.0.3",
-    "@radix-ui/react-slider": "^1.1.2",
-    "@radix-ui/react-slot": "^1.0.2",
-    "@radix-ui/react-switch": "^1.0.3",
-    "@radix-ui/react-tabs": "^1.0.4",
-    "@radix-ui/react-toast": "^1.1.5",
-    "@radix-ui/react-toggle": "^1.0.3",
-    "@radix-ui/react-toggle-group": "^1.0.4",
-    "@radix-ui/react-tooltip": "^1.0.7",
-    
-    // Styling & Design System
-    "tailwindcss": "^3.4.0",
-    "@tailwindcss/typography": "^0.5.10",
-    "@tailwindcss/forms": "^0.5.7",
-    "@tailwindcss/aspect-ratio": "^0.4.2",
-    "tailwindcss-animate": "^1.0.7",
-    "class-variance-authority": "^0.7.0",
-    "clsx": "^2.0.0",
-    "tailwind-merge": "^2.2.0",
-    
-    // Form Management
-    "react-hook-form": "^7.48.2",
-    "@hookform/resolvers": "^3.3.2",
-    "zod": "^3.22.4",
-    "zod-validation-error": "^2.1.0",
-    
-    // Icons & Assets
-    "lucide-react": "^0.300.0",
-    "react-icons": "^4.12.0",
-    
-    // Animation & Interactions
-    "framer-motion": "^10.16.16",
-    "embla-carousel-react": "^8.0.0",
-    
-    // Utilities & Helpers
-    "date-fns": "^3.0.6",
-    "cmdk": "^0.2.0",
-    "input-otp": "^1.2.4",
-    "react-day-picker": "^8.10.0",
-    "react-resizable-panels": "^0.0.55",
-    "recharts": "^2.9.0",
-    "vaul": "^0.8.0",
-    
-    // Development & Themes
-    "next-themes": "^0.2.1"
-  },
-  "devDependencies": {
-    // Build Tools & Bundler
-    "@vitejs/plugin-react": "^4.2.1",
-    "vite": "^5.0.10",
-    "vite-tsconfig-paths": "^4.2.2",
-    "@replit/vite-plugin-cartographer": "^1.0.0",
-    "@replit/vite-plugin-runtime-error-modal": "^1.0.0",
-    
-    // TypeScript & Types
-    "@types/react": "^18.2.45",
-    "@types/react-dom": "^18.2.18",
-    "@types/node": "^20.10.0",
-    
-    // Linting & Formatting
-    "@typescript-eslint/eslint-plugin": "^6.15.0",
-    "@typescript-eslint/parser": "^6.15.0",
-    "eslint": "^8.56.0",
-    "eslint-plugin-react": "^7.33.2",
-    "eslint-plugin-react-hooks": "^4.6.0",
-    "eslint-plugin-react-refresh": "^0.4.5",
-    "eslint-plugin-jsx-a11y": "^6.8.0",
-    "eslint-plugin-import": "^2.29.1",
-    "prettier": "^3.1.1",
-    "prettier-plugin-tailwindcss": "^0.5.9",
-    
-    // Testing Framework
-    "@testing-library/jest-dom": "^6.1.6",
-    "@testing-library/react": "^14.1.2",
-    "@testing-library/user-event": "^14.5.1",
-    "jest": "^29.7.0",
-    "jest-environment-jsdom": "^29.7.0",
-    "@types/jest": "^29.5.8",
-    
-    // E2E Testing
-    "cypress": "^13.6.2",
-    "@cypress/code-coverage": "^3.12.18",
-    "start-server-and-test": "^2.0.3",
-    
-    // CSS Processing
-    "postcss": "^8.4.32",
-    "autoprefixer": "^10.4.16",
-    
-    // Bundle Analysis
-    "bundle-analyzer": "^0.1.0",
-    "webpack-bundle-analyzer": "^4.10.1"
-  },
-  "scripts": {
-    "dev": "vite --host 0.0.0.0 --port 5173",
-    "build": "tsc && vite build",
-    "preview": "vite preview",
-    "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
-    "lint:fix": "eslint . --ext ts,tsx --fix",
-    "type-check": "tsc --noEmit",
-    "test": "jest",
-    "test:watch": "jest --watch",
-    "test:coverage": "jest --coverage",
-    "test:e2e": "cypress run",
-    "test:e2e:open": "cypress open",
-    "test:e2e:dev": "start-server-and-test dev http://localhost:5173 'cypress open'",
-    "analyze": "npm run build && npx webpack-bundle-analyzer dist/assets/*.js",
-    "clean": "rm -rf dist node_modules .turbo"
-  }
-}
-```
-
-**2. Backend - Node.js & Express Robuste :**
-
-```json
-// server/package.json - Dépendances backend
-{
-  "name": "@jobbit/server",
-  "version": "1.0.0",
-  "private": true,
-  "type": "module",
-  "dependencies": {
-    // Core Server Framework
-    "express": "^4.18.2",
-    "cors": "^2.8.5",
-    "helmet": "^7.1.0",
-    "morgan": "^1.10.0",
-    "compression": "^1.7.4",
-    "express-rate-limit": "^7.1.5",
-    "express-slow-down": "^2.0.1",
-    
-    // Authentication & Security
-    "jsonwebtoken": "^9.0.2",
-    "bcryptjs": "^2.4.3",
-    "passport": "^0.7.0",
-    "passport-local": "^1.0.0",
-    "express-session": "^1.17.3",
-    "connect-pg-simple": "^9.0.1",
-    "memorystore": "^1.6.7",
-    
-    // Database & ORM
-    "drizzle-orm": "^0.29.0",
-    "@neondatabase/serverless": "^0.6.0",
-    "drizzle-zod": "^0.5.1",
-    "pg": "^8.11.3",
-    
-    // Validation & Utilities
-    "zod": "^3.22.4",
-    "zod-validation-error": "^2.1.0",
-    
-    // File Upload & Processing
-    "multer": "^1.4.5-lts.1",
-    "sharp": "^0.33.1",
-    "mime-types": "^2.1.35",
-    
-    // WebSocket & Real-time
-    "ws": "^8.16.0",
-    "socket.io": "^4.7.4",
-    
-    // Logging & Monitoring
-    "winston": "^3.11.0",
-    "winston-daily-rotate-file": "^4.7.1",
-    
-    // Email & Notifications
-    "nodemailer": "^6.9.7",
-    "node-cron": "^3.0.3",
-    
-    // Utilities
-    "lodash": "^4.17.21",
-    "uuid": "^9.0.1",
-    "date-fns": "^3.0.6"
-  },
-  "devDependencies": {
-    // TypeScript & Build
-    "typescript": "^5.3.3",
-    "tsx": "^4.6.2",
-    "@types/node": "^20.10.0",
-    "nodemon": "^3.0.2",
-    
-    // Express Types
-    "@types/express": "^4.17.21",
-    "@types/cors": "^2.8.17",
-    "@types/morgan": "^1.9.9",
-    "@types/compression": "^1.7.5",
-    "@types/bcryptjs": "^2.4.6",
-    "@types/jsonwebtoken": "^9.0.5",
-    "@types/passport": "^1.0.16",
-    "@types/passport-local": "^1.0.38",
-    "@types/express-session": "^1.17.10",
-    "@types/connect-pg-simple": "^7.0.3",
-    "@types/multer": "^1.4.11",
-    "@types/ws": "^8.5.10",
-    "@types/uuid": "^9.0.7",
-    "@types/lodash": "^4.14.202",
-    "@types/pg": "^8.10.9",
-    
-    // Database Tools
-    "drizzle-kit": "^0.20.6",
-    
-    // Testing
-    "jest": "^29.7.0",
-    "@types/jest": "^29.5.8",
-    "supertest": "^6.3.3",
-    "@types/supertest": "^6.0.2",
-    "ts-jest": "^29.1.1",
-    
-    // Linting & Formatting
-    "@typescript-eslint/eslint-plugin": "^6.15.0",
-    "@typescript-eslint/parser": "^6.15.0",
-    "eslint": "^8.56.0",
-    "prettier": "^3.1.1",
-    
-    // Security Testing
-    "snyk": "^1.1240.0",
-    
-    // Performance Testing
-    "artillery": "^2.0.0",
-    "clinic": "^13.0.1"
-  },
-  "scripts": {
-    "dev": "tsx watch --clear-screen=false src/index.ts",
-    "build": "tsc",
-    "start": "node dist/index.js",
-    "start:prod": "NODE_ENV=production node dist/index.js",
-    "lint": "eslint src --ext .ts",
-    "lint:fix": "eslint src --ext .ts --fix",
-    "type-check": "tsc --noEmit",
-    "test": "jest",
-    "test:watch": "jest --watch",
-    "test:coverage": "jest --coverage",
-    "test:integration": "jest --config jest.integration.config.js",
-    "test:load": "artillery run tests/load/basic-load.yml",
-    "db:generate": "drizzle-kit generate:pg --schema=./src/shared/schema.ts",
-    "db:push": "drizzle-kit push:pg --schema=./src/shared/schema.ts",
-    "db:studio": "drizzle-kit studio --port 3001",
-    "db:migrate": "tsx src/scripts/migrate.ts",
-    "db:seed": "tsx src/scripts/seed.ts",
-    "security:audit": "npm audit && snyk test",
-    "performance:clinic": "clinic doctor -- node dist/index.js",
-    "clean": "rm -rf dist node_modules .turbo"
-  }
-}
-```
-
-**3. Base de Données PostgreSQL - Configuration Avancée :**
-
-```sql
--- scripts/database/01-setup.sql
--- Configuration PostgreSQL optimisée pour Jobbit
-
--- Extensions requises
-CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
-CREATE EXTENSION IF NOT EXISTS "pg_trgm";    -- Recherche textuelle
-CREATE EXTENSION IF NOT EXISTS "unaccent";   -- Support caractères spéciaux
-CREATE EXTENSION IF NOT EXISTS "pg_stat_statements"; -- Monitoring requêtes
-
--- Configuration performance
-ALTER SYSTEM SET shared_preload_libraries = 'pg_stat_statements';
-ALTER SYSTEM SET max_connections = '200';
-ALTER SYSTEM SET shared_buffers = '256MB';
-ALTER SYSTEM SET effective_cache_size = '1GB';
-ALTER SYSTEM SET maintenance_work_mem = '64MB';
-ALTER SYSTEM SET checkpoint_completion_target = '0.9';
-ALTER SYSTEM SET wal_buffers = '16MB';
-ALTER SYSTEM SET default_statistics_target = '100';
-ALTER SYSTEM SET random_page_cost = '1.1';
-
--- Utilisateur dédié application
-CREATE USER jobbit_app WITH PASSWORD 'secure_password_2024!';
-GRANT CONNECT ON DATABASE jobbit_production TO jobbit_app;
-GRANT USAGE ON SCHEMA public TO jobbit_app;
-GRANT CREATE ON SCHEMA public TO jobbit_app;
-
--- Rôles et permissions
-CREATE ROLE jobbit_read;
-CREATE ROLE jobbit_write;
-CREATE ROLE jobbit_admin;
-
-GRANT USAGE ON SCHEMA public TO jobbit_read;
-GRANT SELECT ON ALL TABLES IN SCHEMA public TO jobbit_read;
-GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO jobbit_read;
-
-GRANT jobbit_read TO jobbit_write;
-GRANT INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO jobbit_write;
-
-GRANT jobbit_write TO jobbit_admin;
-GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO jobbit_admin;
-GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO jobbit_admin;
-
--- Assignation utilisateur
-GRANT jobbit_write TO jobbit_app;
-
--- Index de performance spécialisés
-CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_users_email_hash 
-ON users USING hash(email);
-
-CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_jobs_search_vector 
-ON jobs USING gin(to_tsvector('french', title || ' ' || description || ' ' || company));
-
-CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_jobs_location_trgm 
-ON jobs USING gin(location gin_trgm_ops);
-
-CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_jobs_composite_active 
-ON jobs(status, created_at DESC, location) 
-WHERE status = 'active';
-
-CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_applications_employer_dashboard 
-ON applications(job_id, status, created_at DESC) 
-INCLUDE (user_id, first_name, last_name);
-
--- Vues matérialisées pour analytics
-CREATE MATERIALIZED VIEW job_stats AS
-SELECT 
-  j.id,
-  j.title,
-  j.company,
-  j.location,
-  j.created_at,
-  COUNT(a.id) as application_count,
-  COUNT(CASE WHEN a.status = 'pending' THEN 1 END) as pending_count,
-  COUNT(CASE WHEN a.status = 'accepted' THEN 1 END) as accepted_count,
-  COUNT(CASE WHEN a.status = 'rejected' THEN 1 END) as rejected_count,
-  ROUND(
-    CASE 
-      WHEN COUNT(a.id) > 0 
-      THEN (COUNT(CASE WHEN a.status = 'accepted' THEN 1 END) * 100.0 / COUNT(a.id))
-      ELSE 0 
-    END, 2
-  ) as conversion_rate
-FROM jobs j
-LEFT JOIN applications a ON j.id = a.job_id
-WHERE j.status = 'active'
-GROUP BY j.id, j.title, j.company, j.location, j.created_at;
-
-CREATE UNIQUE INDEX ON job_stats (id);
-
--- Refresh automatique toutes les heures
-SELECT cron.schedule('refresh-job-stats', '0 * * * *', 'REFRESH MATERIALIZED VIEW CONCURRENTLY job_stats;');
-```
-
-**4. Configuration Build & Déploiement :**
-
-```typescript
-// vite.config.ts - Configuration Vite optimisée
-import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
-import path from 'path';
-import { visualizer } from 'rollup-plugin-visualizer';
-
-export default defineConfig({
-  plugins: [
-    react(),
-    visualizer({
-      filename: 'dist/stats.html',
-      open: true,
-      gzipSize: true,
-      brotliSize: true,
-    })
-  ],
-  resolve: {
-    alias: {
-      '@': path.resolve(__dirname, './src'),
-      '@assets': path.resolve(__dirname, './attached_assets'),
-      '@shared': path.resolve(__dirname, '../shared'),
-      '@components': path.resolve(__dirname, './src/components'),
-      '@pages': path.resolve(__dirname, './src/pages'),
-      '@hooks': path.resolve(__dirname, './src/hooks'),
-      '@lib': path.resolve(__dirname, './src/lib'),
-      '@types': path.resolve(__dirname, './src/types')
-    }
-  },
-  optimizeDeps: {
-    include: [
-      'react',
-      'react-dom',
-      '@tanstack/react-query',
-      'wouter',
-      'framer-motion',
-      'date-fns',
-      'zod'
-    ]
-  },
-  build: {
-    target: 'esnext',
-    minify: 'terser',
-    sourcemap: true,
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          vendor: ['react', 'react-dom'],
-          ui: ['@radix-ui/react-dialog', '@radix-ui/react-popover'],
-          forms: ['react-hook-form', '@hookform/resolvers', 'zod'],
-          utils: ['date-fns', 'clsx', 'tailwind-merge']
-        }
-      }
-    },
-    terserOptions: {
-      compress: {
-        drop_console: true,
-        drop_debugger: true
-      }
-    }
-  },
-  server: {
-    host: '0.0.0.0',
-    port: 5173,
-    proxy: {
-      '/api': {
-        target: 'http://localhost:5000',
-        changeOrigin: true,
-        secure: false
-      }
-    }
-  },
-  preview: {
-    port: 4173
-  }
-});
-```
-
-#### 4.1.3 Écosystème de Qualité et d'Assurance Code
-
-**Méthodologie de Qualité Intégrée :**
-
-Notre approche qualité repose sur un ensemble d'outils automatisés et de pratiques manuelles qui garantissent la robustesse, la maintenabilité et la performance du code.
-
-**1. Configuration ESLint Avancée :**
-
-```javascript
-// .eslintrc.js - Configuration personnalisée stricte
-module.exports = {
-  root: true,
-  parser: '@typescript-eslint/parser',
-  parserOptions: {
-    ecmaVersion: 2023,
-    sourceType: 'module',
-    ecmaFeatures: {
-      jsx: true
-    },
-    project: ['./tsconfig.json', './client/tsconfig.json', './server/tsconfig.json']
-  },
-  env: {
-    browser: true,
-    node: true,
-    es2023: true,
-    jest: true
-  },
-  extends: [
-    'eslint:recommended',
-    '@typescript-eslint/recommended',
-    '@typescript-eslint/recommended-requiring-type-checking',
-    'plugin:react/recommended',
-    'plugin:react-hooks/recommended',
-    'plugin:jsx-a11y/recommended',
-    'plugin:import/recommended',
-    'plugin:import/typescript',
-    'plugin:security/recommended',
-    'plugin:sonarjs/recommended'
-  ],
-  plugins: [
-    '@typescript-eslint',
-    'react',
-    'react-hooks',
-    'jsx-a11y',
-    'import',
-    'security',
-    'sonarjs',
-    'unused-imports'
-  ],
-  rules: {
-    // TypeScript Rules Strictes
-    '@typescript-eslint/no-unused-vars': ['error', { 
-      argsIgnorePattern: '^_',
-      varsIgnorePattern: '^_'
-    }],
-    '@typescript-eslint/explicit-function-return-type': 'warn',
-    '@typescript-eslint/prefer-readonly': 'error',
-    '@typescript-eslint/prefer-nullish-coalescing': 'error',
-    '@typescript-eslint/prefer-optional-chain': 'error',
-    '@typescript-eslint/no-unnecessary-type-assertion': 'error',
-    '@typescript-eslint/no-floating-promises': 'error',
-    
-    // Import/Export Rules
-    'import/order': ['error', {
-      groups: [
-        'builtin',
-        'external',
-        'internal',
-        'parent',
-        'sibling',
-        'index'
-      ],
-      'newlines-between': 'always',
-      alphabetize: {
-        order: 'asc',
-        caseInsensitive: true
-      }
-    }],
-    'import/no-unresolved': 'error',
-    'import/no-cycle': 'error',
-    'import/no-duplicate-imports': 'error',
-    
-    // React Rules
-    'react/react-in-jsx-scope': 'off', // Vite auto-imports
-    'react/prop-types': 'off', // TypeScript validation
-    'react/jsx-props-no-spreading': 'warn',
-    'react/jsx-no-bind': 'error',
-    'react/jsx-pascal-case': 'error',
-    'react/jsx-key': 'error',
-    'react/no-array-index-key': 'warn',
-    
-    // React Hooks
-    'react-hooks/rules-of-hooks': 'error',
-    'react-hooks/exhaustive-deps': 'warn',
-    
-    // Security Rules
-    'security/detect-object-injection': 'error',
-    'security/detect-eval-with-expression': 'error',
-    'security/detect-non-literal-fs-filename': 'warn',
-    
-    // Code Quality
-    'sonarjs/cognitive-complexity': ['error', 15],
-    'sonarjs/no-duplicate-string': ['error', 3],
-    'sonarjs/prefer-immediate-return': 'error',
-    'sonarjs/prefer-object-literal': 'error',
-    
-    // General Rules
-    'no-console': process.env.NODE_ENV === 'production' ? 'error' : 'warn',
-    'no-debugger': process.env.NODE_ENV === 'production' ? 'error' : 'warn',
-    'prefer-const': 'error',
-    'no-var': 'error',
-    'object-shorthand': 'error',
-    'prefer-template': 'error',
-    
-    // Unused imports cleanup
-    'unused-imports/no-unused-imports': 'error',
-    'unused-imports/no-unused-vars': [
-      'warn',
-      {
-        vars: 'all',
-        varsIgnorePattern: '^_',
-        args: 'after-used',
-        argsIgnorePattern: '^_'
-      }
-    ]
-  },
-  settings: {
-    react: {
-      version: 'detect'
-    },
-    'import/resolver': {
-      typescript: {
-        alwaysTryTypes: true,
-        project: ['./tsconfig.json', './client/tsconfig.json', './server/tsconfig.json']
-      }
-    }
-  },
-  overrides: [
-    {
-      files: ['*.test.ts', '*.test.tsx', '*.spec.ts', '*.spec.tsx'],
-      extends: ['plugin:testing-library/react', 'plugin:jest-dom/recommended'],
-      rules: {
-        '@typescript-eslint/no-non-null-assertion': 'off',
-        'testing-library/await-async-query': 'error',
-        'testing-library/no-await-sync-query': 'error',
-        'testing-library/no-debugging-utils': 'warn',
-        'jest-dom/prefer-checked': 'error',
-        'jest-dom/prefer-enabled-disabled': 'error'
-      }
-    }
-  ]
-};
-```
-
-**2. Configuration Prettier Stricte :**
-
+**Frontend :**
 ```json
 {
-  "semi": true,
-  "trailingComma": "es5",
-  "singleQuote": true,
-  "printWidth": 100,
-  "tabWidth": 2,
-  "useTabs": false,
-  "endOfLine": "lf",
-  "arrowParens": "avoid",
-  "bracketSpacing": true,
-  "bracketSameLine": false,
-  "embeddedLanguageFormatting": "auto",
-  "htmlWhitespaceSensitivity": "css",
-  "insertPragma": false,
-  "jsxSingleQuote": false,
-  "proseWrap": "preserve",
-  "quoteProps": "as-needed",
-  "requirePragma": false,
-  "vueIndentScriptAndStyle": false,
-  "plugins": ["prettier-plugin-tailwindcss"],
-  "tailwindConfig": "./tailwind.config.ts",
-  "overrides": [
-    {
-      "files": "*.json",
-      "options": {
-        "printWidth": 120
-      }
-    },
-    {
-      "files": "*.md",
-      "options": {
-        "proseWrap": "always",
-        "printWidth": 80
-      }
-    }
-  ]
+  "react": "^18.2.0",
+  "typescript": "^5.0.0",
+  "@tanstack/react-query": "^4.29.0",
+  "wouter": "^2.12.1",
+  "tailwindcss": "^3.3.0",
+  "@radix-ui/react-*": "^1.0.0"
 }
 ```
 
-**3. Configuration TypeScript Strict :**
-
+**Backend :**
 ```json
-// tsconfig.json - Configuration TypeScript stricte
 {
-  "compilerOptions": {
-    "target": "ES2022",
-    "lib": ["DOM", "DOM.Iterable", "ES2022"],
-    "allowJs": true,
-    "skipLibCheck": true,
-    "esModuleInterop": true,
-    "allowSyntheticDefaultImports": true,
-    "strict": true,
-    "forceConsistentCasingInFileNames": true,
-    "noFallthroughCasesInSwitch": true,
-    "module": "ESNext",
-    "moduleResolution": "bundler",
-    "resolveJsonModule": true,
-    "isolatedModules": true,
-    "noEmit": true,
-    "jsx": "react-jsx",
-    
-    // Strict Type Checking
-    "noImplicitAny": true,
-    "noImplicitReturns": true,
-    "noImplicitThis": true,
-    "noImplicitOverride": true,
-    "strictNullChecks": true,
-    "strictFunctionTypes": true,
-    "strictBindCallApply": true,
-    "strictPropertyInitialization": true,
-    "noUncheckedIndexedAccess": true,
-    "useUnknownInCatchVariables": true,
-    
-    // Additional Checks
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "exactOptionalPropertyTypes": true,
-    "noPropertyAccessFromIndexSignature": true,
-    
-    // Module Resolution
-    "baseUrl": ".",
-    "paths": {
-      "@/*": ["./src/*"],
-      "@components/*": ["./src/components/*"],
-      "@pages/*": ["./src/pages/*"],
-      "@hooks/*": ["./src/hooks/*"],
-      "@lib/*": ["./src/lib/*"],
-      "@types/*": ["./src/types/*"],
-      "@assets/*": ["./attached_assets/*"],
-      "@shared/*": ["../shared/*"]
-    },
-    
-    // Advanced Options
-    "declaration": true,
-    "declarationMap": true,
-    "sourceMap": true,
-    "removeComments": false,
-    "importHelpers": true,
-    "experimentalDecorators": true,
-    "emitDecoratorMetadata": true
-  },
-  "include": [
-    "src/**/*",
-    "types/**/*",
-    "tests/**/*",
-    "vite.config.ts"
-  ],
-  "exclude": [
-    "node_modules",
-    "dist",
-    "build",
-    "coverage"
-  ],
-  "references": [
-    { "path": "./client" },
-    { "path": "./server" },
-    { "path": "./shared" }
-  ]
+  "express": "^4.18.0",
+  "jsonwebtoken": "^9.0.0",
+  "bcryptjs": "^2.4.3",
+  "drizzle-orm": "^0.28.0",
+  "@neondatabase/serverless": "^0.4.0"
 }
 ```
 
-**4. Infrastructure de Tests Complète :**
+#### 4.1.2 Outils de Test et Qualité
 
-```javascript
-// jest.config.js - Configuration Jest globale
-module.exports = {
-  projects: [
-    {
-      displayName: 'Client Tests',
-      testEnvironment: 'jsdom',
-      testMatch: ['<rootDir>/client/**/*.test.{ts,tsx}'],
-      setupFilesAfterEnv: ['<rootDir>/client/src/setupTests.ts'],
-      moduleNameMapping: {
-        '^@/(.*)$': '<rootDir>/client/src/$1',
-        '^@components/(.*)$': '<rootDir>/client/src/components/$1',
-        '^@pages/(.*)$': '<rootDir>/client/src/pages/$1',
-        '^@hooks/(.*)$': '<rootDir>/client/src/hooks/$1',
-        '^@lib/(.*)$': '<rootDir>/client/src/lib/$1',
-        '^@shared/(.*)$': '<rootDir>/shared/$1'
-      },
-      transform: {
-        '^.+\\.(ts|tsx)$': ['ts-jest', {
-          tsconfig: '<rootDir>/client/tsconfig.json'
-        }]
-      },
-      collectCoverageFrom: [
-        'client/src/**/*.{ts,tsx}',
-        '!client/src/**/*.d.ts',
-        '!client/src/**/*.stories.{ts,tsx}',
-        '!client/src/main.tsx',
-        '!client/src/vite-env.d.ts'
-      ],
-      coverageThreshold: {
-        global: {
-          branches: 80,
-          functions: 80,
-          lines: 80,
-          statements: 80
-        }
-      }
-    },
-    {
-      displayName: 'Server Tests',
-      testEnvironment: 'node',
-      testMatch: ['<rootDir>/server/**/*.test.ts'],
-      setupFilesAfterEnv: ['<rootDir>/server/src/setupTests.ts'],
-      transform: {
-        '^.+\\.ts$': ['ts-jest', {
-          tsconfig: '<rootDir>/server/tsconfig.json'
-        }]
-      },
-      collectCoverageFrom: [
-        'server/src/**/*.ts',
-        '!server/src/**/*.d.ts',
-        '!server/src/index.ts'
-      ],
-      coverageThreshold: {
-        global: {
-          branches: 85,
-          functions: 85,
-          lines: 85,
-          statements: 85
-        }
-      }
-    }
-  ],
-  coverageDirectory: 'coverage',
-  coverageReporters: ['text', 'lcov', 'html', 'json-summary'],
-  collectCoverage: true,
-  verbose: true,
-  detectOpenHandles: true,
-  forceExit: true,
-  clearMocks: true,
-  restoreMocks: true
-};
-```
+**Tests :**
+- **Jest** : Framework de test unitaire
+- **React Testing Library** : Tests de composants
+- **Supertest** : Tests d'API
+- **Cypress** : Tests end-to-end
 
-**5. Configuration Husky & Lint-Staged :**
-
-```bash
-#!/bin/bash
-# .husky/pre-commit - Hooks de validation pre-commit
-
-echo "🔍 Running pre-commit hooks..."
-
-# 1. Lint staged files
-echo "📝 Checking code style..."
-npx lint-staged
-
-# 2. Type checking
-echo "🔎 Type checking..."
-npm run type-check || {
-  echo "❌ TypeScript errors found!"
-  exit 1
-}
-
-# 3. Run tests on staged files
-echo "🧪 Running affected tests..."
-npm run test -- --passWithNoTests --findRelatedTests --bail || {
-  echo "❌ Tests failed!"
-  exit 1
-}
-
-# 4. Security audit
-echo "🔒 Security audit..."
-npm audit --audit-level moderate || {
-  echo "⚠️  Security vulnerabilities found!"
-  echo "Run 'npm audit fix' to resolve automatically fixable issues"
-  exit 1
-}
-
-# 5. Bundle size check
-echo "📦 Checking bundle size..."
-npm run build > /dev/null 2>&1
-BUNDLE_SIZE=$(du -sh client/dist 2>/dev/null | cut -f1)
-echo "Bundle size: $BUNDLE_SIZE"
-
-echo "✅ All pre-commit checks passed!"
-```
-
-```bash
-#!/bin/bash
-# .husky/pre-push - Hooks de validation pre-push
-
-echo "🚀 Running pre-push hooks..."
-
-# 1. Full test suite
-echo "🧪 Running full test suite..."
-npm run test || {
-  echo "❌ Test suite failed!"
-  exit 1
-}
-
-# 2. Integration tests
-echo "🔗 Running integration tests..."
-npm run test:integration || {
-  echo "❌ Integration tests failed!"
-  exit 1
-}
-
-# 3. E2E tests critiques
-echo "🌐 Running critical E2E tests..."
-npm run test:e2e -- --spec="cypress/e2e/critical/**/*" || {
-  echo "❌ Critical E2E tests failed!"
-  exit 1
-}
-
-# 4. Performance checks
-echo "⚡ Performance validation..."
-npm run performance:lighthouse -- --budget-path=.lighthouse/budget.json || {
-  echo "⚠️  Performance budget exceeded!"
-  exit 1
-}
-
-# 5. Security scan
-echo "🛡️  Security scan..."
-npm run security:check || {
-  echo "❌ Security vulnerabilities detected!"
-  exit 1
-}
-
-echo "✅ All pre-push checks passed! 🎉"
-```
-
-#### 4.1.4 Outils de Développement et DevOps
-
-**1. Monitoring et Debugging :**
-
-```typescript
-// src/lib/monitoring.ts - Monitoring application avancé
-import * as Sentry from '@sentry/react';
-import { BrowserTracing } from '@sentry/tracing';
-
-// Configuration Sentry pour monitoring erreurs
-Sentry.init({
-  dsn: process.env.VITE_SENTRY_DSN,
-  environment: process.env.NODE_ENV,
-  integrations: [
-    new BrowserTracing({
-      tracingOrigins: ['localhost', 'jobbit.ma', /^\//],
-      routingInstrumentation: Sentry.reactRouterV6Instrumentation(
-        React.useEffect,
-        useLocation,
-        useNavigationType,
-        createRoutesFromChildren,
-        matchRoutes
-      ),
-    }),
-  ],
-  tracesSampleRate: process.env.NODE_ENV === 'production' ? 0.1 : 1.0,
-  beforeSend(event) {
-    // Filtrage des erreurs non critiques
-    if (event.exception) {
-      const error = event.exception.values?.[0];
-      if (error?.type === 'ChunkLoadError') {
-        return null; // Ignore les erreurs de chunck loading
-      }
-    }
-    return event;
-  },
-  ignoreErrors: [
-    'Network request failed',
-    'Loading chunk',
-    'Loading CSS chunk',
-    'ResizeObserver loop limit exceeded'
-  ]
-});
-
-// Performance monitoring personnalisé
-export const performanceMonitor = {
-  measurePageLoad: () => {
-    window.addEventListener('load', () => {
-      const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming;
-      const metrics = {
-        domContentLoaded: navigation.domContentLoadedEventEnd - navigation.domContentLoadedEventStart,
-        loadComplete: navigation.loadEventEnd - navigation.loadEventStart,
-        totalPageLoad: navigation.loadEventEnd - navigation.fetchStart,
-        dnsLookup: navigation.domainLookupEnd - navigation.domainLookupStart,
-        tcpConnection: navigation.connectEnd - navigation.connectStart,
-        serverResponse: navigation.responseEnd - navigation.requestStart
-      };
-      
-      Sentry.addBreadcrumb({
-        category: 'performance',
-        message: 'Page load metrics',
-        data: metrics,
-        level: 'info'
-      });
-    });
-  },
-
-  measureApiCall: (url: string, duration: number, status: number) => {
-    Sentry.addBreadcrumb({
-      category: 'api',
-      message: `API call to ${url}`,
-      data: { duration, status },
-      level: status >= 400 ? 'error' : 'info'
-    });
-
-    // Alert pour requêtes lentes
-    if (duration > 2000) {
-      Sentry.captureMessage(`Slow API call: ${url} took ${duration}ms`, 'warning');
-    }
-  }
-};
-```
-
-**2. Configuration Docker pour Développement :**
-
-```dockerfile
-# Dockerfile.dev - Environnement de développement
-FROM node:20-alpine AS base
-
-# Install dependencies only when needed
-FROM base AS deps
-WORKDIR /app
-
-# Install dependencies based on the preferred package manager
-COPY package.json package-lock.json ./
-RUN npm ci --only=production && npm cache clean --force
-
-# Development image
-FROM base AS dev
-WORKDIR /app
-
-# Install all dependencies (including dev)
-COPY package.json package-lock.json ./
-RUN npm ci
-
-# Copy source code
-COPY . .
-
-# Install development tools
-RUN npm install -g nodemon tsx concurrently
-
-# Expose ports
-EXPOSE 5000 5173 3001
-
-# Start development servers
-CMD ["npm", "run", "dev"]
-```
-
-```yaml
-# docker-compose.dev.yml - Stack de développement complète
-version: '3.8'
-
-services:
-  # Application principale
-  app:
-    build:
-      context: .
-      dockerfile: Dockerfile.dev
-    ports:
-      - "5000:5000"  # API Server
-      - "5173:5173"  # Vite Dev Server
-      - "3001:3001"  # Drizzle Studio
-    volumes:
-      - .:/app
-      - /app/node_modules
-      - /app/client/node_modules
-      - /app/server/node_modules
-    environment:
-      - NODE_ENV=development
-      - DATABASE_URL=postgresql://jobbit:password@postgres:5432/jobbit_dev
-      - REDIS_URL=redis://redis:6379
-    depends_on:
-      - postgres
-      - redis
-    networks:
-      - jobbit-dev
-
-  # Base de données PostgreSQL
-  postgres:
-    image: postgres:15-alpine
-    ports:
-      - "5432:5432"
-    environment:
-      POSTGRES_DB: jobbit_dev
-      POSTGRES_USER: jobbit
-      POSTGRES_PASSWORD: password
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-      - ./scripts/database:/docker-entrypoint-initdb.d
-    networks:
-      - jobbit-dev
-
-  # Redis pour cache et sessions
-  redis:
-    image: redis:7-alpine
-    ports:
-      - "6379:6379"
-    command: redis-server --appendonly yes
-    volumes:
-      - redis_data:/data
-    networks:
-      - jobbit-dev
-
-  # pgAdmin pour administration BD
-  pgadmin:
-    image: dpage/pgadmin4
-    ports:
-      - "8080:80"
-    environment:
-      PGADMIN_DEFAULT_EMAIL: admin@jobbit.ma
-      PGADMIN_DEFAULT_PASSWORD: admin123
-    volumes:
-      - pgadmin_data:/var/lib/pgadmin
-    depends_on:
-      - postgres
-    networks:
-      - jobbit-dev
-
-  # Mailhog pour test emails
-  mailhog:
-    image: mailhog/mailhog
-    ports:
-      - "1025:1025"  # SMTP
-      - "8025:8025"  # Web UI
-    networks:
-      - jobbit-dev
-
-volumes:
-  postgres_data:
-  redis_data:
-  pgadmin_data:
-
-networks:
-  jobbit-dev:
-    driver: bridge
-```
-
-**3. Scripts d'Automatisation :**
-
-```bash
-#!/bin/bash
-# scripts/setup-dev-env.sh - Configuration environnement automatisée
-
-set -e
-
-echo "🚀 Configuration environnement de développement Jobbit..."
-
-# Vérification prérequis
-command -v node >/dev/null 2>&1 || { echo "❌ Node.js requis"; exit 1; }
-command -v docker >/dev/null 2>&1 || { echo "❌ Docker requis"; exit 1; }
-command -v git >/dev/null 2>&1 || { echo "❌ Git requis"; exit 1; }
-
-# Installation des dépendances
-echo "📦 Installation des dépendances..."
-npm install
-npm run build:shared
-
-# Configuration base de données
-echo "🗄️  Configuration base de données..."
-docker-compose -f docker-compose.dev.yml up -d postgres redis
-sleep 10
-
-# Génération schéma Drizzle
-echo "🔧 Génération schéma base de données..."
-npm run db:generate
-npm run db:push
-
-# Population données de test
-echo "🌱 Population données de test..."
-npm run db:seed
-
-# Configuration Git hooks
-echo "🔗 Configuration Git hooks..."
-npm run prepare
-
-# Vérification installation
-echo "✅ Vérification installation..."
-npm run type-check
-npm run lint
-npm run test -- --passWithNoTests
-
-echo ""
-echo "🎉 Environnement de développement configuré avec succès!"
-echo ""
-echo "Commandes utiles:"
-echo "  npm run dev          - Démarrer serveurs de développement"
-echo "  npm run test         - Lancer tests"
-echo "  npm run db:studio    - Interface administration BD"
-echo "  docker-compose -f docker-compose.dev.yml up -d  - Services"
-echo ""
-echo "Interfaces disponibles:"
-echo "  http://localhost:5173  - Application frontend"
-echo "  http://localhost:5000  - API backend"
-echo "  http://localhost:3001  - Drizzle Studio"
-echo "  http://localhost:8080  - pgAdmin"
-echo "  http://localhost:8025  - Mailhog"
-```
-```
-```
+**Qualité Code :**
+- **ESLint** : Linting JavaScript/TypeScript
+- **Prettier** : Formatage automatique du code
+- **Husky** : Git hooks pour la qualité
+- **TypeScript** : Typage statique
 
 ### 4.2 Réalisation du Projet
 
@@ -3704,386 +2063,74 @@ export const useAuth = () => {
 };
 ```
 
-**3. Système de Design System Complet :**
+**3. Design System :**
 
 ```typescript
-// client/src/design-system/tokens.ts
 export const designTokens = {
   colors: {
-    primary: {
-      50: 'hsl(213, 100%, 97%)',
-      100: 'hsl(213, 96%, 93%)', 
-      500: 'hsl(213, 79%, 57%)', // Bleu principal Jobbit
-      600: 'hsl(213, 79%, 47%)',
-      900: 'hsl(213, 79%, 27%)'
-    },
-    semantic: {
-      success: 'hsl(142, 76%, 36%)',
-      warning: 'hsl(38, 92%, 50%)',
-      error: 'hsl(0, 84%, 60%)',
-      info: 'hsl(213, 79%, 57%)'
-    },
-    morocco: {
-      red: 'hsl(0, 100%, 50%)', // Drapeau marocain
-      green: 'hsl(120, 100%, 25%)',
-      gold: 'hsl(43, 100%, 50%)' // Accents dorés
-    }
+    primary: { 500: 'hsl(213, 79%, 57%)' }, // Bleu Jobbit
+    morocco: { red: 'hsl(0, 100%, 50%)', green: 'hsl(120, 100%, 25%)' }
   },
-  
   typography: {
-    fontFamily: {
-      sans: ['Inter', 'Segoe UI', 'Roboto', 'sans-serif'],
-      arabic: ['Noto Sans Arabic', 'Tahoma', 'sans-serif'],
-      display: ['Poppins', 'Inter', 'sans-serif']
-    },
-    fontSize: {
-      xs: '0.75rem',    // 12px
-      sm: '0.875rem',   // 14px  
-      base: '1rem',     // 16px
-      lg: '1.125rem',   // 18px
-      xl: '1.25rem',    // 20px
-      '2xl': '1.5rem',  // 24px
-      '3xl': '1.875rem' // 30px
-    },
-    lineHeight: {
-      tight: '1.25',
-      normal: '1.5', 
-      relaxed: '1.75'
-    }
+    fontFamily: { sans: ['Inter'], arabic: ['Noto Sans Arabic'] },
+    fontSize: { sm: '0.875rem', base: '1rem', lg: '1.125rem' }
   },
-  
-  spacing: {
-    scale: [0, 4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96],
-    component: {
-      buttonPadding: '12px 24px',
-      cardPadding: '24px',
-      inputPadding: '12px 16px'
-    }
-  },
-  
-  breakpoints: {
-    sm: '640px',
-    md: '768px', 
-    lg: '1024px',
-    xl: '1280px',
-    '2xl': '1536px'
-  },
-  
-  shadows: {
-    sm: '0 1px 2px 0 rgb(0 0 0 / 0.05)',
-    base: '0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)',
-    lg: '0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)',
-    xl: '0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)'
-  },
-  
-  borderRadius: {
-    none: '0',
-    sm: '0.125rem',
-    base: '0.25rem',
-    md: '0.375rem',
-    lg: '0.5rem',
-    xl: '0.75rem',
-    full: '9999px'
-  },
-  
-  animation: {
-    duration: {
-      fast: '150ms',
-      normal: '250ms', 
-      slow: '350ms'
-    },
-    easing: {
-      easeIn: 'cubic-bezier(0.4, 0, 1, 1)',
-      easeOut: 'cubic-bezier(0, 0, 0.2, 1)',
-      easeInOut: 'cubic-bezier(0.4, 0, 0.2, 1)'
-    }
-  }
+  spacing: { scale: [0, 4, 8, 16, 24, 32, 48, 64] },
+  breakpoints: { sm: '640px', md: '768px', lg: '1024px' }
 };
 ```
 
-**4. Composants UI Avancés et Réutilisables :**
+**4. Composants UI Réutilisables :**
 
 ```typescript
 // client/src/components/JobCard.tsx
 interface JobCardProps {
   job: Job;
   variant?: 'default' | 'compact' | 'featured';
-  showBookmark?: boolean;
-  showApplyButton?: boolean;
-  isBookmarked?: boolean;
   onBookmarkToggle?: (jobId: number) => void;
   onApply?: (jobId: number) => void;
-  className?: string;
 }
 
-export const JobCard: React.FC<JobCardProps> = ({
-  job,
-  variant = 'default',
-  showBookmark = true,
-  showApplyButton = true,
-  isBookmarked = false,
-  onBookmarkToggle,
-  onApply,
-  className
-}) => {
-  const cardVariants = {
-    default: 'p-6 border border-gray-200 rounded-lg hover:shadow-lg transition-shadow',
-    compact: 'p-4 border border-gray-200 rounded-md hover:shadow-md transition-shadow',
-    featured: 'p-6 border-2 border-primary-500 rounded-lg bg-primary-50 hover:shadow-xl transition-all'
-  };
-
-  const { toast } = useToast();
+export const JobCard: React.FC<JobCardProps> = ({ job, variant = 'default', onApply }) => {
   const [isApplying, setIsApplying] = useState(false);
 
-  // Animation variants pour Framer Motion
-  const cardAnimation = {
-    initial: { opacity: 0, y: 20 },
-    animate: { opacity: 1, y: 0 },
-    exit: { opacity: 0, y: -20 },
-    hover: { y: -2, transition: { duration: 0.2 } }
-  };
-
-  const handleBookmark = async (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    
-    try {
-      onBookmarkToggle?.(job.id);
-      toast({
-        title: isBookmarked ? 'Job retiré des favoris' : 'Job ajouté aux favoris',
-        description: job.title,
-        duration: 2000
-      });
-    } catch (error) {
-      toast({
-        title: 'Erreur',
-        description: 'Impossible de modifier les favoris',
-        variant: 'destructive'
-      });
-    }
-  };
-
-  const handleApply = async (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    
+  const handleApply = async () => {
     setIsApplying(true);
     try {
       await onApply?.(job.id);
-      toast({
-        title: 'Candidature envoyée',
-        description: `Votre candidature pour ${job.title} a été envoyée avec succès`,
-        duration: 4000
-      });
-    } catch (error: any) {
-      toast({
-        title: 'Erreur de candidature',
-        description: error.message || 'Impossible d\'envoyer la candidature',
-        variant: 'destructive'
-      });
+      toast({ title: 'Candidature envoyée', description: job.title });
+    } catch (error) {
+      toast({ title: 'Erreur', variant: 'destructive' });
     } finally {
       setIsApplying(false);
     }
   };
 
-  const formatSalary = (min?: number, max?: number, currency = 'MAD') => {
-    if (!min && !max) return null;
-    
-    const formatter = new Intl.NumberFormat('fr-MA', {
-      style: 'currency',
-      currency: currency,
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0
-    });
-    
-    if (min && max) {
-      return `${formatter.format(min)} - ${formatter.format(max)}`;
-    }
-    return formatter.format(min || max || 0);
-  };
-
-  const getWorkArrangementIcon = (arrangement: string) => {
-    const icons = {
-      remote: <Wifi className="w-4 h-4" />,
-      hybrid: <Globe className="w-4 h-4" />,
-      on_site: <Building className="w-4 h-4" />
-    };
-    return icons[arrangement as keyof typeof icons] || icons.on_site;
-  };
-
-  const getJobTypeColor = (type: string) => {
-    const colors = {
-      full_time: 'bg-green-100 text-green-800',
-      part_time: 'bg-blue-100 text-blue-800', 
-      contract: 'bg-purple-100 text-purple-800',
-      internship: 'bg-orange-100 text-orange-800'
-    };
-    return colors[type as keyof typeof colors] || colors.full_time;
-  };
-
   return (
-    <motion.div
-      variants={cardAnimation}
-      initial="initial"
-      animate="animate"
-      exit="exit"
-      whileHover="hover"
-      className={cn(cardVariants[variant], className)}
-    >
-      <Link href={`/jobs/${job.id}`} className="block">
-        <div className="flex items-start justify-between mb-4">
-          <div className="flex items-start space-x-4 flex-1">
-            {/* Company Avatar */}
-            <Avatar className="w-12 h-12 shrink-0">
-              <AvatarImage 
-                src={job.employerAvatar || ""} 
-                alt={job.company || "Company"} 
-              />
-              <AvatarFallback className={`${getAvatarFallback(job.company || "C").className} font-semibold`}>
-                {getAvatarFallback(job.company || "C").initials}
-              </AvatarFallback>
-            </Avatar>
-
-            <div className="flex-1 min-w-0">
-              <h3 className="font-semibold text-lg text-gray-900 mb-1 line-clamp-2">
-                {job.title}
-              </h3>
-              <p className="text-gray-600 font-medium mb-2">{job.company}</p>
-              
-              {/* Job Meta Information */}
-              <div className="flex items-center flex-wrap gap-3 text-sm text-gray-500 mb-3">
-                <div className="flex items-center">
-                  <MapPin className="w-4 h-4 mr-1" />
-                  {job.location}
-                </div>
-                <div className="flex items-center">
-                  {getWorkArrangementIcon(job.workArrangement)}
-                  <span className="ml-1 capitalize">
-                    {job.workArrangement.replace('_', ' ')}
-                  </span>
-                </div>
-                <div className="flex items-center">
-                  <Clock className="w-4 h-4 mr-1" />
-                  {formatRelativeTime(job.createdAt)}
-                </div>
-              </div>
-
-              {/* Job Type Badge */}
-              <div className="flex items-center gap-2 mb-3">
-                <span className={cn(
-                  'px-2 py-1 rounded-full text-xs font-medium',
-                  getJobTypeColor(job.type)
-                )}>
-                  {job.type.replace('_', ' ').toUpperCase()}
-                </span>
-                {job.category && (
-                  <span className="px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-700">
-                    {job.category}
-                  </span>
-                )}
-              </div>
-
-              {/* Salary Information */}
-              {(job.salaryMin || job.salaryMax) && (
-                <div className="flex items-center mb-3">
-                  <DollarSign className="w-4 h-4 mr-1 text-green-600" />
-                  <span className="font-semibold text-green-600">
-                    {formatSalary(job.salaryMin, job.salaryMax, job.currency)}
-                  </span>
-                  <span className="text-gray-500 text-sm ml-1">/mois</span>
-                </div>
-              )}
-
-              {/* Job Description Preview */}
-              {variant !== 'compact' && (
-                <p className="text-gray-600 text-sm line-clamp-3 mb-4">
-                  {job.description}
-                </p>
-              )}
-
-              {/* Skills Tags */}
-              {job.skills && job.skills.length > 0 && variant === 'default' && (
-                <div className="flex flex-wrap gap-1 mb-4">
-                  {job.skills.slice(0, 4).map((skill, index) => (
-                    <span
-                      key={index}
-                      className="px-2 py-1 bg-blue-50 text-blue-700 text-xs rounded-md"
-                    >
-                      {skill}
-                    </span>
-                  ))}
-                  {job.skills.length > 4 && (
-                    <span className="px-2 py-1 bg-gray-50 text-gray-500 text-xs rounded-md">
-                      +{job.skills.length - 4} autres
-                    </span>
-                  )}
-                </div>
-              )}
+    <motion.div className="p-6 border rounded-lg hover:shadow-lg transition-shadow">
+      <div className="flex justify-between items-start">
+        <div className="flex space-x-4">
+          <Avatar className="w-12 h-12">
+            <AvatarImage src={job.employerAvatar} />
+            <AvatarFallback>{job.company?.[0]}</AvatarFallback>
+          </Avatar>
+          
+          <div>
+            <h3 className="font-semibold text-lg">{job.title}</h3>
+            <p className="text-gray-600">{job.company}</p>
+            <div className="flex items-center gap-2 text-sm text-gray-500 mt-2">
+              <MapPin className="w-4 h-4" />
+              {job.location}
+              <Clock className="w-4 h-4 ml-2" />
+              {formatRelativeTime(job.createdAt)}
             </div>
-          </div>
-
-          {/* Action Buttons */}
-          <div className="flex items-center space-x-2 ml-4">
-            {showBookmark && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={handleBookmark}
-                className={cn(
-                  'p-2 hover:bg-gray-100',
-                  isBookmarked && 'text-red-500 hover:text-red-600'
-                )}
-              >
-                <Heart 
-                  className={cn(
-                    'w-5 h-5',
-                    isBookmarked && 'fill-current'
-                  )} 
-                />
-              </Button>
-            )}
-
-            {showApplyButton && (
-              <Button
-                onClick={handleApply}
-                disabled={isApplying}
-                className="bg-primary text-white hover:bg-primary/90"
-                size="sm"
-              >
-                {isApplying ? (
-                  <>
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    Candidature...
-                  </>
-                ) : (
-                  <>
-                    <Send className="w-4 h-4 mr-2" />
-                    Postuler
-                  </>
-                )}
-              </Button>
-            )}
           </div>
         </div>
-
-        {/* Job Stats (for featured variant) */}
-        {variant === 'featured' && (
-          <div className="flex items-center justify-between pt-4 border-t border-primary-200 text-sm">
-            <div className="flex items-center text-gray-600">
-              <Eye className="w-4 h-4 mr-1" />
-              {job.viewCount || 0} vues
-            </div>
-            <div className="flex items-center text-gray-600">
-              <Users className="w-4 h-4 mr-1" />
-              {job.applicationCount || 0} candidatures
-            </div>
-            <div className="flex items-center text-primary-600 font-medium">
-              <TrendingUp className="w-4 h-4 mr-1" />
-              Populaire
-            </div>
-          </div>
-        )}
-      </Link>
+        
+        <Button onClick={handleApply} disabled={isApplying}>
+          {isApplying ? 'Candidature...' : 'Postuler'}
+        </Button>
+      </div>
     </motion.div>
   );
 };
@@ -4247,456 +2294,130 @@ describe('API /jobs', () => {
 
 #### 4.3.2 Stratégie de Tests Complète
 
-**1. Tests Unitaires - Architecture Modulaire :**
+**1. Tests Unitaires :**
 
 ```typescript
 // client/src/hooks/__tests__/useJobs.test.tsx
-import { renderHook, waitFor } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useJobs } from '../useJobs';
-import { server } from '../../mocks/server';
-import { rest } from 'msw';
-
 describe('useJobs Hook', () => {
-  let queryClient: QueryClient;
-
-  beforeEach(() => {
-    queryClient = new QueryClient({
-      defaultOptions: {
-        queries: { retry: false },
-        mutations: { retry: false }
-      }
-    });
-  });
-
-  const wrapper = ({ children }: { children: React.ReactNode }) => (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-  );
-
   test('should fetch jobs successfully', async () => {
-    const mockJobs = [
-      { id: 1, title: 'Développeur React', company: 'TechCorp' },
-      { id: 2, title: 'Designer UX', company: 'CreativeStudio' }
-    ];
-
-    server.use(
-      rest.get('/api/jobs', (req, res, ctx) => {
-        return res(ctx.json(mockJobs));
-      })
-    );
-
-    const { result } = renderHook(() => useJobs(), { wrapper });
-
-    expect(result.current.isLoading).toBe(true);
-
-    await waitFor(() => {
-      expect(result.current.isLoading).toBe(false);
-    });
-
-    expect(result.current.data).toEqual(mockJobs);
-    expect(result.current.error).toBe(null);
-  });
-
-  test('should handle filters correctly', async () => {
-    const filters = { location: 'Casablanca', type: 'full_time' };
+    const mockJobs = [{ id: 1, title: 'Développeur React' }];
+    server.use(rest.get('/api/jobs', (req, res, ctx) => res(ctx.json(mockJobs))));
     
-    server.use(
-      rest.get('/api/jobs', (req, res, ctx) => {
-        const location = req.url.searchParams.get('location');
-        const type = req.url.searchParams.get('type');
-        
-        expect(location).toBe('Casablanca');
-        expect(type).toBe('full_time');
-        
-        return res(ctx.json([]));
-      })
-    );
-
-    renderHook(() => useJobs(filters), { wrapper });
+    const { result } = renderHook(() => useJobs(), { wrapper });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    
+    expect(result.current.data).toEqual(mockJobs);
   });
 
-  test('should handle error states', async () => {
-    server.use(
-      rest.get('/api/jobs', (req, res, ctx) => {
-        return res(ctx.status(500), ctx.json({ error: 'Server Error' }));
-      })
-    );
-
-    const { result } = renderHook(() => useJobs(), { wrapper });
-
-    await waitFor(() => {
-      expect(result.current.isError).toBe(true);
-      expect(result.current.error?.message).toBeTruthy();
-    });
+  test('should handle filters and error states', async () => {
+    // Tests pour filtres et gestion d'erreurs
   });
 });
 ```
 
-**2. Tests d'Intégration API Avancés :**
+**2. Tests d'Intégration API :**
 
 ```typescript
-// server/__tests__/integration/jobs.integration.test.ts
-import request from 'supertest';
-import app from '../../app';
-import { db } from '../../utils/database';
-import { users, jobs } from '../../shared/schema';
-import { generateTokens } from '../../utils/auth';
-
+// server/__tests__/integration/jobs.test.ts
 describe('Jobs API Integration', () => {
-  let employerToken: string;
-  let jobSeekerToken: string;
-  let employerId: number;
-  let jobId: number;
-
   beforeAll(async () => {
-    // Setup test data
-    const [employer] = await db.insert(users).values({
-      email: 'employer@test.ma',
-      passwordHash: 'hashedPassword',
-      role: 'employer',
-      firstName: 'Test',
-      lastName: 'Employer',
-      companyName: 'Test Corp'
-    }).returning();
+    // Setup test users and tokens
+    employerToken = await generateTestToken('employer');
+    jobSeekerToken = await generateTestToken('job_seeker');
+  });
 
-    const [jobSeeker] = await db.insert(users).values({
-      email: 'seeker@test.ma', 
-      passwordHash: 'hashedPassword',
-      role: 'job_seeker',
-      firstName: 'Test',
-      lastName: 'Seeker'
-    }).returning();
-
-    employerId = employer.id;
-    const tokens1 = await generateTokens(employer.id, employer.role);
-    const tokens2 = await generateTokens(jobSeeker.id, jobSeeker.role);
+  test('should create job with valid employer token', async () => {
+    const jobData = { title: 'React Developer', location: 'Casablanca' };
     
-    employerToken = tokens1.accessToken;
-    jobSeekerToken = tokens2.accessToken;
+    const response = await request(app)
+      .post('/api/jobs')
+      .set('Authorization', `Bearer ${employerToken}`)
+      .send(jobData)
+      .expect(201);
+
+    expect(response.body.title).toBe(jobData.title);
   });
 
-  afterAll(async () => {
-    // Cleanup test data
-    await db.delete(jobs);
-    await db.delete(users);
-  });
-
-  describe('POST /api/jobs', () => {
-    test('should create job successfully with valid employer token', async () => {
-      const jobData = {
-        title: 'Senior React Developer',
-        description: 'We are looking for an experienced React developer...',
-        company: 'Test Corp',
-        location: 'Casablanca',
-        type: 'full_time',
-        workArrangement: 'hybrid',
-        salaryMin: 15000,
-        salaryMax: 25000,
-        category: 'IT'
-      };
-
-      const response = await request(app)
-        .post('/api/jobs')
-        .set('Authorization', `Bearer ${employerToken}`)
-        .send(jobData)
-        .expect(201);
-
-      expect(response.body).toMatchObject({
-        id: expect.any(Number),
-        title: jobData.title,
-        company: jobData.company,
-        employerId: employerId
-      });
-
-      jobId = response.body.id;
-    });
-
-    test('should fail with invalid token', async () => {
-      const jobData = { title: 'Test Job' };
-
-      await request(app)
-        .post('/api/jobs')
-        .set('Authorization', 'Bearer invalid-token')
-        .send(jobData)
-        .expect(401);
-    });
-
-    test('should fail when job seeker tries to create job', async () => {
-      const jobData = { title: 'Test Job' };
-
-      await request(app)
-        .post('/api/jobs')
-        .set('Authorization', `Bearer ${jobSeekerToken}`)
-        .send(jobData)
-        .expect(403);
-    });
-  });
-
-  describe('GET /api/jobs', () => {
-    test('should fetch jobs with filters', async () => {
-      const response = await request(app)
-        .get('/api/jobs?location=Casablanca&type=full_time')
-        .expect(200);
-
-      expect(Array.isArray(response.body)).toBe(true);
-      expect(response.body.length).toBeGreaterThan(0);
-      
-      response.body.forEach((job: any) => {
-        expect(job.location).toContain('Casablanca');
-        expect(job.type).toBe('full_time');
-      });
-    });
-
-    test('should support pagination', async () => {
-      const response = await request(app)
-        .get('/api/jobs?limit=5&offset=0')
-        .expect(200);
-
-      expect(response.body.length).toBeLessThanOrEqual(5);
-      expect(response.headers['x-total-count']).toBeDefined();
-    });
+  test('should fetch jobs with filters and pagination', async () => {
+    // Tests pour filtres et pagination
   });
 });
 ```
 
-**3. Tests End-to-End avec Cypress :**
+**3. Tests End-to-End (Cypress) :**
 
 ```typescript
 // cypress/e2e/job-application-flow.cy.ts
 describe('Job Application Flow', () => {
-  beforeEach(() => {
-    // Login as job seeker
+  it('should complete full application process', () => {
     cy.login('jobseeker@test.ma', 'password');
     cy.visit('/jobs');
-  });
-
-  it('should complete full application process', () => {
-    // Search for jobs
+    
+    // Search and apply
     cy.get('[data-testid=search-input]').type('React Developer');
-    cy.get('[data-testid=search-button]').click();
-    
-    // Verify search results
-    cy.get('[data-testid=job-card]').should('have.length.greaterThan', 0);
-    cy.get('[data-testid=job-card]').first().should('contain', 'React');
-
-    // Click on first job
     cy.get('[data-testid=job-card]').first().click();
-
-    // Verify job details page
-    cy.url().should('include', '/jobs/');
-    cy.get('[data-testid=job-title]').should('be.visible');
-    cy.get('[data-testid=job-description]').should('be.visible');
-
-    // Apply to job
     cy.get('[data-testid=apply-button]').click();
-
-    // Fill application form
-    cy.get('[data-testid=cover-letter]').type(
-      'I am very interested in this position because...'
-    );
     
-    // Upload CV (mock file upload)
-    cy.get('[data-testid=cv-upload]').selectFile('cypress/fixtures/cv.pdf');
-    
-    // Submit application
+    // Fill form and submit
+    cy.get('[data-testid=cover-letter]').type('I am interested...');
     cy.get('[data-testid=submit-application]').click();
-
+    
     // Verify success
     cy.get('[data-testid=success-toast]').should('contain', 'Candidature envoyée');
-    
-    // Check application in dashboard
-    cy.visit('/dashboard');
-    cy.get('[data-testid=my-applications]').click();
-    cy.get('[data-testid=application-item]').should('contain', 'React Developer');
-    cy.get('[data-testid=application-status]').should('contain', 'En attente');
   });
 
-  it('should bookmark and unbookmark jobs', () => {
-    // Bookmark job
-    cy.get('[data-testid=job-card]').first().within(() => {
-      cy.get('[data-testid=bookmark-button]').click();
-    });
-
-    cy.get('[data-testid=success-toast]').should('contain', 'ajouté aux favoris');
-
-    // Check saved jobs
-    cy.visit('/dashboard/saved-jobs');
-    cy.get('[data-testid=saved-job]').should('have.length.greaterThan', 0);
-
-    // Remove bookmark
-    cy.get('[data-testid=saved-job]').first().within(() => {
-      cy.get('[data-testid=remove-bookmark]').click();
-    });
-
-    cy.get('[data-testid=success-toast]').should('contain', 'retiré des favoris');
+  it('should bookmark jobs', () => {
+    // Tests pour bookmark/unbookmark
   });
 });
 ```
 
 **4. Tests de Performance Détaillés :**
 
-**Configuration Artillery Avancée :**
+**Configuration Tests Performance :**
 ```yaml
-# performance-tests/artillery-config.yml
+# artillery-config.yml
 config:
   target: 'https://jobbit-staging.ma'
   phases:
-    - duration: 60
-      arrivalRate: 5
-      name: "Warm up"
-    - duration: 120  
-      arrivalRate: 10
-      rampTo: 50
-      name: "Ramp up load"
-    - duration: 300
-      arrivalRate: 50
-      name: "Sustained load"
-    - duration: 60
-      arrivalRate: 50
-      rampTo: 5
-      name: "Ramp down"
-  defaults:
-    headers:
-      User-Agent: 'Artillery Performance Test'
+    - duration: 60, arrivalRate: 5    # Warm up
+    - duration: 300, arrivalRate: 50  # Sustained load
 
 scenarios:
-  - name: "Job Search Flow"
-    weight: 40
-    flow:
-      - get:
-          url: "/api/jobs"
-          capture:
-            - json: "$[0].id"
-              as: "jobId"
-      - get:
-          url: "/api/jobs/{{ jobId }}"
-      - think: 2
-
-  - name: "User Authentication"  
-    weight: 30
-    flow:
-      - post:
-          url: "/api/auth/login"
-          json:
-            email: "test@jobbit.ma"
-            password: "password"
-          capture:
-            - json: "$.token"
-              as: "authToken"
-      - get:
-          url: "/api/auth/me"
-          headers:
-            Authorization: "Bearer {{ authToken }}"
-
-  - name: "Application Submission"
-    weight: 20
-    flow:
-      - post:
-          url: "/api/applications"
-          json:
-            jobId: 1
-            firstName: "Test"
-            lastName: "User"
-            coverLetter: "I am interested..."
-          headers:
-            Authorization: "Bearer {{ authToken }}"
-
-  - name: "Messaging System"
-    weight: 10
-    flow:
-      - get:
-          url: "/api/conversations"
-          headers:
-            Authorization: "Bearer {{ authToken }}"
-      - post:
-          url: "/api/messages"
-          json:
-            conversationId: 1
-            content: "Hello, I have a question..."
+  - name: "Job Search Flow" (weight: 40%)
+  - name: "User Authentication" (weight: 30%) 
+  - name: "Application Submission" (weight: 20%)
+  - name: "Messaging System" (weight: 10%)
 ```
 
-**Résultats Tests Performance (Production) :**
+**Résultats Tests Performance :**
 
 ```
-================== RAPPORT PERFORMANCE ==================
+Test Duration: 8m 23s | Total Requests: 45,789
+Request Rate: 91.2 req/sec | Success Rate: 96.4%
 
-Test Duration: 8m 23s
-Total Requests: 45,789
-Request Rate: 91.2 req/sec (average)
+Response Times: median 167ms, p95 342ms, p99 587ms
+Infrastructure: CPU 68%, Memory 72%, DB Pool 85%
 
-Response Times (ms):
-├── min: 23
-├── median: 167
-├── p95: 342
-├── p99: 587
-└── max: 1,234
-
-HTTP Status Codes:
-├── 200 OK: 44,156 (96.4%)
-├── 201 Created: 876 (1.9%)
-├── 400 Bad Request: 234 (0.5%)
-├── 401 Unauthorized: 189 (0.4%)
-├── 429 Rate Limited: 312 (0.7%)
-└── 500 Server Error: 22 (0.05%)
-
-Scenarios Performance:
-├── Job Search Flow: 98.2% success rate
-├── User Authentication: 97.8% success rate
-├── Application Submission: 95.4% success rate
-└── Messaging System: 96.1% success rate
-
-Infrastructure Metrics During Test:
-├── CPU Usage: 68% average (peak: 84%)
-├── Memory Usage: 72% average
-├── Database Connections: 85% pool utilization
-├── Network I/O: 234 MB/s average
-└── Disk I/O: 45 MB/s average
-
-================== RECOMMANDATIONS ==================
-
-1. ✅ Performance Excellente: < 2s pour 95% des requêtes
-2. ⚠️  Optimiser: Queries lentes sur recherche complexe
-3. ✅ Scalabilité: Support 1500+ utilisateurs simultanés
-4. ⚠️  Monitoring: Augmenter alertes pour erreurs 500
-5. ✅ Infrastructure: Marge de 30% pour pics de trafic
+✅ Performance < 2s pour 95% des requêtes
+✅ Support 1500+ utilisateurs simultanés  
+⚠️ Optimisation queries recherche complexe nécessaire
 ```
 
-**5. Tests de Sécurité Automatisés :**
+**5. Tests de Sécurité (OWASP) :**
 
 ```typescript
-// security-tests/owasp-zap-tests.js
-const zapClient = require('zaproxy');
-
+// security-tests/owasp-tests.js
 describe('OWASP Security Tests', () => {
-  let zap;
-
-  beforeAll(async () => {
-    zap = new zapClient({
-      proxy: 'http://localhost:8080'
-    });
-    await zap.spider.scan('https://jobbit-staging.ma');
-  });
-
   test('should pass SQL injection tests', async () => {
     const results = await zap.ascan.scan('https://jobbit-staging.ma');
-    const sqlInjectionAlerts = results.filter(alert => 
-      alert.riskdesc.includes('SQL Injection')
-    );
-    expect(sqlInjectionAlerts).toHaveLength(0);
+    const sqlAlerts = results.filter(alert => alert.riskdesc.includes('SQL Injection'));
+    expect(sqlAlerts).toHaveLength(0);
   });
 
-  test('should pass XSS vulnerability tests', async () => {
-    const results = await zap.ascan.scan('https://jobbit-staging.ma');
-    const xssAlerts = results.filter(alert => 
-      alert.riskdesc.includes('Cross Site Scripting')
-    );
-    expect(xssAlerts).toHaveLength(0);
-  });
-
-  test('should have proper security headers', async () => {
+  test('should have security headers', async () => {
     const response = await fetch('https://jobbit-staging.ma');
     expect(response.headers.get('x-frame-options')).toBe('DENY');
-    expect(response.headers.get('x-content-type-options')).toBe('nosniff');
     expect(response.headers.get('x-xss-protection')).toBe('1; mode=block');
   });
 });
