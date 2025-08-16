@@ -854,55 +854,1564 @@ const dashboardMetrics = {
 
 ## CHAPITRE 4 : RÉALISATION DU PROJET
 
-### 4.1 Outils de Réalisation
+### 4.1 Arsenal Technologique et Méthodologique de Développement
 
-#### 4.1.1 Environnement de Développement
+#### 4.1.1 Infrastructure de Développement Professionnelle
 
-**IDE et Outils :**
-- **Visual Studio Code** : IDE principal avec extensions TypeScript, ESLint, Prettier
-- **Git** : Gestionnaire de versions distribué avec GitFlow
-- **npm** : Gestionnaire de packages Node.js
-- **Postman** : Tests et documentation API
-- **pgAdmin** : Administration base de données PostgreSQL
+**Architecture de l'Environnement de Développement :**
 
-**Stack Technologique :**
+Notre approche méthodologique repose sur une infrastructure de développement robuste, standardisée et évolutive. L'écosystème technique a été conçu pour optimiser la productivité, garantir la qualité du code et faciliter la collaboration en équipe.
 
-**Frontend :**
+**1. Stations de Développement - Configuration Optimisée :**
+
+```bash
+# Configuration poste développeur principal
+Specifications recommandées:
+├── CPU: Intel i7-13700K / AMD Ryzen 7 7700X (8+ cores)
+├── RAM: 32GB DDR4-3200 (minimum 16GB pour build optimal)
+├── SSD: NVMe 1TB Samsung 980 Pro (Read: 7000MB/s, Write: 5000MB/s)
+├── OS: Ubuntu 22.04 LTS / Windows 11 Pro + WSL2
+└── Réseau: Fibre optique 1Gbps (crucial pour npm install)
+
+# Environnements virtualisés pour tests
+├── Docker Desktop 4.25+ (containers isolation)
+├── VirtualBox 7.0+ (tests multi-OS)
+└── VMware Workstation Pro (environnements production-like)
+```
+
+**2. IDE et Éditeurs - Écosystème Visual Studio Code Avancé :**
+
 ```json
+// .vscode/settings.json - Configuration workspace professionnelle
 {
-  "react": "^18.2.0",
-  "typescript": "^5.0.0",
-  "@tanstack/react-query": "^4.29.0",
-  "wouter": "^2.12.1",
-  "tailwindcss": "^3.3.0",
-  "@radix-ui/react-*": "^1.0.0"
+  "workbench.colorTheme": "GitHub Dark Dimmed",
+  "workbench.iconTheme": "material-icon-theme",
+  "workbench.startupEditor": "welcomePage",
+  
+  // Configuration TypeScript avancée
+  "typescript.preferences.importModuleSpecifier": "relative",
+  "typescript.preferences.includePackageJsonAutoImports": "on",
+  "typescript.suggest.autoImports": true,
+  "typescript.updateImportsOnFileMove.enabled": "always",
+  "typescript.inlayHints.parameterNames.enabled": "all",
+  "typescript.inlayHints.variableTypes.enabled": true,
+  "typescript.inlayHints.functionLikeReturnTypes.enabled": true,
+  
+  // TailwindCSS Intelligence
+  "tailwindCSS.emmetCompletions": true,
+  "tailwindCSS.includeLanguages": {
+    "typescript": "javascript",
+    "typescriptreact": "javascript"
+  },
+  "tailwindCSS.experimental.classRegex": [
+    ["cn\\(([^)]*)\\)", "'([^']*)'"],
+    ["clsx\\(([^)]*)\\)", "'([^']*)'"]
+  ],
+  
+  // Formatage automatique professionnel
+  "editor.formatOnSave": true,
+  "editor.formatOnPaste": true,
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": true,
+    "source.organizeImports": true,
+    "source.removeUnusedImports": true
+  },
+  
+  // Configuration Git intégrée
+  "git.autofetch": true,
+  "git.enableSmartCommit": true,
+  "git.confirmSync": false,
+  "git.detectSubmodules": true,
+  "git.showProgress": true,
+  "git.enableCommitSigning": true,
+  
+  // Performance et productivité
+  "files.autoSave": "onFocusChange",
+  "files.trimTrailingWhitespace": true,
+  "files.insertFinalNewline": true,
+  "search.smartCase": true,
+  "search.followSymlinks": false,
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/dist": true,
+    "**/build": true,
+    "**/.next": true,
+    "**/coverage": true,
+    "**/.git": true
+  },
+  
+  // Terminal intégré optimisé
+  "terminal.integrated.defaultProfile.windows": "Ubuntu-22.04 (WSL)",
+  "terminal.integrated.fontSize": 14,
+  "terminal.integrated.cursorStyle": "line",
+  "terminal.integrated.copyOnSelection": true,
+  
+  // Extensions spécifiques
+  "emmet.includeLanguages": {
+    "typescript": "html",
+    "typescriptreact": "html",
+    "javascript": "html"
+  }
 }
 ```
 
-**Backend :**
+**Extensions VS Code - Suite Complète de Productivité :**
+
 ```json
+// .vscode/extensions.json - Extensions critiques optimisées
 {
-  "express": "^4.18.0",
-  "jsonwebtoken": "^9.0.0",
-  "bcryptjs": "^2.4.3",
-  "drizzle-orm": "^0.28.0",
-  "@neondatabase/serverless": "^0.4.0"
+  "recommendations": [
+    // Core Development Stack
+    "ms-vscode.vscode-typescript-next",
+    "ms-vscode.vscode-eslint",
+    "esbenp.prettier-vscode",
+    "bradlc.vscode-tailwindcss",
+    "ms-vscode.vscode-json",
+    "redhat.vscode-yaml",
+    
+    // React/Frontend Ecosystem
+    "dsznajder.es7-react-js-snippets",
+    "formulahendry.auto-rename-tag",
+    "burkeholland.simple-react-snippets",
+    "ms-vscode.vscode-react-native",
+    "steoates.autoimport-es6-ts",
+    "bradlc.vscode-tailwindcss",
+    "csstools.postcss",
+    
+    // Database & Backend Tools
+    "ckolkman.vscode-postgres",
+    "mtxr.sqltools",
+    "mtxr.sqltools-driver-pg",
+    "ms-mssql.mssql",
+    "mongodb.mongodb-vscode",
+    
+    // Version Control Advanced
+    "eamodio.gitlens",
+    "github.vscode-pull-request-github",
+    "github.vscode-github-actions",
+    "donjayamanne.githistory",
+    "mhutchie.git-graph",
+    "github.copilot",
+    "github.copilot-chat",
+    
+    // Testing & Quality Assurance
+    "orta.vscode-jest",
+    "ms-playwright.playwright",
+    "hbenl.vscode-test-explorer",
+    "ms-vscode.test-adapter-converter",
+    "bradlc.vscode-tailwindcss",
+    "streetsidesoftware.code-spell-checker",
+    
+    // API Development & Documentation
+    "humao.rest-client",
+    "rangav.vscode-thunder-client",
+    "42crunch.vscode-openapi",
+    "arjun.swagger-viewer",
+    "ms-vscode.vscode-thunder-client",
+    
+    // DevOps & Deployment
+    "ms-vscode-remote.remote-wsl",
+    "ms-vscode-remote.remote-ssh",
+    "ms-azuretools.vscode-docker",
+    "hashicorp.terraform",
+    "redhat.vscode-kubernetes",
+    "ms-kubernetes-tools.vscode-kubernetes-tools",
+    
+    // Productivity & UI Enhancement
+    "alefragnani.bookmarks",
+    "gruntfuggly.todo-tree",
+    "aaron-bond.better-comments",
+    "oderwat.indent-rainbow",
+    "pkief.material-icon-theme",
+    "github.github-vscode-theme",
+    "ms-vscode.hexeditor",
+    "chrmarti.regex",
+    
+    // Documentation & Markdown
+    "yzhang.markdown-all-in-one",
+    "shd101wyy.markdown-preview-enhanced",
+    "davidanson.vscode-markdownlint",
+    "bierner.markdown-mermaid",
+    
+    // Performance & Monitoring
+    "ms-vscode.vscode-network-pulse",
+    "ms-vscode.remote-repositories",
+    "visualstudioexptteam.vscodeintellicode"
+  ]
 }
 ```
 
-#### 4.1.2 Outils de Test et Qualité
+**3. Gestionnaire de Versions - Git Configuration Avancée :**
 
-**Tests :**
-- **Jest** : Framework de test unitaire
-- **React Testing Library** : Tests de composants
-- **Supertest** : Tests d'API
-- **Cypress** : Tests end-to-end
+```bash
+# .gitconfig global - Configuration professionnelle
+[user]
+    name = "Équipe Développement Jobbit"
+    email = "dev@jobbit.ma"
+    signingkey = GPG_KEY_ID
 
-**Qualité Code :**
-- **ESLint** : Linting JavaScript/TypeScript
-- **Prettier** : Formatage automatique du code
-- **Husky** : Git hooks pour la qualité
-- **TypeScript** : Typage statique
+[core]
+    editor = code --wait
+    autocrlf = input
+    safecrlf = warn
+    filemode = false
+    pager = delta
+    preloadindex = true
+    fscache = true
+
+[init]
+    defaultBranch = main
+
+[pull]
+    rebase = true
+    ff = only
+
+[push]
+    default = current
+    autoSetupRemote = true
+    followTags = true
+
+[merge]
+    tool = vscode
+    conflictstyle = diff3
+    ff = false
+
+[mergetool "vscode"]
+    cmd = code --wait --merge $REMOTE $LOCAL $BASE $MERGED
+    trustExitCode = false
+
+[diff]
+    tool = vscode
+    algorithm = histogram
+    colorMoved = default
+
+[difftool "vscode"]
+    cmd = code --wait --diff $LOCAL $REMOTE
+
+[commit]
+    gpgsign = true
+    template = ~/.gitmessage
+
+[rebase]
+    autoStash = true
+    autoSquash = true
+
+[status]
+    showUntrackedFiles = all
+    submoduleSummary = true
+
+[log]
+    abbrevCommit = true
+    decorate = short
+
+[alias]
+    # Status et information
+    st = status --short --branch
+    last = log -1 HEAD --stat
+    unstage = reset HEAD --
+    
+    # Branches
+    br = branch
+    co = checkout
+    cob = checkout -b
+    
+    # Logs et historique
+    lg = log --oneline --graph --decorate --all
+    tree = log --graph --pretty=format:'%C(red)%h%C(reset) -%C(yellow)%d%C(reset) %s %C(green)(%cr) %C(bold blue)<%an>%C(reset)' --abbrev-commit --all
+    
+    # Commits
+    cm = commit -m
+    ca = commit --amend
+    cane = commit --amend --no-edit
+    
+    # Utilitaires
+    aliases = config --get-regexp alias
+    ignored = ls-files --others --ignored --exclude-standard
+    
+[delta]
+    features = side-by-side line-numbers decorations
+    syntax-theme = GitHub
+    plus-style = "syntax #012800"
+    minus-style = "syntax #340001"
+
+[credential]
+    helper = manager-core
+    useHttpPath = true
+
+[filter "lfs"]
+    clean = git-lfs clean -- %f
+    smudge = git-lfs smudge -- %f
+    process = git-lfs filter-process
+    required = true
+```
+
+**4. Gestion des Packages et Dépendances :**
+
+```json
+// package.json - Configuration racine du projet
+{
+  "name": "jobbit-platform",
+  "version": "1.0.0",
+  "description": "Plateforme de recrutement innovante pour le marché marocain",
+  "private": true,
+  "workspaces": [
+    "client",
+    "server",
+    "shared"
+  ],
+  "engines": {
+    "node": ">=20.10.0",
+    "npm": ">=9.8.0"
+  },
+  "scripts": {
+    "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\"",
+    "dev:client": "cd client && npm run dev",
+    "dev:server": "cd server && npm run dev",
+    "build": "npm run build:shared && npm run build:client && npm run build:server",
+    "build:client": "cd client && npm run build",
+    "build:server": "cd server && npm run build",
+    "build:shared": "cd shared && npm run build",
+    "test": "npm run test:unit && npm run test:integration && npm run test:e2e",
+    "test:unit": "jest --projects client server",
+    "test:integration": "cd server && npm run test:integration",
+    "test:e2e": "cd client && npm run test:e2e",
+    "lint": "npm run lint:client && npm run lint:server",
+    "lint:client": "cd client && npm run lint",
+    "lint:server": "cd server && npm run lint",
+    "lint:fix": "npm run lint:client -- --fix && npm run lint:server -- --fix",
+    "type-check": "npm run type-check:client && npm run type-check:server",
+    "type-check:client": "cd client && npm run type-check",
+    "type-check:server": "cd server && npm run type-check",
+    "db:generate": "cd server && npm run db:generate",
+    "db:push": "cd server && npm run db:push",
+    "db:studio": "cd server && npm run db:studio",
+    "db:seed": "cd server && npm run db:seed",
+    "security:audit": "npm audit && npm run security:check",
+    "security:check": "snyk test",
+    "performance:analyze": "npm run build && npm run performance:lighthouse",
+    "performance:lighthouse": "lhci autorun",
+    "deploy:staging": "npm run build && npm run deploy:staging:server",
+    "deploy:production": "npm run build && npm run deploy:production:server",
+    "clean": "npm run clean:client && npm run clean:server && npm run clean:root",
+    "clean:client": "cd client && rm -rf dist node_modules",
+    "clean:server": "cd server && rm -rf dist node_modules",
+    "clean:root": "rm -rf node_modules",
+    "prepare": "husky install"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "concurrently": "^8.2.2",
+    "husky": "^8.0.3",
+    "lint-staged": "^15.2.0",
+    "typescript": "^5.3.3",
+    "jest": "^29.7.0",
+    "@types/jest": "^29.5.8",
+    "snyk": "^1.1240.0",
+    "@lhci/cli": "^0.12.0"
+  },
+  "lint-staged": {
+    "*.{js,ts,tsx}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,md,yml,yaml}": [
+      "prettier --write"
+    ]
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jobbit-ma/platform.git"
+  },
+  "keywords": [
+    "job-board",
+    "recruitment",
+    "morocco",
+    "react",
+    "nodejs",
+    "postgresql"
+  ],
+  "license": "MIT",
+  "author": "Équipe Jobbit <contact@jobbit.ma>"
+}
+```
+
+#### 4.1.2 Stack Technologique Complète et Justifications
+
+**Architecture Full-Stack Moderne :**
+
+Notre choix technologique s'appuie sur des technologies éprouvées et performantes, sélectionnées pour leur robustesse, leur écosystème mature et leur adéquation avec les exigences du projet.
+
+**1. Frontend - Écosystème React Avancé :**
+
+```json
+// client/package.json - Dépendances frontend optimisées
+{
+  "name": "@jobbit/client",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    // Core React Stack
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "typescript": "^5.3.3",
+    
+    // Routing & Navigation
+    "wouter": "^3.0.0",
+    "wouter-preact": "^3.0.0",
+    
+    // State Management & API
+    "@tanstack/react-query": "^5.15.0",
+    "@tanstack/react-query-devtools": "^5.15.0",
+    
+    // UI Framework & Components
+    "@radix-ui/react-accordion": "^1.1.2",
+    "@radix-ui/react-alert-dialog": "^1.0.5",
+    "@radix-ui/react-aspect-ratio": "^1.0.3",
+    "@radix-ui/react-avatar": "^1.0.4",
+    "@radix-ui/react-checkbox": "^1.0.4",
+    "@radix-ui/react-collapsible": "^1.0.3",
+    "@radix-ui/react-context-menu": "^2.1.5",
+    "@radix-ui/react-dialog": "^1.0.5",
+    "@radix-ui/react-dropdown-menu": "^2.0.6",
+    "@radix-ui/react-hover-card": "^1.0.7",
+    "@radix-ui/react-label": "^2.0.2",
+    "@radix-ui/react-menubar": "^1.0.4",
+    "@radix-ui/react-navigation-menu": "^1.1.4",
+    "@radix-ui/react-popover": "^1.0.7",
+    "@radix-ui/react-progress": "^1.0.3",
+    "@radix-ui/react-radio-group": "^1.1.3",
+    "@radix-ui/react-scroll-area": "^1.0.5",
+    "@radix-ui/react-select": "^2.0.0",
+    "@radix-ui/react-separator": "^1.0.3",
+    "@radix-ui/react-slider": "^1.1.2",
+    "@radix-ui/react-slot": "^1.0.2",
+    "@radix-ui/react-switch": "^1.0.3",
+    "@radix-ui/react-tabs": "^1.0.4",
+    "@radix-ui/react-toast": "^1.1.5",
+    "@radix-ui/react-toggle": "^1.0.3",
+    "@radix-ui/react-toggle-group": "^1.0.4",
+    "@radix-ui/react-tooltip": "^1.0.7",
+    
+    // Styling & Design System
+    "tailwindcss": "^3.4.0",
+    "@tailwindcss/typography": "^0.5.10",
+    "@tailwindcss/forms": "^0.5.7",
+    "@tailwindcss/aspect-ratio": "^0.4.2",
+    "tailwindcss-animate": "^1.0.7",
+    "class-variance-authority": "^0.7.0",
+    "clsx": "^2.0.0",
+    "tailwind-merge": "^2.2.0",
+    
+    // Form Management
+    "react-hook-form": "^7.48.2",
+    "@hookform/resolvers": "^3.3.2",
+    "zod": "^3.22.4",
+    "zod-validation-error": "^2.1.0",
+    
+    // Icons & Assets
+    "lucide-react": "^0.300.0",
+    "react-icons": "^4.12.0",
+    
+    // Animation & Interactions
+    "framer-motion": "^10.16.16",
+    "embla-carousel-react": "^8.0.0",
+    
+    // Utilities & Helpers
+    "date-fns": "^3.0.6",
+    "cmdk": "^0.2.0",
+    "input-otp": "^1.2.4",
+    "react-day-picker": "^8.10.0",
+    "react-resizable-panels": "^0.0.55",
+    "recharts": "^2.9.0",
+    "vaul": "^0.8.0",
+    
+    // Development & Themes
+    "next-themes": "^0.2.1"
+  },
+  "devDependencies": {
+    // Build Tools & Bundler
+    "@vitejs/plugin-react": "^4.2.1",
+    "vite": "^5.0.10",
+    "vite-tsconfig-paths": "^4.2.2",
+    "@replit/vite-plugin-cartographer": "^1.0.0",
+    "@replit/vite-plugin-runtime-error-modal": "^1.0.0",
+    
+    // TypeScript & Types
+    "@types/react": "^18.2.45",
+    "@types/react-dom": "^18.2.18",
+    "@types/node": "^20.10.0",
+    
+    // Linting & Formatting
+    "@typescript-eslint/eslint-plugin": "^6.15.0",
+    "@typescript-eslint/parser": "^6.15.0",
+    "eslint": "^8.56.0",
+    "eslint-plugin-react": "^7.33.2",
+    "eslint-plugin-react-hooks": "^4.6.0",
+    "eslint-plugin-react-refresh": "^0.4.5",
+    "eslint-plugin-jsx-a11y": "^6.8.0",
+    "eslint-plugin-import": "^2.29.1",
+    "prettier": "^3.1.1",
+    "prettier-plugin-tailwindcss": "^0.5.9",
+    
+    // Testing Framework
+    "@testing-library/jest-dom": "^6.1.6",
+    "@testing-library/react": "^14.1.2",
+    "@testing-library/user-event": "^14.5.1",
+    "jest": "^29.7.0",
+    "jest-environment-jsdom": "^29.7.0",
+    "@types/jest": "^29.5.8",
+    
+    // E2E Testing
+    "cypress": "^13.6.2",
+    "@cypress/code-coverage": "^3.12.18",
+    "start-server-and-test": "^2.0.3",
+    
+    // CSS Processing
+    "postcss": "^8.4.32",
+    "autoprefixer": "^10.4.16",
+    
+    // Bundle Analysis
+    "bundle-analyzer": "^0.1.0",
+    "webpack-bundle-analyzer": "^4.10.1"
+  },
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 5173",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
+    "lint:fix": "eslint . --ext ts,tsx --fix",
+    "type-check": "tsc --noEmit",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
+    "test:e2e": "cypress run",
+    "test:e2e:open": "cypress open",
+    "test:e2e:dev": "start-server-and-test dev http://localhost:5173 'cypress open'",
+    "analyze": "npm run build && npx webpack-bundle-analyzer dist/assets/*.js",
+    "clean": "rm -rf dist node_modules .turbo"
+  }
+}
+```
+
+**2. Backend - Node.js & Express Robuste :**
+
+```json
+// server/package.json - Dépendances backend
+{
+  "name": "@jobbit/server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    // Core Server Framework
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "helmet": "^7.1.0",
+    "morgan": "^1.10.0",
+    "compression": "^1.7.4",
+    "express-rate-limit": "^7.1.5",
+    "express-slow-down": "^2.0.1",
+    
+    // Authentication & Security
+    "jsonwebtoken": "^9.0.2",
+    "bcryptjs": "^2.4.3",
+    "passport": "^0.7.0",
+    "passport-local": "^1.0.0",
+    "express-session": "^1.17.3",
+    "connect-pg-simple": "^9.0.1",
+    "memorystore": "^1.6.7",
+    
+    // Database & ORM
+    "drizzle-orm": "^0.29.0",
+    "@neondatabase/serverless": "^0.6.0",
+    "drizzle-zod": "^0.5.1",
+    "pg": "^8.11.3",
+    
+    // Validation & Utilities
+    "zod": "^3.22.4",
+    "zod-validation-error": "^2.1.0",
+    
+    // File Upload & Processing
+    "multer": "^1.4.5-lts.1",
+    "sharp": "^0.33.1",
+    "mime-types": "^2.1.35",
+    
+    // WebSocket & Real-time
+    "ws": "^8.16.0",
+    "socket.io": "^4.7.4",
+    
+    // Logging & Monitoring
+    "winston": "^3.11.0",
+    "winston-daily-rotate-file": "^4.7.1",
+    
+    // Email & Notifications
+    "nodemailer": "^6.9.7",
+    "node-cron": "^3.0.3",
+    
+    // Utilities
+    "lodash": "^4.17.21",
+    "uuid": "^9.0.1",
+    "date-fns": "^3.0.6"
+  },
+  "devDependencies": {
+    // TypeScript & Build
+    "typescript": "^5.3.3",
+    "tsx": "^4.6.2",
+    "@types/node": "^20.10.0",
+    "nodemon": "^3.0.2",
+    
+    // Express Types
+    "@types/express": "^4.17.21",
+    "@types/cors": "^2.8.17",
+    "@types/morgan": "^1.9.9",
+    "@types/compression": "^1.7.5",
+    "@types/bcryptjs": "^2.4.6",
+    "@types/jsonwebtoken": "^9.0.5",
+    "@types/passport": "^1.0.16",
+    "@types/passport-local": "^1.0.38",
+    "@types/express-session": "^1.17.10",
+    "@types/connect-pg-simple": "^7.0.3",
+    "@types/multer": "^1.4.11",
+    "@types/ws": "^8.5.10",
+    "@types/uuid": "^9.0.7",
+    "@types/lodash": "^4.14.202",
+    "@types/pg": "^8.10.9",
+    
+    // Database Tools
+    "drizzle-kit": "^0.20.6",
+    
+    // Testing
+    "jest": "^29.7.0",
+    "@types/jest": "^29.5.8",
+    "supertest": "^6.3.3",
+    "@types/supertest": "^6.0.2",
+    "ts-jest": "^29.1.1",
+    
+    // Linting & Formatting
+    "@typescript-eslint/eslint-plugin": "^6.15.0",
+    "@typescript-eslint/parser": "^6.15.0",
+    "eslint": "^8.56.0",
+    "prettier": "^3.1.1",
+    
+    // Security Testing
+    "snyk": "^1.1240.0",
+    
+    // Performance Testing
+    "artillery": "^2.0.0",
+    "clinic": "^13.0.1"
+  },
+  "scripts": {
+    "dev": "tsx watch --clear-screen=false src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "start:prod": "NODE_ENV=production node dist/index.js",
+    "lint": "eslint src --ext .ts",
+    "lint:fix": "eslint src --ext .ts --fix",
+    "type-check": "tsc --noEmit",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
+    "test:integration": "jest --config jest.integration.config.js",
+    "test:load": "artillery run tests/load/basic-load.yml",
+    "db:generate": "drizzle-kit generate:pg --schema=./src/shared/schema.ts",
+    "db:push": "drizzle-kit push:pg --schema=./src/shared/schema.ts",
+    "db:studio": "drizzle-kit studio --port 3001",
+    "db:migrate": "tsx src/scripts/migrate.ts",
+    "db:seed": "tsx src/scripts/seed.ts",
+    "security:audit": "npm audit && snyk test",
+    "performance:clinic": "clinic doctor -- node dist/index.js",
+    "clean": "rm -rf dist node_modules .turbo"
+  }
+}
+```
+
+**3. Base de Données PostgreSQL - Configuration Avancée :**
+
+```sql
+-- scripts/database/01-setup.sql
+-- Configuration PostgreSQL optimisée pour Jobbit
+
+-- Extensions requises
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+CREATE EXTENSION IF NOT EXISTS "pg_trgm";    -- Recherche textuelle
+CREATE EXTENSION IF NOT EXISTS "unaccent";   -- Support caractères spéciaux
+CREATE EXTENSION IF NOT EXISTS "pg_stat_statements"; -- Monitoring requêtes
+
+-- Configuration performance
+ALTER SYSTEM SET shared_preload_libraries = 'pg_stat_statements';
+ALTER SYSTEM SET max_connections = '200';
+ALTER SYSTEM SET shared_buffers = '256MB';
+ALTER SYSTEM SET effective_cache_size = '1GB';
+ALTER SYSTEM SET maintenance_work_mem = '64MB';
+ALTER SYSTEM SET checkpoint_completion_target = '0.9';
+ALTER SYSTEM SET wal_buffers = '16MB';
+ALTER SYSTEM SET default_statistics_target = '100';
+ALTER SYSTEM SET random_page_cost = '1.1';
+
+-- Utilisateur dédié application
+CREATE USER jobbit_app WITH PASSWORD 'secure_password_2024!';
+GRANT CONNECT ON DATABASE jobbit_production TO jobbit_app;
+GRANT USAGE ON SCHEMA public TO jobbit_app;
+GRANT CREATE ON SCHEMA public TO jobbit_app;
+
+-- Rôles et permissions
+CREATE ROLE jobbit_read;
+CREATE ROLE jobbit_write;
+CREATE ROLE jobbit_admin;
+
+GRANT USAGE ON SCHEMA public TO jobbit_read;
+GRANT SELECT ON ALL TABLES IN SCHEMA public TO jobbit_read;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO jobbit_read;
+
+GRANT jobbit_read TO jobbit_write;
+GRANT INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO jobbit_write;
+
+GRANT jobbit_write TO jobbit_admin;
+GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO jobbit_admin;
+GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO jobbit_admin;
+
+-- Assignation utilisateur
+GRANT jobbit_write TO jobbit_app;
+
+-- Index de performance spécialisés
+CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_users_email_hash 
+ON users USING hash(email);
+
+CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_jobs_search_vector 
+ON jobs USING gin(to_tsvector('french', title || ' ' || description || ' ' || company));
+
+CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_jobs_location_trgm 
+ON jobs USING gin(location gin_trgm_ops);
+
+CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_jobs_composite_active 
+ON jobs(status, created_at DESC, location) 
+WHERE status = 'active';
+
+CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_applications_employer_dashboard 
+ON applications(job_id, status, created_at DESC) 
+INCLUDE (user_id, first_name, last_name);
+
+-- Vues matérialisées pour analytics
+CREATE MATERIALIZED VIEW job_stats AS
+SELECT 
+  j.id,
+  j.title,
+  j.company,
+  j.location,
+  j.created_at,
+  COUNT(a.id) as application_count,
+  COUNT(CASE WHEN a.status = 'pending' THEN 1 END) as pending_count,
+  COUNT(CASE WHEN a.status = 'accepted' THEN 1 END) as accepted_count,
+  COUNT(CASE WHEN a.status = 'rejected' THEN 1 END) as rejected_count,
+  ROUND(
+    CASE 
+      WHEN COUNT(a.id) > 0 
+      THEN (COUNT(CASE WHEN a.status = 'accepted' THEN 1 END) * 100.0 / COUNT(a.id))
+      ELSE 0 
+    END, 2
+  ) as conversion_rate
+FROM jobs j
+LEFT JOIN applications a ON j.id = a.job_id
+WHERE j.status = 'active'
+GROUP BY j.id, j.title, j.company, j.location, j.created_at;
+
+CREATE UNIQUE INDEX ON job_stats (id);
+
+-- Refresh automatique toutes les heures
+SELECT cron.schedule('refresh-job-stats', '0 * * * *', 'REFRESH MATERIALIZED VIEW CONCURRENTLY job_stats;');
+```
+
+**4. Configuration Build & Déploiement :**
+
+```typescript
+// vite.config.ts - Configuration Vite optimisée
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import path from 'path';
+import { visualizer } from 'rollup-plugin-visualizer';
+
+export default defineConfig({
+  plugins: [
+    react(),
+    visualizer({
+      filename: 'dist/stats.html',
+      open: true,
+      gzipSize: true,
+      brotliSize: true,
+    })
+  ],
+  resolve: {
+    alias: {
+      '@': path.resolve(__dirname, './src'),
+      '@assets': path.resolve(__dirname, './attached_assets'),
+      '@shared': path.resolve(__dirname, '../shared'),
+      '@components': path.resolve(__dirname, './src/components'),
+      '@pages': path.resolve(__dirname, './src/pages'),
+      '@hooks': path.resolve(__dirname, './src/hooks'),
+      '@lib': path.resolve(__dirname, './src/lib'),
+      '@types': path.resolve(__dirname, './src/types')
+    }
+  },
+  optimizeDeps: {
+    include: [
+      'react',
+      'react-dom',
+      '@tanstack/react-query',
+      'wouter',
+      'framer-motion',
+      'date-fns',
+      'zod'
+    ]
+  },
+  build: {
+    target: 'esnext',
+    minify: 'terser',
+    sourcemap: true,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          vendor: ['react', 'react-dom'],
+          ui: ['@radix-ui/react-dialog', '@radix-ui/react-popover'],
+          forms: ['react-hook-form', '@hookform/resolvers', 'zod'],
+          utils: ['date-fns', 'clsx', 'tailwind-merge']
+        }
+      }
+    },
+    terserOptions: {
+      compress: {
+        drop_console: true,
+        drop_debugger: true
+      }
+    }
+  },
+  server: {
+    host: '0.0.0.0',
+    port: 5173,
+    proxy: {
+      '/api': {
+        target: 'http://localhost:5000',
+        changeOrigin: true,
+        secure: false
+      }
+    }
+  },
+  preview: {
+    port: 4173
+  }
+});
+```
+
+#### 4.1.3 Écosystème de Qualité et d'Assurance Code
+
+**Méthodologie de Qualité Intégrée :**
+
+Notre approche qualité repose sur un ensemble d'outils automatisés et de pratiques manuelles qui garantissent la robustesse, la maintenabilité et la performance du code.
+
+**1. Configuration ESLint Avancée :**
+
+```javascript
+// .eslintrc.js - Configuration personnalisée stricte
+module.exports = {
+  root: true,
+  parser: '@typescript-eslint/parser',
+  parserOptions: {
+    ecmaVersion: 2023,
+    sourceType: 'module',
+    ecmaFeatures: {
+      jsx: true
+    },
+    project: ['./tsconfig.json', './client/tsconfig.json', './server/tsconfig.json']
+  },
+  env: {
+    browser: true,
+    node: true,
+    es2023: true,
+    jest: true
+  },
+  extends: [
+    'eslint:recommended',
+    '@typescript-eslint/recommended',
+    '@typescript-eslint/recommended-requiring-type-checking',
+    'plugin:react/recommended',
+    'plugin:react-hooks/recommended',
+    'plugin:jsx-a11y/recommended',
+    'plugin:import/recommended',
+    'plugin:import/typescript',
+    'plugin:security/recommended',
+    'plugin:sonarjs/recommended'
+  ],
+  plugins: [
+    '@typescript-eslint',
+    'react',
+    'react-hooks',
+    'jsx-a11y',
+    'import',
+    'security',
+    'sonarjs',
+    'unused-imports'
+  ],
+  rules: {
+    // TypeScript Rules Strictes
+    '@typescript-eslint/no-unused-vars': ['error', { 
+      argsIgnorePattern: '^_',
+      varsIgnorePattern: '^_'
+    }],
+    '@typescript-eslint/explicit-function-return-type': 'warn',
+    '@typescript-eslint/prefer-readonly': 'error',
+    '@typescript-eslint/prefer-nullish-coalescing': 'error',
+    '@typescript-eslint/prefer-optional-chain': 'error',
+    '@typescript-eslint/no-unnecessary-type-assertion': 'error',
+    '@typescript-eslint/no-floating-promises': 'error',
+    
+    // Import/Export Rules
+    'import/order': ['error', {
+      groups: [
+        'builtin',
+        'external',
+        'internal',
+        'parent',
+        'sibling',
+        'index'
+      ],
+      'newlines-between': 'always',
+      alphabetize: {
+        order: 'asc',
+        caseInsensitive: true
+      }
+    }],
+    'import/no-unresolved': 'error',
+    'import/no-cycle': 'error',
+    'import/no-duplicate-imports': 'error',
+    
+    // React Rules
+    'react/react-in-jsx-scope': 'off', // Vite auto-imports
+    'react/prop-types': 'off', // TypeScript validation
+    'react/jsx-props-no-spreading': 'warn',
+    'react/jsx-no-bind': 'error',
+    'react/jsx-pascal-case': 'error',
+    'react/jsx-key': 'error',
+    'react/no-array-index-key': 'warn',
+    
+    // React Hooks
+    'react-hooks/rules-of-hooks': 'error',
+    'react-hooks/exhaustive-deps': 'warn',
+    
+    // Security Rules
+    'security/detect-object-injection': 'error',
+    'security/detect-eval-with-expression': 'error',
+    'security/detect-non-literal-fs-filename': 'warn',
+    
+    // Code Quality
+    'sonarjs/cognitive-complexity': ['error', 15],
+    'sonarjs/no-duplicate-string': ['error', 3],
+    'sonarjs/prefer-immediate-return': 'error',
+    'sonarjs/prefer-object-literal': 'error',
+    
+    // General Rules
+    'no-console': process.env.NODE_ENV === 'production' ? 'error' : 'warn',
+    'no-debugger': process.env.NODE_ENV === 'production' ? 'error' : 'warn',
+    'prefer-const': 'error',
+    'no-var': 'error',
+    'object-shorthand': 'error',
+    'prefer-template': 'error',
+    
+    // Unused imports cleanup
+    'unused-imports/no-unused-imports': 'error',
+    'unused-imports/no-unused-vars': [
+      'warn',
+      {
+        vars: 'all',
+        varsIgnorePattern: '^_',
+        args: 'after-used',
+        argsIgnorePattern: '^_'
+      }
+    ]
+  },
+  settings: {
+    react: {
+      version: 'detect'
+    },
+    'import/resolver': {
+      typescript: {
+        alwaysTryTypes: true,
+        project: ['./tsconfig.json', './client/tsconfig.json', './server/tsconfig.json']
+      }
+    }
+  },
+  overrides: [
+    {
+      files: ['*.test.ts', '*.test.tsx', '*.spec.ts', '*.spec.tsx'],
+      extends: ['plugin:testing-library/react', 'plugin:jest-dom/recommended'],
+      rules: {
+        '@typescript-eslint/no-non-null-assertion': 'off',
+        'testing-library/await-async-query': 'error',
+        'testing-library/no-await-sync-query': 'error',
+        'testing-library/no-debugging-utils': 'warn',
+        'jest-dom/prefer-checked': 'error',
+        'jest-dom/prefer-enabled-disabled': 'error'
+      }
+    }
+  ]
+};
+```
+
+**2. Configuration Prettier Stricte :**
+
+```json
+{
+  "semi": true,
+  "trailingComma": "es5",
+  "singleQuote": true,
+  "printWidth": 100,
+  "tabWidth": 2,
+  "useTabs": false,
+  "endOfLine": "lf",
+  "arrowParens": "avoid",
+  "bracketSpacing": true,
+  "bracketSameLine": false,
+  "embeddedLanguageFormatting": "auto",
+  "htmlWhitespaceSensitivity": "css",
+  "insertPragma": false,
+  "jsxSingleQuote": false,
+  "proseWrap": "preserve",
+  "quoteProps": "as-needed",
+  "requirePragma": false,
+  "vueIndentScriptAndStyle": false,
+  "plugins": ["prettier-plugin-tailwindcss"],
+  "tailwindConfig": "./tailwind.config.ts",
+  "overrides": [
+    {
+      "files": "*.json",
+      "options": {
+        "printWidth": 120
+      }
+    },
+    {
+      "files": "*.md",
+      "options": {
+        "proseWrap": "always",
+        "printWidth": 80
+      }
+    }
+  ]
+}
+```
+
+**3. Configuration TypeScript Strict :**
+
+```json
+// tsconfig.json - Configuration TypeScript stricte
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["DOM", "DOM.Iterable", "ES2022"],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "strict": true,
+    "forceConsistentCasingInFileNames": true,
+    "noFallthroughCasesInSwitch": true,
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "jsx": "react-jsx",
+    
+    // Strict Type Checking
+    "noImplicitAny": true,
+    "noImplicitReturns": true,
+    "noImplicitThis": true,
+    "noImplicitOverride": true,
+    "strictNullChecks": true,
+    "strictFunctionTypes": true,
+    "strictBindCallApply": true,
+    "strictPropertyInitialization": true,
+    "noUncheckedIndexedAccess": true,
+    "useUnknownInCatchVariables": true,
+    
+    // Additional Checks
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "exactOptionalPropertyTypes": true,
+    "noPropertyAccessFromIndexSignature": true,
+    
+    // Module Resolution
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/*"],
+      "@components/*": ["./src/components/*"],
+      "@pages/*": ["./src/pages/*"],
+      "@hooks/*": ["./src/hooks/*"],
+      "@lib/*": ["./src/lib/*"],
+      "@types/*": ["./src/types/*"],
+      "@assets/*": ["./attached_assets/*"],
+      "@shared/*": ["../shared/*"]
+    },
+    
+    // Advanced Options
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "removeComments": false,
+    "importHelpers": true,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true
+  },
+  "include": [
+    "src/**/*",
+    "types/**/*",
+    "tests/**/*",
+    "vite.config.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "build",
+    "coverage"
+  ],
+  "references": [
+    { "path": "./client" },
+    { "path": "./server" },
+    { "path": "./shared" }
+  ]
+}
+```
+
+**4. Infrastructure de Tests Complète :**
+
+```javascript
+// jest.config.js - Configuration Jest globale
+module.exports = {
+  projects: [
+    {
+      displayName: 'Client Tests',
+      testEnvironment: 'jsdom',
+      testMatch: ['<rootDir>/client/**/*.test.{ts,tsx}'],
+      setupFilesAfterEnv: ['<rootDir>/client/src/setupTests.ts'],
+      moduleNameMapping: {
+        '^@/(.*)$': '<rootDir>/client/src/$1',
+        '^@components/(.*)$': '<rootDir>/client/src/components/$1',
+        '^@pages/(.*)$': '<rootDir>/client/src/pages/$1',
+        '^@hooks/(.*)$': '<rootDir>/client/src/hooks/$1',
+        '^@lib/(.*)$': '<rootDir>/client/src/lib/$1',
+        '^@shared/(.*)$': '<rootDir>/shared/$1'
+      },
+      transform: {
+        '^.+\\.(ts|tsx)$': ['ts-jest', {
+          tsconfig: '<rootDir>/client/tsconfig.json'
+        }]
+      },
+      collectCoverageFrom: [
+        'client/src/**/*.{ts,tsx}',
+        '!client/src/**/*.d.ts',
+        '!client/src/**/*.stories.{ts,tsx}',
+        '!client/src/main.tsx',
+        '!client/src/vite-env.d.ts'
+      ],
+      coverageThreshold: {
+        global: {
+          branches: 80,
+          functions: 80,
+          lines: 80,
+          statements: 80
+        }
+      }
+    },
+    {
+      displayName: 'Server Tests',
+      testEnvironment: 'node',
+      testMatch: ['<rootDir>/server/**/*.test.ts'],
+      setupFilesAfterEnv: ['<rootDir>/server/src/setupTests.ts'],
+      transform: {
+        '^.+\\.ts$': ['ts-jest', {
+          tsconfig: '<rootDir>/server/tsconfig.json'
+        }]
+      },
+      collectCoverageFrom: [
+        'server/src/**/*.ts',
+        '!server/src/**/*.d.ts',
+        '!server/src/index.ts'
+      ],
+      coverageThreshold: {
+        global: {
+          branches: 85,
+          functions: 85,
+          lines: 85,
+          statements: 85
+        }
+      }
+    }
+  ],
+  coverageDirectory: 'coverage',
+  coverageReporters: ['text', 'lcov', 'html', 'json-summary'],
+  collectCoverage: true,
+  verbose: true,
+  detectOpenHandles: true,
+  forceExit: true,
+  clearMocks: true,
+  restoreMocks: true
+};
+```
+
+**5. Configuration Husky & Lint-Staged :**
+
+```bash
+#!/bin/bash
+# .husky/pre-commit - Hooks de validation pre-commit
+
+echo "🔍 Running pre-commit hooks..."
+
+# 1. Lint staged files
+echo "📝 Checking code style..."
+npx lint-staged
+
+# 2. Type checking
+echo "🔎 Type checking..."
+npm run type-check || {
+  echo "❌ TypeScript errors found!"
+  exit 1
+}
+
+# 3. Run tests on staged files
+echo "🧪 Running affected tests..."
+npm run test -- --passWithNoTests --findRelatedTests --bail || {
+  echo "❌ Tests failed!"
+  exit 1
+}
+
+# 4. Security audit
+echo "🔒 Security audit..."
+npm audit --audit-level moderate || {
+  echo "⚠️  Security vulnerabilities found!"
+  echo "Run 'npm audit fix' to resolve automatically fixable issues"
+  exit 1
+}
+
+# 5. Bundle size check
+echo "📦 Checking bundle size..."
+npm run build > /dev/null 2>&1
+BUNDLE_SIZE=$(du -sh client/dist 2>/dev/null | cut -f1)
+echo "Bundle size: $BUNDLE_SIZE"
+
+echo "✅ All pre-commit checks passed!"
+```
+
+```bash
+#!/bin/bash
+# .husky/pre-push - Hooks de validation pre-push
+
+echo "🚀 Running pre-push hooks..."
+
+# 1. Full test suite
+echo "🧪 Running full test suite..."
+npm run test || {
+  echo "❌ Test suite failed!"
+  exit 1
+}
+
+# 2. Integration tests
+echo "🔗 Running integration tests..."
+npm run test:integration || {
+  echo "❌ Integration tests failed!"
+  exit 1
+}
+
+# 3. E2E tests critiques
+echo "🌐 Running critical E2E tests..."
+npm run test:e2e -- --spec="cypress/e2e/critical/**/*" || {
+  echo "❌ Critical E2E tests failed!"
+  exit 1
+}
+
+# 4. Performance checks
+echo "⚡ Performance validation..."
+npm run performance:lighthouse -- --budget-path=.lighthouse/budget.json || {
+  echo "⚠️  Performance budget exceeded!"
+  exit 1
+}
+
+# 5. Security scan
+echo "🛡️  Security scan..."
+npm run security:check || {
+  echo "❌ Security vulnerabilities detected!"
+  exit 1
+}
+
+echo "✅ All pre-push checks passed! 🎉"
+```
+
+#### 4.1.4 Outils de Développement et DevOps
+
+**1. Monitoring et Debugging :**
+
+```typescript
+// src/lib/monitoring.ts - Monitoring application avancé
+import * as Sentry from '@sentry/react';
+import { BrowserTracing } from '@sentry/tracing';
+
+// Configuration Sentry pour monitoring erreurs
+Sentry.init({
+  dsn: process.env.VITE_SENTRY_DSN,
+  environment: process.env.NODE_ENV,
+  integrations: [
+    new BrowserTracing({
+      tracingOrigins: ['localhost', 'jobbit.ma', /^\//],
+      routingInstrumentation: Sentry.reactRouterV6Instrumentation(
+        React.useEffect,
+        useLocation,
+        useNavigationType,
+        createRoutesFromChildren,
+        matchRoutes
+      ),
+    }),
+  ],
+  tracesSampleRate: process.env.NODE_ENV === 'production' ? 0.1 : 1.0,
+  beforeSend(event) {
+    // Filtrage des erreurs non critiques
+    if (event.exception) {
+      const error = event.exception.values?.[0];
+      if (error?.type === 'ChunkLoadError') {
+        return null; // Ignore les erreurs de chunck loading
+      }
+    }
+    return event;
+  },
+  ignoreErrors: [
+    'Network request failed',
+    'Loading chunk',
+    'Loading CSS chunk',
+    'ResizeObserver loop limit exceeded'
+  ]
+});
+
+// Performance monitoring personnalisé
+export const performanceMonitor = {
+  measurePageLoad: () => {
+    window.addEventListener('load', () => {
+      const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming;
+      const metrics = {
+        domContentLoaded: navigation.domContentLoadedEventEnd - navigation.domContentLoadedEventStart,
+        loadComplete: navigation.loadEventEnd - navigation.loadEventStart,
+        totalPageLoad: navigation.loadEventEnd - navigation.fetchStart,
+        dnsLookup: navigation.domainLookupEnd - navigation.domainLookupStart,
+        tcpConnection: navigation.connectEnd - navigation.connectStart,
+        serverResponse: navigation.responseEnd - navigation.requestStart
+      };
+      
+      Sentry.addBreadcrumb({
+        category: 'performance',
+        message: 'Page load metrics',
+        data: metrics,
+        level: 'info'
+      });
+    });
+  },
+
+  measureApiCall: (url: string, duration: number, status: number) => {
+    Sentry.addBreadcrumb({
+      category: 'api',
+      message: `API call to ${url}`,
+      data: { duration, status },
+      level: status >= 400 ? 'error' : 'info'
+    });
+
+    // Alert pour requêtes lentes
+    if (duration > 2000) {
+      Sentry.captureMessage(`Slow API call: ${url} took ${duration}ms`, 'warning');
+    }
+  }
+};
+```
+
+**2. Configuration Docker pour Développement :**
+
+```dockerfile
+# Dockerfile.dev - Environnement de développement
+FROM node:20-alpine AS base
+
+# Install dependencies only when needed
+FROM base AS deps
+WORKDIR /app
+
+# Install dependencies based on the preferred package manager
+COPY package.json package-lock.json ./
+RUN npm ci --only=production && npm cache clean --force
+
+# Development image
+FROM base AS dev
+WORKDIR /app
+
+# Install all dependencies (including dev)
+COPY package.json package-lock.json ./
+RUN npm ci
+
+# Copy source code
+COPY . .
+
+# Install development tools
+RUN npm install -g nodemon tsx concurrently
+
+# Expose ports
+EXPOSE 5000 5173 3001
+
+# Start development servers
+CMD ["npm", "run", "dev"]
+```
+
+```yaml
+# docker-compose.dev.yml - Stack de développement complète
+version: '3.8'
+
+services:
+  # Application principale
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    ports:
+      - "5000:5000"  # API Server
+      - "5173:5173"  # Vite Dev Server
+      - "3001:3001"  # Drizzle Studio
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/client/node_modules
+      - /app/server/node_modules
+    environment:
+      - NODE_ENV=development
+      - DATABASE_URL=postgresql://jobbit:password@postgres:5432/jobbit_dev
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - jobbit-dev
+
+  # Base de données PostgreSQL
+  postgres:
+    image: postgres:15-alpine
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: jobbit_dev
+      POSTGRES_USER: jobbit
+      POSTGRES_PASSWORD: password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/database:/docker-entrypoint-initdb.d
+    networks:
+      - jobbit-dev
+
+  # Redis pour cache et sessions
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    networks:
+      - jobbit-dev
+
+  # pgAdmin pour administration BD
+  pgadmin:
+    image: dpage/pgadmin4
+    ports:
+      - "8080:80"
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@jobbit.ma
+      PGADMIN_DEFAULT_PASSWORD: admin123
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      - postgres
+    networks:
+      - jobbit-dev
+
+  # Mailhog pour test emails
+  mailhog:
+    image: mailhog/mailhog
+    ports:
+      - "1025:1025"  # SMTP
+      - "8025:8025"  # Web UI
+    networks:
+      - jobbit-dev
+
+volumes:
+  postgres_data:
+  redis_data:
+  pgadmin_data:
+
+networks:
+  jobbit-dev:
+    driver: bridge
+```
+
+**3. Scripts d'Automatisation :**
+
+```bash
+#!/bin/bash
+# scripts/setup-dev-env.sh - Configuration environnement automatisée
+
+set -e
+
+echo "🚀 Configuration environnement de développement Jobbit..."
+
+# Vérification prérequis
+command -v node >/dev/null 2>&1 || { echo "❌ Node.js requis"; exit 1; }
+command -v docker >/dev/null 2>&1 || { echo "❌ Docker requis"; exit 1; }
+command -v git >/dev/null 2>&1 || { echo "❌ Git requis"; exit 1; }
+
+# Installation des dépendances
+echo "📦 Installation des dépendances..."
+npm install
+npm run build:shared
+
+# Configuration base de données
+echo "🗄️  Configuration base de données..."
+docker-compose -f docker-compose.dev.yml up -d postgres redis
+sleep 10
+
+# Génération schéma Drizzle
+echo "🔧 Génération schéma base de données..."
+npm run db:generate
+npm run db:push
+
+# Population données de test
+echo "🌱 Population données de test..."
+npm run db:seed
+
+# Configuration Git hooks
+echo "🔗 Configuration Git hooks..."
+npm run prepare
+
+# Vérification installation
+echo "✅ Vérification installation..."
+npm run type-check
+npm run lint
+npm run test -- --passWithNoTests
+
+echo ""
+echo "🎉 Environnement de développement configuré avec succès!"
+echo ""
+echo "Commandes utiles:"
+echo "  npm run dev          - Démarrer serveurs de développement"
+echo "  npm run test         - Lancer tests"
+echo "  npm run db:studio    - Interface administration BD"
+echo "  docker-compose -f docker-compose.dev.yml up -d  - Services"
+echo ""
+echo "Interfaces disponibles:"
+echo "  http://localhost:5173  - Application frontend"
+echo "  http://localhost:5000  - API backend"
+echo "  http://localhost:3001  - Drizzle Studio"
+echo "  http://localhost:8080  - pgAdmin"
+echo "  http://localhost:8025  - Mailhog"
+```
+```
+```
 
 ### 4.2 Réalisation du Projet
 
