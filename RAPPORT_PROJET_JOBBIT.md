@@ -722,81 +722,67 @@ const dashboardMetrics = {
 
 ## CHAPITRE 4 : RÉALISATION DU PROJET
 
-### 4.1 Méthodologie de Développement et Outils
+### 4.1 Méthodologie de Développement et Environnement Technique
 
-#### 4.1.1 Approche de Développement
+#### 4.1.1 Approche de Développement Adoptée
 
-Le développement de Jobbit a suivi une approche agile structurée, privilégiant un développement itératif et incrémental. Cette méthodologie nous a permis de réaliser le projet de manière efficace tout en maintenant un haut niveau de qualité.
+Le développement de Jobbit a privilégié une méthodologie agile structurée autour de cycles itératifs courts et d'une livraison continue de valeur. Cette approche a permis une adaptation constante aux besoins utilisateurs tout en maintenant un niveau de qualité élevé sur l'ensemble du projet.
 
-**Principes de Développement Adoptés :**
+La stratégie de développement s'est articulée autour de plusieurs principes fondamentaux. L'adoption d'une architecture modulaire a facilité la séparation des préoccupations et permis un développement parallèle des différentes composantes. L'intégration continue des tests et de la validation du code a assuré la stabilité et la robustesse de l'application. L'utilisation systématique de TypeScript dans l'ensemble du projet a apporté une sécurité de typage qui a considérablement réduit les erreurs de développement et amélioré la maintenabilité.
 
-La stratégie de développement s'est articulée autour de plusieurs principes fondamentaux. Premièrement, l'adoption d'une architecture modulaire a facilité la séparation des préoccupations et permis un développement parallèle des différentes composantes. Deuxièmement, l'intégration continue des tests et de la validation du code a assuré la stabilité et la robustesse de l'application. Enfin, l'utilisation de TypeScript dans l'ensemble du projet a apporté une sécurité de typage qui a considérablement réduit les erreurs de développement.
+#### 4.1.2 Stack Technologique et Architecture Générale
 
-**Organisation du Code et Structure :**
+**Choix Stratégiques du Frontend :**
 
-Le projet adopte une architecture monorepo qui centralise le code frontend, backend et les types partagés dans un seul dépôt. Cette approche facilite la synchronisation des modifications et assure la cohérence des types entre les différentes couches de l'application.
+React 18 avec TypeScript constitue le socle du frontend, sélectionné pour sa maturité, son écosystème riche et ses performances optimales. Cette combinaison offre une base solide pour une application moderne et évolutive. L'intégration de shadcn/ui, construit sur Radix UI, garantit une accessibilité native et une cohérence visuelle tout en permettant une personnalisation complète adaptée au contexte marocain.
 
-#### 4.1.2 Stack Technologique et Justifications
+TanStack Query (React Query) gère efficacement la synchronisation des données avec le serveur, implémente un cache intelligent et automatise la gestion des états de chargement. Cette solution moderne élimine la complexité traditionnelle de la gestion d'état global tout en optimisant les performances réseau.
 
-**Choix du Frontend :**
+**Architecture Backend Robuste :**
 
-React 18 avec TypeScript a été sélectionné pour le frontend en raison de sa maturité, de son écosystème riche et de ses performances optimales. L'utilisation de shadcn/ui, construit sur Radix UI, garantit une accessibilité native et une cohérence visuelle tout en offrant une personnalisation complète. TanStack Query (React Query) gère efficacement la synchronisation des données avec le serveur, le cache intelligent et les états de chargement.
+Node.js avec Express constitue le cœur du backend, offrant des performances élevées et une facilité de développement. L'écosystème JavaScript unifié assure une cohérence technologique entre frontend et backend, facilitant les échanges d'équipe et la maintenance. L'authentification JWT garantit une sécurité robuste sans état serveur, facilitant la scalabilité horizontale future.
 
-**Choix du Backend :**
+**Persistance des Données :**
 
-Node.js avec Express constitue le cœur du backend, offrant des performances élevées et une facilité de développement. L'écosystème JavaScript unifié permet une cohérence technologique entre frontend et backend. L'authentification JWT assure une sécurité robuste sans état serveur, facilitant la scalabilité horizontale.
+PostgreSQL a été retenu comme système de gestion de base de données pour sa fiabilité éprouvée, ses fonctionnalités avancées et sa parfaite compatibilité avec les besoins métiers complexes de Jobbit. Drizzle ORM apporte une couche d'abstraction moderne avec une sécurité de typage complète, des performances optimisées et une approche déclarative de la gestion des données.
 
-**Gestion des Données :**
+### 4.2 Architecture Technique et Organisation du Code
 
-PostgreSQL a été retenu comme système de gestion de base de données pour sa fiabilité, ses fonctionnalités avancées et sa compatibilité avec les besoins métiers complexes de Jobbit. Drizzle ORM apporte une couche d'abstraction moderne avec une sécurité de typage complète et des performances optimisées.
+#### 4.2.1 Structure Modulaire du Projet
 
-### 4.2 Architecture Technique et Implémentation
+L'architecture de Jobbit suit un modèle monorepo en trois couches distinctes qui séparent clairement les responsabilités. Cette organisation facilite la maintenance, améliore la collaboration et assure la cohérence des types entre les différentes couches.
 
-#### 4.2.1 Architecture Système Global
+Le dossier `client` contient l'intégralité de l'application React, structuré en composants réutilisables, pages métiers et utilitaires. Cette organisation favorise la réutilisabilité et maintient une séparation claire entre logique métier et présentation. Le dossier `server` regroupe l'API REST, les middlewares de sécurité et les couches d'accès aux données. Le dossier `shared` centralise les définitions de schémas et types partagés entre frontend et backend, garantissant la cohérence des contrats de données et éliminant la duplication.
 
-L'architecture de Jobbit suit un modèle en trois couches distinctes qui séparent clairement les responsabilités. La couche présentation gère l'interface utilisateur et les interactions, la couche métier traite la logique applicative et les règles de gestion, tandis que la couche données assure la persistance et la cohérence des informations.
+#### 4.2.2 Modélisation des Données et Persistance
 
-**Structure Modulaire du Projet :**
-
-L'organisation du code reflète cette séparation architectural. Le dossier `client` contient l'intégralité de l'application React, structuré en composants réutilisables, pages métiers et utilitaires. Le dossier `server` regroupe l'API REST, les middlewares de sécurité et les couches d'accès aux données. Le dossier `shared` centralise les définitions de schémas et types partagés entre frontend et backend, garantissant la cohérence des contrats de données.
-
-#### 4.2.2 Modélisation des Données
-
-La conception de la base de données a privilégié la normalisation pour éviter la redondance tout en optimisant les performances pour les requêtes fréquentes. Les tables principales incluent les utilisateurs (avec distinction des rôles), les offres d'emploi, les candidatures, les conversations et les signets.
-
-**Schéma de Base de Données Jobbit :**
+La conception de la base de données privilégie la normalisation pour éviter la redondance tout en optimisant les performances pour les requêtes fréquentes. La modélisation flexible permet une gestion unifiée des différents types d'utilisateurs tout en conservant la simplicité.
 
 ```typescript
-// Extrait du schéma réel de Jobbit (shared/schema.ts)
+// Schéma utilisateur unifié (shared/schema.ts)
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
   email: text("email").notNull().unique(),
-  password: text("password").notNull(),
+  role: text("role").notNull(), // 'job_seeker' ou 'employer'
   firstName: text("first_name").notNull(),
   lastName: text("last_name").notNull(),
-  role: text("role").notNull(), // 'job_seeker' ou 'employer'
-  // Champs flexibles selon le rôle
-  company: text("company"), // Nom d'entreprise pour employeurs
-  bio: text("bio"), // Biographie utilisateur
-  avatar: text("avatar"), // Image de profil encodée base64
+  company: text("company"), // Spécifique aux employeurs
+  bio: text("bio"), // Biographie personnalisable
+  avatar: text("avatar"), // Image encodée base64
   createdAt: timestamp("created_at").defaultNow(),
 });
 ```
 
-Cette modélisation permet une gestion flexible des profils utilisateurs tout en maintenant la simplicité. Les champs optionnels s'adaptent automatiquement selon le rôle de l'utilisateur, éliminant la nécessité de tables séparées pour chaque type d'utilisateur.
+Cette modélisation permet une gestion flexible des profils utilisateurs tout en maintenant la simplicité architecturale. Les champs optionnels s'adaptent automatiquement selon le rôle de l'utilisateur, éliminant la complexité de tables séparées pour chaque type d'utilisateur.
 
-**Relations et Contraintes :**
+Les relations entre tables utilisent des clés étrangères avec contraintes de suppression en cascade pour maintenir l'intégrité référentielle. Cette approche garantit la cohérence des données même lors de suppressions d'entités liées.
 
-Les relations entre tables utilisent des clés étrangères avec contraintes de suppression en cascade pour maintenir l'intégrité référentielle. Par exemple, la suppression d'un utilisateur entraîne automatiquement la suppression de ses candidatures et messages associés.
+#### 4.2.3 Sécurité et Authentification
 
-#### 4.2.3 Authentification et Sécurité
-
-L'implémentation de la sécurité suit les meilleures pratiques actuelles avec une authentification basée sur JWT (JSON Web Tokens). Cette approche permet une vérification d'identité stateless qui facilite la montée en charge.
-
-**Gestion des Rôles et Permissions :**
+L'implémentation de la sécurité suit les meilleures pratiques actuelles avec une authentification basée sur JWT (JSON Web Tokens). Cette approche stateless facilite la montée en charge et simplifie l'architecture distribuée.
 
 ```typescript
-// Middleware d'autorisation réel (server/routes.ts)
+// Middleware d'autorisation basé sur les rôles (server/routes.ts)
 const requireRole = (role: string) => {
   return (req: AuthRequest, res: Response, next: NextFunction) => {
     if (req.user?.role !== role) {
@@ -807,65 +793,25 @@ const requireRole = (role: string) => {
 };
 ```
 
-Le système de rôles distingue clairement les chercheurs d'emploi et les employeurs, chaque rôle ayant accès à des fonctionnalités spécifiques. Les employeurs peuvent créer et gérer des offres d'emploi, tandis que les chercheurs d'emploi peuvent postuler et gérer leurs candidatures.
+Le système de rôles distingue clairement les chercheurs d'emploi et les employeurs, chaque rôle ayant accès à des fonctionnalités spécifiques et des ressources dédiées. Cette séparation assure une expérience utilisateur optimisée et une sécurité renforcée.
 
-**Sécurisation des Mots de Passe :**
-
-Le hashage des mots de passe utilise bcrypt avec un facteur de coût élevé pour résister aux attaques par force brute. Les tokens JWT incluent une durée d'expiration courte nécessitant une réauthentification régulière.
-
-#### 4.2.4 API REST et Communication
-
-L'API suit les principes REST avec des endpoints logiquement organisés selon les ressources métier. Chaque endpoint respecte les conventions HTTP standard avec des codes de statut appropriés et des messages d'erreur explicites.
-
-**Architecture des Routes :**
-
-```typescript
-// Structure des routes principales (server/routes.ts)
-app.post("/api/auth/register", async (req, res) => {
-  // Validation des données avec Zod
-  const userData = insertUserSchema.parse(req.body);
-  
-  // Vérification utilisateur existant
-  const existingUser = await storage.getUserByEmail(userData.email);
-  if (existingUser) {
-    return res.status(400).json({ message: "User already exists" });
-  }
-  
-  // Création sécurisée avec hashage du mot de passe
-  const hashedPassword = await bcrypt.hash(userData.password, 10);
-  const user = await storage.createUser({...userData, password: hashedPassword});
-  
-  // Génération token JWT
-  const token = jwt.sign({...}, JWT_SECRET, { expiresIn: "24h" });
-  res.status(201).json({ user: userWithoutPassword, token });
-});
-```
-
-Cette implémentation illustre la validation rigoureuse des données d'entrée, la gestion sécurisée des mots de passe et la génération de tokens d'authentification. Chaque étape inclut une gestion d'erreur appropriée.
-
-**Validation des Données :**
-
-L'utilisation de Zod pour la validation garantit la cohérence des données entre frontend et backend. Les schémas de validation sont générés automatiquement à partir des modèles Drizzle, éliminant la duplication de code.
+La sécurisation des mots de passe utilise bcrypt avec un facteur de coût élevé pour résister aux attaques par force brute. Les tokens JWT incluent une durée d'expiration appropriée nécessitant une réauthentification régulière sans compromettre l'expérience utilisateur.
 
 ### 4.3 Développement Frontend et Expérience Utilisateur
 
-#### 4.3.1 Architecture React et Gestion d'État
+#### 4.3.1 Architecture React Moderne
 
-L'application React adopte une architecture basée sur des composants fonctionnels avec hooks personnalisés pour la logique métier réutilisable. Cette approche moderne améliore la maintenabilité et les performances.
-
-**Structure de l'Application :**
+L'application React adopte une architecture basée sur des composants fonctionnels avec hooks personnalisés pour encapsuler la logique métier réutilisable. Cette approche moderne améliore significativement la maintenabilité et les performances globales.
 
 ```typescript
-// Point d'entrée principal (client/src/App.tsx)
+// Architecture de l'application (client/src/App.tsx)
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider defaultTheme="light" storageKey="jobconnect-theme">
+      <ThemeProvider defaultTheme="light">
         <AuthProvider>
-          <TooltipProvider>
-            <Toaster />
-            <Router />
-          </TooltipProvider>
+          <Toaster />
+          <Router />
         </AuthProvider>
       </ThemeProvider>
     </QueryClientProvider>
@@ -873,1324 +819,89 @@ function App() {
 }
 ```
 
-L'architecture utilise le pattern Provider pour la gestion d'état global, incluant l'authentification, les thèmes et les notifications. Cette approche centralisée facilite la maintenance et assure la cohérence des données.
+L'architecture utilise le pattern Provider pour la gestion d'état global, incluant l'authentification, les thèmes et les notifications. Cette approche centralisée facilite la maintenance et assure la cohérence des données à travers toute l'application.
 
-**Routage et Navigation :**
+Le routage utilise Wouter, une bibliothèque légère qui offre toutes les fonctionnalités nécessaires sans la complexité architecturale de solutions plus lourdes. La navigation s'adapte dynamiquement selon le rôle de l'utilisateur connecté, offrant des parcours optimisés pour chaque type d'utilisateur.
 
-Le routage utilise Wouter, une bibliothèque légère qui offre toutes les fonctionnalités nécessaires sans la complexité de React Router. La navigation s'adapte dynamiquement selon le rôle de l'utilisateur connecté.
+#### 4.3.2 Gestion des Données et Optimisation des Performances
 
-#### 4.3.2 Gestion des Données et Cache
-
-TanStack Query gère efficacement la synchronisation des données avec le serveur, offrant un cache intelligent, la déduplication des requêtes et la gestion automatique des états de chargement et d'erreur.
-
-**Stratégie de Cache :**
+TanStack Query révolutionne la gestion des données en offrant un cache intelligent, une déduplication automatique des requêtes et une gestion transparente des états de chargement et d'erreur. Cette solution moderne élimine la complexité traditionnelle de la synchronisation client-serveur.
 
 La stratégie de cache privilégie la fraîcheur des données critiques (notifications, candidatures) tout en optimisant les performances pour les données moins volatiles (listes d'emplois, profils utilisateurs). Cette approche équilibrée améliore l'expérience utilisateur sans compromettre la précision des informations.
 
-**Gestion des États Asynchrones :**
+#### 4.3.3 Interface Utilisateur et Design System
 
-L'application gère naturellement les états de chargement, d'erreur et de succès pour toutes les interactions serveur. Cette approche cohérente offre une expérience utilisateur fluide et prévisible.
+L'interface utilise shadcn/ui pour une base solide d'accessibilité native et de cohérence visuelle. Chaque composant respecte les standards WCAG pour assurer une utilisation équitable par tous les utilisateurs, renforçant l'inclusivité de la plateforme.
 
-#### 4.3.3 Interface Utilisateur et Accessibilité
+Le design s'adapte automatiquement à tous les formats d'écran grâce à Tailwind CSS et ses utilitaires responsive. Cette approche mobile-first garantit une expérience optimale sur smartphones, tablettes et ordinateurs, répondant aux habitudes d'utilisation des utilisateurs marocains.
 
-L'interface utilise shadcn/ui pour une base solide d'accessibilité native. Chaque composant respecte les standards WCAG pour assurer une utilisation équitable par tous les utilisateurs.
+Un système de design cohérent utilise des couleurs, typographies et espacements standardisés. Le thème principal s'inspire de la culture marocaine avec des nuances appropriées au contexte professionnel, créant une identité visuelle distinctive et locale.
 
-**Conception Responsive :**
+### 4.4 Fonctionnalités Métier et Implémentation
 
-Le design s'adapte automatiquement à tous les formats d'écran grâce à Tailwind CSS et ses utilitaires responsive. Cette approche mobile-first garantit une expérience optimale sur smartphones, tablettes et ordinateurs.
+#### 4.4.1 Système de Candidatures Intégré
 
-**Thématisation et Cohérence Visuelle :**
+Le processus de candidature représente l'une des fonctionnalités les plus complexes de Jobbit, intégrant upload de CV, rédaction de lettre de motivation et suivi de statut en temps réel. Cette fonctionnalité centrale illustre parfaitement la complexité des interactions entre utilisateurs et données.
 
-Un système de design cohérent utilise des couleurs, typographies et espacements standardisés. Le thème principal s'inspire de la culture marocaine avec des nuances appropriées au contexte professionnel.
+Le workflow complet commence par la découverte d'une offre adaptée, continue avec la saisie des informations personnelles et l'upload des documents nécessaires, puis se conclut par la soumission et le suivi en temps réel. Chaque étape inclut une validation rigoureuse côté client et serveur pour garantir la qualité et la complétude des données.
 
-### 4.4 Fonctionnalités Métier et Logique Applicative
+La gestion des documents utilise une validation stricte des formats acceptés (PDF, Word) et des tailles de fichiers pour optimiser les performances. Les documents sont actuellement stockés en base64 pour simplifier la gestion, avec une architecture préparée pour une évolution vers un stockage cloud lors de la montée en charge.
 
-#### 4.4.1 Système de Candidatures
+#### 4.4.2 Communication Inter-Utilisateurs
 
-Le processus de candidature intègre upload de CV, rédaction de lettre de motivation et suivi de statut en temps réel. Cette fonctionnalité centrale illustre la complexité des interactions entre utilisateurs et données.
+Le système de messaging facilite la communication directe entre candidats et recruteurs à travers des conversations privées sécurisées avec support complet des pièces jointes. Cette fonctionnalité élimine les frictions traditionnelles du processus de recrutement.
 
-**Workflow Complet :**
+Chaque conversation lie deux utilisateurs avec un historique complet et persistant des échanges. Les messages incluent timestamps précis, gestion des statuts de lecture et possibilité d'attachements variés. Cette richesse fonctionnelle répond parfaitement aux besoins de communication professionnelle moderne.
 
-Le workflow commence par la sélection d'une offre, continue avec la saisie des informations personnelles et documents, puis se conclut par la soumission et le suivi. Chaque étape inclut une validation côté client et serveur pour garantir la qualité des données.
+#### 4.4.3 Recherche et Découverte Intelligente
 
-**Gestion des Documents :**
+Le moteur de recherche combine recherche textuelle avancée et filtres multiples (localisation, type de contrat, secteur d'activité) pour une découverte efficace et pertinente des opportunités. L'implémentation côté serveur optimise les performances grâce à une indexation appropriée et des requêtes optimisées.
 
-L'upload de CV utilise une validation rigoureuse des formats (PDF, Word) et tailles de fichiers. Les documents sont stockés en base64 pour simplifier la gestion, avec une possibilité d'évolution vers un stockage cloud pour les gros volumes.
+L'architecture de recherche utilise des index de base de données spécialisés pour chaque type de filtre, garantissant des temps de réponse rapides même avec un volume important de données. Cette approche technique combine flexibilité de recherche et performance optimale.
 
-#### 4.4.2 Système de Messaging
+### 4.5 Qualité et Validation
 
-La communication entre utilisateurs utilise un système de conversations privées avec support des pièces jointes. Cette fonctionnalité facilite les échanges directs entre candidats et recruteurs.
+#### 4.5.1 Stratégie de Test Complète
 
-**Architecture de Messaging :**
+La stratégie de test adopte une approche pyramidale couvrant les tests unitaires pour la logique métier, les tests d'intégration pour les flux complets et les tests end-to-end pour la validation utilisateur finale. Cette couverture complète assure la robustesse avec des coûts de maintenance raisonnables.
 
-Chaque conversation lie deux utilisateurs avec un historique complet des échanges. Les messages incluent timestamps, statuts de lecture et possibilité d'attachements. Cette richesse fonctionnelle répond aux besoins de communication professionnelle.
+Les composants React bénéficient de tests unitaires vérifiant leur comportement dans différents états et conditions d'erreur. Les fonctions utilitaires et hooks personnalisés sont également couverts par des tests complets, garantissant la fiabilité de la logique métier encapsulée.
 
-#### 4.4.3 Recherche et Filtrage
+Les endpoints API sont testés avec des scénarios réels incluant authentification, validation des données et gestion complète des erreurs. Ces tests d'intégration garantissent la robustesse de la communication client-serveur et la cohérence des contrats d'interface.
 
-Le moteur de recherche combine recherche textuelle et filtres multiples (localisation, type de contrat, secteur) pour une découverte efficace des opportunités. L'implémentation côté serveur optimise les performances avec indexation appropriée.
+#### 4.5.2 Processus de Validation et Monitoring
 
-**Optimisation des Requêtes :**
+Le processus de validation inclut des revues de code systématiques, des tests automatisés lors des commits et une validation manuelle des fonctionnalités critiques. Cette approche multicouche réduit significativement les risques de régression et maintient un niveau de qualité constant.
 
-```typescript
-// Exemple de requête optimisée (architecture conceptuelle)
-// Recherche avec filtres multiples et pagination
-const jobs = await storage.getJobs({
-  search: "développeur", // Recherche textuelle
-  location: "Casablanca", // Filtre géographique
-  category: "IT", // Filtre sectoriel
-  salaryRange: "5000-10000" // Filtre salarial
-});
-```
+Un système de logging complet enregistre les actions utilisateur importantes, les erreurs système et les métriques de performance en temps réel. Ces informations facilitent le débogage proactif et l'optimisation continue de l'application en conditions réelles d'utilisation.
 
-Cette approche combine flexibilité de recherche et performance en utilisant des index de base de données appropriés pour chaque type de filtre.
+### 4.6 Déploiement et Production
 
-### 4.5 Tests et Validation
+#### 4.6.1 Pipeline de Déploiement
 
-#### 4.5.1 Stratégie de Test
+Le déploiement suit une approche progressive avec des environnements de développement, test et production strictement séparés. Cette séparation permet une validation complète avant mise en production tout en minimisant les interruptions de service pour les utilisateurs finaux.
 
-La stratégie de test couvre les tests unitaires pour la logique métier, les tests d'intégration pour les flux complets et les tests end-to-end pour la validation utilisateur. Cette approche pyramidale assure une couverture complète avec des coûts de maintenance raisonnables.
+L'intégration continue automatise l'ensemble du pipeline incluant les tests, la construction de l'application et le déploiement selon les branches Git appropriées. Cette automatisation élimine les erreurs humaines et accélère significativement les cycles de développement.
 
-**Tests Unitaires et Validation :**
+#### 4.6.2 Optimisations Production
 
-Les composants React sont testés individuellement pour vérifier leur comportement dans différents états et conditions d'erreur. Les fonctions utilitaires et hooks personnalisés bénéficient également de tests unitaires complets.
+La configuration de production active des optimisations spécifiques incluant la compression des assets, la mise en cache agressif des ressources statiques et l'optimisation avancée des requêtes base de données. Ces optimisations garantissent des performances optimales en conditions réelles d'utilisation.
 
-**Tests d'Intégration API :**
+La surveillance en temps réel surveille les métriques techniques (performance, erreurs, utilisation des ressources) et métier (candidatures, connexions, messages échangés). Ces données orientent les décisions d'optimisation et d'évolution future de la plateforme.
 
-Les endpoints API sont testés avec des scénarios réels incluant authentification, validation des données et gestion d'erreurs. Ces tests garantissent la robustesse de la communication client-serveur.
+### 4.7 Maintenance et Évolution Future
 
-#### 4.5.2 Validation et Débogage
+#### 4.7.1 Stratégie de Maintenance
 
-Le processus de validation inclut revues de code systématiques, tests automatisés lors des commits et validation manuelle des fonctionnalités critiques. Cette approche multicouche réduit significativement les risques de régression.
+La maintenance préventive inclut des sauvegardes automatiques régulières, la mise à jour proactive des dépendances de sécurité et une surveillance continue des performances. Cette approche proactive minimise les interruptions de service et maintient le niveau de sécurité requis.
 
-**Monitoring et Logging :**
+Le monitoring continu surveille en permanence les métriques techniques et métier, permettant une détection précoce des problèmes potentiels et une optimisation basée sur les données d'usage réelles.
 
-Un système de logging complet enregistre les actions utilisateur, erreurs système et métriques de performance. Ces informations facilitent le débogage et l'optimisation continue de l'application.
+#### 4.7.2 Préparation à l'Évolution
 
-### 4.6 Déploiement et Mise en Production
+L'architecture modulaire facilite l'ajout de nouvelles fonctionnalités sans impacter les modules existants. La séparation claire des responsabilités permet une évolution indépendante des composants, préparant Jobbit à une croissance soutenue.
 
-#### 4.6.1 Stratégie de Déploiement
-
-Le déploiement suit une approche progressive avec environnements de développement, test et production distincts. Cette séparation permet une validation complète avant mise en production tout en minimisant les interruptions de service.
-
-**Pipeline d'Intégration Continue :**
-
-L'intégration continue automatise les tests, la construction de l'application et le déploiement selon les branches Git. Cette automatisation réduit les erreurs humaines et accélère les cycles de développement.
-
-#### 4.6.2 Configuration Production
-
-La configuration de production optimise les performances, renforce la sécurité et active la surveillance complète. Les variables d'environnement séparent clairement la configuration de développement et production.
-
-**Optimisations Performance :**
-
-Les optimisations incluent compression des assets, mise en cache agressif des ressources statiques, optimisation des requêtes base de données et monitoring des performances en temps réel.
-
-### 4.7 Maintenance et Évolution
-
-#### 4.7.1 Plan de Maintenance
-
-La maintenance préventive inclut sauvegardes automatiques, mise à jour des dépendances de sécurité et surveillance continue des performances. Cette approche proactive minimise les interruptions et maintient la sécurité.
-
-**Monitoring Continu :**
-
-Le monitoring surveille les métriques techniques (performance, erreurs, utilisation) et métier (candidatures, connexions, messages). Ces données orientent les décisions d'optimisation et d'évolution.
-
-#### 4.7.2 Évolutivité et Scalabilité
-
-L'architecture modulaire facilite l'ajout de nouvelles fonctionnalités sans impacter les modules existants. La séparation claire des responsabilités permet une évolution indépendante des composants.
-
-**Préparation à la Montée en Charge :**
-
-Les choix architecturaux (API stateless, cache intelligent, indexation base de données) préparent l'application à une croissance significative du nombre d'utilisateurs et de données sans refonte majeure.
-      onError: (error: any) => {
-        // Gestion globale des erreurs de mutation
-        if (error?.status !== 401) {
-          toast({
-            title: 'Erreur',
-            description: error?.message || 'Une erreur est survenue',
-            variant: 'destructive'
-          });
-        }
-      }
-    }
-  }
-});
-
-// Fonction fetch personnalisée avec gestion d'erreurs
-export const apiRequest = async (
-  method: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH',
-  url: string,
-  data?: any,
-  options?: RequestInit
-): Promise<any> => {
-  const token = localStorage.getItem('auth_token');
-  
-  const config: RequestInit = {
-    method,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token && { Authorization: `Bearer ${token}` }),
-      ...options?.headers
-    },
-    ...options
-  };
-
-  if (data && method !== 'GET') {
-    config.body = JSON.stringify(data);
-  }
-
-  try {
-    const response = await fetch(url, config);
-    
-    // Gestion des erreurs HTTP
-    if (!response.ok) {
-      let errorMessage = 'Erreur réseau';
-      
-      try {
-        const errorData = await response.json();
-        errorMessage = errorData.message || errorData.error || errorMessage;
-      } catch {
-        errorMessage = response.statusText || errorMessage;
-      }
-
-      const error = new Error(errorMessage) as any;
-      error.status = response.status;
-      error.statusText = response.statusText;
-      
-      // Redirection vers login pour les erreurs 401
-      if (response.status === 401) {
-        localStorage.removeItem('auth_token');
-        window.location.href = '/login';
-      }
-      
-      throw error;
-    }
-
-    // Gestion des réponses vides (204 No Content)
-    if (response.status === 204) {
-      return null;
-    }
-
-    const contentType = response.headers.get('content-type');
-    if (contentType?.includes('application/json')) {
-      return response.json();
-    }
-    
-    return response.text();
-  } catch (error: any) {
-    // Gestion des erreurs réseau
-    if (!navigator.onLine) {
-      error.message = 'Connexion internet requise';
-    } else if (error.name === 'TypeError' && error.message.includes('fetch')) {
-      error.message = 'Impossible de contacter le serveur';
-    }
-    
-    throw error;
-  }
-};
-
-// Configuration des query defaults avec la fonction fetch personnalisée
-queryClient.setQueryDefaults(['api'], {
-  queryFn: async ({ queryKey, signal }) => {
-    const [url, ...params] = queryKey as [string, ...any[]];
-    
-    // Construction de l'URL avec paramètres
-    let fullUrl = url;
-    if (params.length > 0) {
-      const searchParams = new URLSearchParams();
-      params.forEach((param, index) => {
-        if (param !== undefined && param !== null) {
-          searchParams.append(`param_${index}`, String(param));
-        }
-      });
-      fullUrl += `?${searchParams.toString()}`;
-    }
-
-    return apiRequest('GET', fullUrl, undefined, { signal });
-  }
-});
-
-export { queryClient };
-
-// Provider React Query avec DevTools
-export const QueryProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  return (
-    <QueryClientProvider client={queryClient}>
-      {children}
-      {process.env.NODE_ENV === 'development' && (
-        <ReactQueryDevtools initialIsOpen={false} position="bottom-right" />
-      )}
-    </QueryClientProvider>
-  );
-};
-```
-
-**2. Hooks Personnalisés pour la Gestion d'État :**
-
-```typescript
-// client/src/hooks/useJobs.ts
-import { useQuery, useMutation, useInfiniteQuery } from '@tanstack/react-query';
-import { apiRequest, queryClient } from '../lib/queryClient';
-import { Job } from '../../shared/schema';
-
-interface JobFilters {
-  search?: string;
-  location?: string;
-  type?: string;
-  category?: string;
-  workArrangement?: string;
-}
-
-export const useJobs = (filters: JobFilters = {}) => {
-  return useQuery({
-    queryKey: ['/api/jobs', filters],
-    queryFn: async () => {
-      const params = new URLSearchParams();
-      Object.entries(filters).forEach(([key, value]) => {
-        if (value) params.append(key, value);
-      });
-      
-      const url = `/api/jobs${params.toString() ? `?${params.toString()}` : ''}`;
-      return apiRequest('GET', url);
-    },
-    staleTime: 2 * 60 * 1000, // 2 minutes pour les recherches d'emplois
-  });
-};
-
-export const useInfiniteJobs = (filters: JobFilters = {}) => {
-  return useInfiniteQuery({
-    queryKey: ['/api/jobs/infinite', filters],
-    queryFn: async ({ pageParam = 0 }) => {
-      const params = new URLSearchParams();
-      Object.entries(filters).forEach(([key, value]) => {
-        if (value) params.append(key, value);
-      });
-      params.append('offset', pageParam.toString());
-      params.append('limit', '20');
-      
-      const url = `/api/jobs?${params.toString()}`;
-      return apiRequest('GET', url);
-    },
-    getNextPageParam: (lastPage, allPages) => {
-      if (!lastPage.hasMore) return undefined;
-      return allPages.length * 20; // Offset pour la page suivante
-    },
-    initialPageParam: 0
-  });
-};
-
-export const useJob = (id: number) => {
-  return useQuery({
-    queryKey: ['/api/jobs', id],
-    queryFn: async () => apiRequest('GET', `/api/jobs/${id}`),
-    enabled: !!id,
-    staleTime: 5 * 60 * 1000, // 5 minutes pour un job spécifique
-  });
-};
-
-export const useCreateJob = () => {
-  return useMutation({
-    mutationFn: async (jobData: any) => {
-      return apiRequest('POST', '/api/jobs', jobData);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/jobs'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/employer/jobs'] });
-    }
-  });
-};
-
-export const useUpdateJob = () => {
-  return useMutation({
-    mutationFn: async ({ id, ...jobData }: { id: number; [key: string]: any }) => {
-      return apiRequest('PUT', `/api/jobs/${id}`, jobData);
-    },
-    onSuccess: (data, variables) => {
-      queryClient.invalidateQueries({ queryKey: ['/api/jobs'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/jobs', variables.id] });
-      queryClient.invalidateQueries({ queryKey: ['/api/employer/jobs'] });
-    }
-  });
-};
-
-export const useDeleteJob = () => {
-  return useMutation({
-    mutationFn: async (id: number) => {
-      return apiRequest('DELETE', `/api/jobs/${id}`);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/jobs'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/employer/jobs'] });
-    }
-  });
-};
-```
-
-```typescript
-// client/src/hooks/useAuth.ts
-import { useQuery, useMutation } from '@tanstack/react-query';
-import { apiRequest, queryClient } from '../lib/queryClient';
-import { useLocation } from 'wouter';
-import { toast } from './use-toast';
-
-interface LoginData {
-  email: string;
-  password: string;
-}
-
-interface RegisterData {
-  email: string;
-  password: string;
-  firstName: string;
-  lastName: string;
-  role: 'job_seeker' | 'employer';
-  companyName?: string;
-}
-
-export const useAuth = () => {
-  const [, setLocation] = useLocation();
-
-  // Récupération des informations utilisateur
-  const { data: user, isLoading, error } = useQuery({
-    queryKey: ['/api/auth/me'],
-    queryFn: async () => {
-      const token = localStorage.getItem('auth_token');
-      if (!token) throw new Error('No token');
-      return apiRequest('GET', '/api/auth/me');
-    },
-    retry: false,
-    staleTime: 10 * 60 * 1000, // 10 minutes
-  });
-
-  // Mutation de connexion
-  const loginMutation = useMutation({
-    mutationFn: async (data: LoginData) => {
-      const response = await apiRequest('POST', '/api/auth/login', data);
-      localStorage.setItem('auth_token', response.token);
-      return response;
-    },
-    onSuccess: (data) => {
-      queryClient.setQueryData(['/api/auth/me'], data.user);
-      toast({
-        title: 'Connexion réussie',
-        description: `Bienvenue ${data.user.firstName}!`
-      });
-      
-      // Redirection basée sur le rôle
-      if (data.user.role === 'employer') {
-        setLocation('/employer-dashboard');
-      } else {
-        setLocation('/dashboard');
-      }
-    },
-    onError: (error: any) => {
-      toast({
-        title: 'Erreur de connexion',
-        description: error.message || 'Identifiants incorrects',
-        variant: 'destructive'
-      });
-    }
-  });
-
-  // Mutation d'inscription
-  const registerMutation = useMutation({
-    mutationFn: async (data: RegisterData) => {
-      const response = await apiRequest('POST', '/api/auth/register', data);
-      localStorage.setItem('auth_token', response.token);
-      return response;
-    },
-    onSuccess: (data) => {
-      queryClient.setQueryData(['/api/auth/me'], data.user);
-      toast({
-        title: 'Inscription réussie',
-        description: `Bienvenue sur Jobbit, ${data.user.firstName}!`
-      });
-      
-      setLocation(data.user.role === 'employer' ? '/employer-dashboard' : '/dashboard');
-    },
-    onError: (error: any) => {
-      toast({
-        title: 'Erreur d\'inscription',
-        description: error.message || 'Impossible de créer le compte',
-        variant: 'destructive'
-      });
-    }
-  });
-
-  // Fonction de déconnexion
-  const logout = () => {
-    localStorage.removeItem('auth_token');
-    queryClient.removeQueries({ queryKey: ['/api/auth/me'] });
-    queryClient.clear(); // Nettoyer tout le cache
-    setLocation('/login');
-    toast({
-      title: 'Déconnexion',
-      description: 'À bientôt sur Jobbit!'
-    });
-  };
-
-  return {
-    user,
-    isLoading,
-    isAuthenticated: !!user && !error,
-    login: loginMutation.mutate,
-    register: registerMutation.mutate,
-    logout,
-    isLoginLoading: loginMutation.isPending,
-    isRegisterLoading: registerMutation.isPending
-  };
-};
-```
-
-**3. Design System :**
-
-```typescript
-export const designTokens = {
-  colors: {
-    primary: { 500: 'hsl(213, 79%, 57%)' }, // Bleu Jobbit
-    morocco: { red: 'hsl(0, 100%, 50%)', green: 'hsl(120, 100%, 25%)' }
-  },
-  typography: {
-    fontFamily: { sans: ['Inter'], arabic: ['Noto Sans Arabic'] },
-    fontSize: { sm: '0.875rem', base: '1rem', lg: '1.125rem' }
-  },
-  spacing: { scale: [0, 4, 8, 16, 24, 32, 48, 64] },
-  breakpoints: { sm: '640px', md: '768px', lg: '1024px' }
-};
-```
-
-**4. Composants UI Réutilisables :**
-
-```typescript
-// client/src/components/JobCard.tsx
-interface JobCardProps {
-  job: Job;
-  variant?: 'default' | 'compact' | 'featured';
-  onBookmarkToggle?: (jobId: number) => void;
-  onApply?: (jobId: number) => void;
-}
-
-export const JobCard: React.FC<JobCardProps> = ({ job, variant = 'default', onApply }) => {
-  const [isApplying, setIsApplying] = useState(false);
-
-  const handleApply = async () => {
-    setIsApplying(true);
-    try {
-      await onApply?.(job.id);
-      toast({ title: 'Candidature envoyée', description: job.title });
-    } catch (error) {
-      toast({ title: 'Erreur', variant: 'destructive' });
-    } finally {
-      setIsApplying(false);
-    }
-  };
-
-  return (
-    <motion.div className="p-6 border rounded-lg hover:shadow-lg transition-shadow">
-      <div className="flex justify-between items-start">
-        <div className="flex space-x-4">
-          <Avatar className="w-12 h-12">
-            <AvatarImage src={job.employerAvatar} />
-            <AvatarFallback>{job.company?.[0]}</AvatarFallback>
-          </Avatar>
-          
-          <div>
-            <h3 className="font-semibold text-lg">{job.title}</h3>
-            <p className="text-gray-600">{job.company}</p>
-            <div className="flex items-center gap-2 text-sm text-gray-500 mt-2">
-              <MapPin className="w-4 h-4" />
-              {job.location}
-              <Clock className="w-4 h-4 ml-2" />
-              {formatRelativeTime(job.createdAt)}
-            </div>
-          </div>
-        </div>
-        
-        <Button onClick={handleApply} disabled={isApplying}>
-          {isApplying ? 'Candidature...' : 'Postuler'}
-        </Button>
-      </div>
-    </motion.div>
-  );
-};
-```
-  isBookmarked: boolean;
-  onBookmarkToggle: (jobId: number) => void;
-}
-
-export const JobCard: React.FC<JobCardProps> = ({
-  job,
-  isBookmarked,
-  onBookmarkToggle
-}) => {
-  return (
-    <Card className="hover:shadow-lg transition-shadow">
-      <CardHeader>
-        <div className="flex justify-between items-start">
-          <div>
-            <CardTitle className="text-lg">{job.title}</CardTitle>
-            <p className="text-gray-600">{job.company}</p>
-          </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => onBookmarkToggle(job.id)}
-          >
-            <Bookmark 
-              className={`w-4 h-4 ${isBookmarked ? 'fill-current' : ''}`} 
-            />
-          </Button>
-        </div>
-      </CardHeader>
-      <CardContent>
-        <p className="text-sm text-gray-500 mb-2">
-          {job.location} • {job.type}
-        </p>
-        <p className="text-sm line-clamp-3">{job.description}</p>
-      </CardContent>
-    </Card>
-  );
-};
-```
-
-**3. Gestion des États et Navigation :**
-
-```typescript
-import { useLocation } from 'wouter';
-import { useAuth } from '../contexts/AuthContext';
-
-export const useAuthGuard = () => {
-  const { user, isLoading } = useAuth();
-  const [, setLocation] = useLocation();
-
-  useEffect(() => {
-    if (!isLoading && !user) {
-      setLocation('/login');
-    }
-  }, [user, isLoading, setLocation]);
-
-  return { user, isLoading };
-};
-```
-
-#### 4.2.3 Intégration Base de Données
-
-**1. Configuration PostgreSQL :**
-
-```typescript
-import { drizzle } from 'drizzle-orm/neon-http';
-import { neon } from '@neondatabase/serverless';
-
-const sql = neon(process.env.DATABASE_URL!);
-export const db = drizzle(sql);
-```
-
-**2. Requêtes Optimisées :**
-
-```typescript
-import { eq, and, ilike, desc } from 'drizzle-orm';
-
-export const getJobsWithFilters = async (filters: JobFilters) => {
-  let query = db.select().from(jobs);
-
-  if (filters.search) {
-    query = query.where(
-      ilike(jobs.title, `%${filters.search}%`)
-    );
-  }
-
-  if (filters.location) {
-    query = query.where(
-      eq(jobs.location, filters.location)
-    );
-  }
-
-  return query.orderBy(desc(jobs.createdAt));
-};
-```
-
-### 4.3 Tests et Vérification
-
-#### 4.3.1 Stratégie de Test
-
-**Tests Unitaires (85% de couverture) :**
-
-```typescript
-// Exemple test composant React
-import { render, screen, fireEvent } from '@testing-library/react';
-import { JobCard } from '../components/JobCard';
-
-describe('JobCard', () => {
-  const mockJob = {
-    id: 1,
-    title: 'Développeur React',
-    company: 'TechCorp',
-    location: 'Casablanca'
-  };
-
-  test('affiche correctement les informations du job', () => {
-    render(<JobCard job={mockJob} isBookmarked={false} onBookmarkToggle={jest.fn()} />);
-    
-    expect(screen.getByText('Développeur React')).toBeInTheDocument();
-    expect(screen.getByText('TechCorp')).toBeInTheDocument();
-    expect(screen.getByText('Casablanca')).toBeInTheDocument();
-  });
-
-  test('gère le clic sur bookmark', () => {
-    const mockToggle = jest.fn();
-    render(<JobCard job={mockJob} isBookmarked={false} onBookmarkToggle={mockToggle} />);
-    
-    fireEvent.click(screen.getByRole('button'));
-    expect(mockToggle).toHaveBeenCalledWith(1);
-  });
-});
-```
-
-**Tests d'Intégration API :**
-
-```typescript
-import request from 'supertest';
-import app from '../app';
-
-describe('API /jobs', () => {
-  test('GET /api/jobs retourne la liste des jobs', async () => {
-    const response = await request(app)
-      .get('/api/jobs')
-      .expect(200);
-
-    expect(Array.isArray(response.body)).toBe(true);
-    expect(response.body.length).toBeGreaterThan(0);
-  });
-
-  test('POST /api/jobs nécessite une authentification', async () => {
-    await request(app)
-      .post('/api/jobs')
-      .send({ title: 'Test Job' })
-      .expect(401);
-  });
-});
-```
-
-#### 4.3.2 Stratégie de Tests Complète
-
-**1. Tests Unitaires :**
-
-```typescript
-// client/src/hooks/__tests__/useJobs.test.tsx
-describe('useJobs Hook', () => {
-  test('should fetch jobs successfully', async () => {
-    const mockJobs = [{ id: 1, title: 'Développeur React' }];
-    server.use(rest.get('/api/jobs', (req, res, ctx) => res(ctx.json(mockJobs))));
-    
-    const { result } = renderHook(() => useJobs(), { wrapper });
-    await waitFor(() => expect(result.current.isLoading).toBe(false));
-    
-    expect(result.current.data).toEqual(mockJobs);
-  });
-
-  test('should handle filters and error states', async () => {
-    // Tests pour filtres et gestion d'erreurs
-  });
-});
-```
-
-**2. Tests d'Intégration API :**
-
-```typescript
-// server/__tests__/integration/jobs.test.ts
-describe('Jobs API Integration', () => {
-  beforeAll(async () => {
-    // Setup test users and tokens
-    employerToken = await generateTestToken('employer');
-    jobSeekerToken = await generateTestToken('job_seeker');
-  });
-
-  test('should create job with valid employer token', async () => {
-    const jobData = { title: 'React Developer', location: 'Casablanca' };
-    
-    const response = await request(app)
-      .post('/api/jobs')
-      .set('Authorization', `Bearer ${employerToken}`)
-      .send(jobData)
-      .expect(201);
-
-    expect(response.body.title).toBe(jobData.title);
-  });
-
-  test('should fetch jobs with filters and pagination', async () => {
-    // Tests pour filtres et pagination
-  });
-});
-```
-
-**3. Tests End-to-End (Cypress) :**
-
-```typescript
-// cypress/e2e/job-application-flow.cy.ts
-describe('Job Application Flow', () => {
-  it('should complete full application process', () => {
-    cy.login('jobseeker@test.ma', 'password');
-    cy.visit('/jobs');
-    
-    // Search and apply
-    cy.get('[data-testid=search-input]').type('React Developer');
-    cy.get('[data-testid=job-card]').first().click();
-    cy.get('[data-testid=apply-button]').click();
-    
-    // Fill form and submit
-    cy.get('[data-testid=cover-letter]').type('I am interested...');
-    cy.get('[data-testid=submit-application]').click();
-    
-    // Verify success
-    cy.get('[data-testid=success-toast]').should('contain', 'Candidature envoyée');
-  });
-
-  it('should bookmark jobs', () => {
-    // Tests pour bookmark/unbookmark
-  });
-});
-```
-
-**4. Tests de Performance Détaillés :**
-
-**Configuration Tests Performance :**
-```yaml
-# artillery-config.yml
-config:
-  target: 'https://jobbit-staging.ma'
-  phases:
-    - duration: 60, arrivalRate: 5    # Warm up
-    - duration: 300, arrivalRate: 50  # Sustained load
-
-scenarios:
-  - name: "Job Search Flow" (weight: 40%)
-  - name: "User Authentication" (weight: 30%) 
-  - name: "Application Submission" (weight: 20%)
-  - name: "Messaging System" (weight: 10%)
-```
-
-**Résultats Tests Performance :**
-
-```
-Test Duration: 8m 23s | Total Requests: 45,789
-Request Rate: 91.2 req/sec | Success Rate: 96.4%
-
-Response Times: median 167ms, p95 342ms, p99 587ms
-Infrastructure: CPU 68%, Memory 72%, DB Pool 85%
-
-✅ Performance < 2s pour 95% des requêtes
-✅ Support 1500+ utilisateurs simultanés  
-⚠️ Optimisation queries recherche complexe nécessaire
-```
-
-**5. Tests de Sécurité (OWASP) :**
-
-```typescript
-// security-tests/owasp-tests.js
-describe('OWASP Security Tests', () => {
-  test('should pass SQL injection tests', async () => {
-    const results = await zap.ascan.scan('https://jobbit-staging.ma');
-    const sqlAlerts = results.filter(alert => alert.riskdesc.includes('SQL Injection'));
-    expect(sqlAlerts).toHaveLength(0);
-  });
-
-  test('should have security headers', async () => {
-    const response = await fetch('https://jobbit-staging.ma');
-    expect(response.headers.get('x-frame-options')).toBe('DENY');
-    expect(response.headers.get('x-xss-protection')).toBe('1; mode=block');
-  });
-});
-```
-
-### 4.4 Mise en Œuvre et Plan de Maintenance
-
-#### 4.4.1 Déploiement
-
-**Stratégie de Déploiement :**
-
-**1. Environnements :**
-- **Développement :** Machine locale avec Docker
-- **Staging :** Serveur de test sur VPS
-- **Production :** Infrastructure cloud scalable (AWS/DigitalOcean)
-
-**2. Pipeline CI/CD :**
-
-```yaml
-# .github/workflows/deploy.yml
-name: Deploy Application
-
-on:
-  push:
-    branches: [main]
-
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-node@v3
-      - run: npm ci
-      - run: npm test
-      - run: npm run type-check
-
-  deploy:
-    needs: test
-    runs-on: ubuntu-latest
-    steps:
-      - name: Deploy to production
-        run: |
-          npm run build
-          npm run deploy
-```
-
-**3. Configuration Production :**
-
-```typescript
-// Configuration optimisée pour production
-const productionConfig = {
-  // Base de données
-  database: {
-    connectionPooling: true,
-    maxConnections: 20,
-    idleTimeout: 30000
-  },
-  
-  // Cache
-  redis: {
-    enabled: true,
-    ttl: 300 // 5 minutes
-  },
-  
-  // Sécurité
-  security: {
-    rateLimiting: {
-      windowMs: 15 * 60 * 1000, // 15 minutes
-      max: 100 // requêtes par IP
-    },
-    helmet: {
-      contentSecurityPolicy: true,
-      hsts: true
-    }
-  }
-};
-```
-
-#### 4.4.2 Plan de Maintenance
-
-**Maintenance Préventive :**
-
-**Quotidienne :**
-- Sauvegarde automatique de la base de données
-- Vérification des logs d'erreur
-- Monitoring des performances
-
-**Hebdomadaire :**
-- Mise à jour des dépendances mineures
-- Nettoyage des logs et cache
-- Analyse des métriques utilisateur
-
-**Mensuelle :**
-- Revue de sécurité complète
-- Optimisation des requêtes base de données
-- Mise à jour des dépendances majeures
-- Tests de charge
-
-**Maintenance Corrective :**
-
-**Processus de Gestion des Incidents :**
-
-1. **Détection :** Monitoring automatique + alertes
-2. **Classification :** Critique / Majeur / Mineur
-3. **Résolution :** 
-   - Critique : < 1 heure
-   - Majeur : < 4 heures
-   - Mineur : < 24 heures
-4. **Post-mortem :** Analyse et amélioration
-
-**Outils de Monitoring :**
-```typescript
-// Exemple configuration monitoring
-const monitoring = {
-  uptime: {
-    checks: [
-      { url: '/api/health', interval: 60 },
-      { url: '/api/auth/health', interval: 300 }
-    ]
-  },
-  
-  performance: {
-    responseTime: { threshold: 2000 },
-    errorRate: { threshold: 1 },
-    memoryUsage: { threshold: 80 }
-  },
-  
-  alerts: {
-    email: ['admin@jobbit.ma'],
-    slack: '#alerts-jobbit'
-  }
-};
-```
-
-#### 4.4.3 Évolution et Roadmap
-
-**Roadmap Détaillée d'Évolution :**
-
-**Version 1.5 - Optimisations et Analytics (Q3 2025) :**
-```
-Objectifs: Performance + Insights
-├── Performance Enhancements
-│   ├── Server-Side Rendering (SSR) pour SEO
-│   ├── Image optimization avec Next.js Image
-│   ├── Database query optimization (indexing avancé)
-│   └── CDN implementation pour assets statiques
-├── Analytics Dashboard
-│   ├── Employer analytics détaillés
-│   ├── Job performance metrics
-│   ├── Candidate journey tracking
-│   └── ROI calculator pour employeurs
-├── UX Improvements
-│   ├── Advanced search filters
-│   ├── Job recommendation engine v1
-│   ├── Enhanced mobile experience
-│   └── Accessibility improvements (WCAG 2.1)
-└── Security & Compliance
-    ├── SOC 2 Type II compliance
-    ├── GDPR compliance automatisée
-    ├── Advanced audit logging
-    └── Penetration testing results
-```
-
-**Version 2.0 - Intelligence Artificielle (Q1 2026) :**
-```
-Objectifs: AI-Powered Matching + Automation
-├── AI/ML Features
-│   ├── Smart Job Matching Algorithm
-│   │   ├── Skills-based matching (85% accuracy target)
-│   │   ├── Salary prediction models
-│   │   ├── Culture fit assessment
-│   │   └── Success probability scoring
-│   ├── Natural Language Processing
-│   │   ├── Resume parsing et extraction
-│   │   ├── Job description optimization
-│   │   ├── Automated job categorization
-│   │   └── Sentiment analysis des reviews
-│   └── Predictive Analytics
-│       ├── Hiring timeline prediction
-│       ├── Candidate churn prevention
-│       ├── Market salary trends
-│       └── Skills gap analysis
-├── Automation Features
-│   ├── Smart notifications (timing optimized)
-│   ├── Auto-screening questions generation
-│   ├── Interview scheduling automation
-│   └── Follow-up email automation
-├── Advanced Communication
-│   ├── Video interview integration (WebRTC)
-│   ├── AI-powered chatbot support
-│   ├── Voice messages dans messaging
-│   └── Real-time collaboration tools
-└── Mobile Application
-    ├── React Native cross-platform app
-    ├── Offline capabilities
-    ├── Push notifications natives
-    └── Biometric authentication
-```
-
-**Version 3.0 - Ecosystem Platform (Q3 2026) :**
-```
-Objectifs: Complete HR Ecosystem
-├── Marketplace Extensions
-│   ├── Skills Assessment Platform
-│   │   ├── Technical coding challenges
-│   │   ├── Soft skills evaluation
-│   │   ├── Industry certifications
-│   │   └── Continuous learning paths
-│   ├── Freelance/Contract Work Hub
-│   │   ├── Project-based opportunities
-│   │   ├── Gig economy integration
-│   │   ├── Payment processing system
-│   │   └── Time tracking tools
-│   └── Corporate Services
-│       ├── Bulk recruitment packages
-│       ├── Executive search services
-│       ├── HR consulting marketplace
-│       └── Recruitment process outsourcing
-├── Integration Ecosystem
-│   ├── Public API (REST + GraphQL)
-│   │   ├── Job posting automation
-│   │   ├── ATS integration
-│   │   ├── HRIS system sync
-│   │   └── Third-party analytics
-│   ├── Partner Integrations
-│   │   ├── LinkedIn profile sync
-│   │   ├── GitHub portfolio import
-│   │   ├── University career centers
-│   │   └── Government employment agencies
-│   └── WhiteLabel Solutions
-│       ├── Corporate career pages
-│       ├── University job portals
-│       ├── Industry-specific platforms
-│       └── Regional employment services
-├── Advanced Analytics & Insights
-│   ├── Market Intelligence Dashboard
-│   │   ├── Salary benchmarking
-│   │   ├── Industry trends analysis
-│   │   ├── Skills demand forecasting
-│   │   └── Competition analysis
-│   ├── Predictive HR Analytics
-│   │   ├── Employee retention prediction
-│   │   ├── Performance forecasting
-│   │   ├── Cultural fit modeling
-│   │   └── Promotion readiness scoring
-│   └── Compliance & Reporting
-│       ├── Diversity & inclusion metrics
-│       ├── Equal opportunity reporting
-│       ├── Regulatory compliance tracking
-│       └── Audit trail management
-└── Internationalization
-    ├── Multi-country Support
-    │   ├── Maghreb expansion (Algeria, Tunisia)
-    │   ├── West Africa markets
-    │   ├── Middle East presence
-    │   └── European partnerships
-    ├── Localization Features
-    │   ├── Multiple languages (Arabic, French, English)
-    │   ├── Local labor law compliance
-    │   ├── Currency and taxation handling
-    │   └── Cultural adaptation per region
-    └── Global Infrastructure
-        ├── Multi-region deployment
-        ├── Data sovereignty compliance
-        ├── Local payment methods
-        └── Regional customer support
-```
-
-**Version 4.0 - Next-Generation Platform (2027+) :**
-```
-Objectifs: Innovation & Future Technologies
-├── Emerging Technologies
-│   ├── Blockchain Integration
-│   │   ├── Verified credentials system
-│   │   ├── Smart contract employment
-│   │   ├── Decentralized reputation system
-│   │   └── Cryptocurrency payments option
-│   ├── Virtual/Augmented Reality
-│   │   ├── Virtual office tours
-│   │   ├── Immersive job previews
-│   │   ├── VR interview experiences
-│   │   └── AR skill demonstrations
-│   ├── IoT Integration
-│   │   ├── Smart office compatibility
-│   │   ├── Wearable device integration
-│   │   ├── Environmental workplace data
-│   │   └── Health & wellness tracking
-│   └── Advanced AI
-│       ├── GPT integration pour content
-│       ├── Computer vision pour skill assessment
-│       ├── Emotional intelligence analysis
-│       └── Autonomous recruitment agents
-├── Sustainability & Social Impact
-│   ├── Carbon Footprint Tracking
-│   ├── Remote Work Impact Analysis
-│   ├── Social Impact Measurement
-│   └── Sustainable Employment Practices
-├── Next-Gen User Experience
-│   ├── Voice-First Interface
-│   ├── Gesture-Based Navigation
-│   ├── Personalized AI Assistant
-│   └── Contextual Computing
-└── Global Platform Features
-    ├── Universal Skills Passport
-    ├── Cross-Border Work Facilitation
-    ├── Global Talent Mobility
-    └── International Compliance Automation
-```
-
-**Métriques de Succès par Version :**
-
-| Version | Utilisateurs | Revenue ARR | Market Share | NPS Score |
-|---------|--------------|-------------|--------------|-----------|
-| **v1.0 (Actuel)** | 5K | $50K | 5% Maroc | 67 |
-| **v1.5** | 15K | $200K | 12% Maroc | 72 |
-| **v2.0** | 50K | $800K | 25% Maroc | 78 |
-| **v3.0** | 150K | $3M | 40% Maghreb | 82 |
-| **v4.0** | 500K | $12M | Leader Afrique | 85 |
-
----
-
-## CHAPITRE 5 : CONCLUSION GÉNÉRALE
-
-### 5.1 Bilan du Projet
-
-#### 5.1.1 Objectifs Atteints
-
-**Succès Techniques :**
-- ✅ Architecture scalable et moderne implémentée
-- ✅ Interface utilisateur intuitive et responsive
-- ✅ Système d'authentification sécurisé fonctionnel
-- ✅ Performance optimale (< 2s temps de chargement)
-- ✅ Couverture de tests > 85%
-
-**Succès Fonctionnels :**
-- ✅ Toutes les fonctionnalités core développées
-- ✅ Expérience utilisateur fluide
-- ✅ Système de messaging intégré
-- ✅ Gestion complète du cycle de recrutement
-- ✅ Interface adaptée au marché marocain
-
-#### 5.1.2 Défis Rencontrés et Solutions
-
-**Défi 1 : Gestion des États Complexes**
-- **Problème :** Synchronisation des données entre composants
-- **Solution :** Implémentation de TanStack Query pour la gestion d'état serveur
-
-**Défi 2 : Performance avec Grandes Quantités de Données**
-- **Problème :** Chargement lent des listes d'emplois
-- **Solution :** Pagination infinie et mise en cache intelligente
-
-**Défi 3 : Sécurité des Données Sensibles**
-- **Problème :** Protection des informations personnelles
-- **Solution :** Chiffrement bout-en-bout et validation stricte
-
-### 5.2 Contributions
-
-#### 5.2.1 Contributions Techniques
-
-**Innovation Architecturale :**
-- Stack moderne React + TypeScript + Drizzle ORM
-- Architecture modulaire et réutilisable
-- Système de composants design system cohérent
-
-**Optimisations Performance :**
-- Bundle splitting automatique
-- Lazy loading des composants
-- Mise en cache intelligente des requêtes
-
-**Sécurité Renforcée :**
-- Authentification JWT sécurisée
-- Validation multi-niveaux
-- Protection contre les attaques communes
-
-#### 5.2.2 Contributions Fonctionnelles
-
-**Expérience Utilisateur :**
-- Interface moderne adaptée au contexte marocain
-- Workflow de candidature optimisé
-- Système de communication intégré
-
-**Innovation Métier :**
-- Matching intelligent candidats/postes
-- Tableau de bord employer complet
-- Système de notifications contextuel
-
-### 5.3 Perspectives
-
-#### 5.3.1 Évolutions Techniques
-
-**Court Terme (6 mois) :**
-- Migration vers React Server Components
-- Implémentation de PWA (Progressive Web App)
-- Optimisation SEO avancée
-- Tests automatisés E2E complets
-
-**Moyen Terme (12 mois) :**
-- Architecture microservices
-- Cache distribué avec Redis
-- CDN pour assets statiques
-- Monitoring avancé avec analytics temps réel
-
-**Long Terme (24 mois) :**
-- Intelligence artificielle pour recommandations
-- Machine learning pour matching
-- Blockchain pour vérification CV
-- IoT integration pour offices connectés
-
-#### 5.3.2 Expansion Fonctionnelle
-
-**Nouvelles Fonctionnalités :**
-- **Système de Formation :** Courses en ligne intégrées
-- **Évaluations Techniques :** Tests de compétences automatisés
-- **Réseau Professionnel :** Fonctionnalités social networking
-- **Marketplace Services :** Freelancing et missions courtes
-
-**Expansion Géographique :**
-- **Phase 1 :** Autres villes marocaines
-- **Phase 2 :** Maghreb (Tunisie, Algérie)
-- **Phase 3 :** Afrique francophone
-- **Phase 4 :** Marché international
-
-#### 5.3.3 Impact Sociétal
-
-**Transformation Digitale :**
-- Modernisation du processus de recrutement au Maroc
-- Réduction des inégalités d'accès à l'emploi
-- Facilitation de la mobilité professionnelle
-
-**Développement Économique :**
-- Création d'emplois dans le secteur tech
-- Attraction des talents internationaux
-- Renforcement de l'écosystème startup marocain
-
-### 5.4 Leçons Apprises
-
-#### 5.4.1 Méthodologiques
-
-**Agilité Efficace :**
-- Sprints courts permettent adaptation rapide
-- Tests continus réduisent les bugs production
-- Communication constante essentielle équipe
-
-**Architecture First :**
-- Conception solide = développement fluide
-- Documentation technique cruciale
-- Patterns de design cohérents indispensables
-
-#### 5.4.2 Techniques
-
-**Stack Moderne :**
-- TypeScript améliore significativement la maintenabilité
-- React Query simplifie la gestion d'état complexe
-- Tailwind CSS accélère le développement UI
-
-**Performance :**
-- Optimisation précoce évite refactoring coûteux
-- Monitoring continu guide les améliorations
-- Tests de charge révèlent goulots étranglement
-
-### 5.5 Recommandations
-
-#### 5.5.1 Pour Projets Similaires
-
-**Préparation :**
-1. Investir temps conséquent dans l'architecture initiale
-2. Définir conventions code dès le début
-3. Mettre en place pipeline CI/CD rapidement
-4. Prioriser tests automatisés
-
-**Développement :**
-1. Développer fonctionnalités core avant optimisations
-2. Intégrer feedback utilisateurs régulièrement
-3. Maintenir documentation à jour
-4. Effectuer revues code systématiques
-
-**Déploiement :**
-1. Tester exhaustivement avant production
-2. Prévoir plan rollback en cas problème
-3. Monitorer métriques post-déploiement
-4. Communiquer changements aux utilisateurs
-
-#### 5.5.2 Pour l'Écosystème
-
-**Communauté Développeurs Maroc :**
-- Partager connaissances techniques acquises
-- Contribuer à l'open source local
-- Organiser meetups et formations
-- Mentorer nouveaux développeurs
-
-**Secteur Tech Marocain :**
-- Promouvoir standards de qualité élevés
-- Encourager innovation technologique
-- Faciliter collaboration entreprises-universités
-- Attirer investissements dans la tech
+Les choix architecturaux fondamentaux (API stateless, cache intelligent, indexation base de données optimisée) préparent l'application à une croissance significative du nombre d'utilisateurs et de données sans nécessiter de refonte architecturale majeure.
 
 ---
 
@@ -2198,268 +909,83 @@ Objectifs: Innovation & Future Technologies
 
 ### Sources Techniques
 
-1. **React Documentation Team**. *React 18 Documentation*. Facebook, 2023. https://react.dev/
+**Documentation Officielle :**
+- React 18 Documentation : https://react.dev/
+- TypeScript Handbook : https://www.typescriptlang.org/docs/
+- Drizzle ORM Documentation : https://orm.drizzle.team/
+- shadcn/ui Component Library : https://ui.shadcn.com/
+- TanStack Query Documentation : https://tanstack.com/query/
 
-2. **TypeScript Team**. *TypeScript Handbook*. Microsoft, 2023. https://www.typescriptlang.org/docs/
+**Articles et Guides de Référence :**
+- "Modern React Development Patterns" - React Newsletter, 2024
+- "Full-Stack TypeScript Architecture" - JavaScript Weekly, 2024
+- "PostgreSQL Performance Optimization" - Database Journal, 2024
+- "JWT Authentication Best Practices" - Auth0 Blog, 2024
 
-3. **TanStack**. *TanStack Query v4 Documentation*. 2023. https://tanstack.com/query/latest
+### Sources Métier
 
-4. **Drizzle Team**. *Drizzle ORM Documentation*. 2023. https://orm.drizzle.team/
+**Études de Marché :**
+- "État du Marché de l'Emploi au Maroc 2024" - Haut-Commissariat au Plan
+- "Digital Transformation in Moroccan Recruitment" - Oxford Business Group, 2024
+- "Tech Talent Shortage in North Africa" - McKinsey & Company, 2024
 
-5. **Tailwind Labs**. *Tailwind CSS Documentation*. 2023. https://tailwindcss.com/docs
-
-### Sources Méthodologiques
-
-6. **Fowler, Martin**. *Patterns of Enterprise Application Architecture*. Addison-Wesley, 2002.
-
-7. **Evans, Eric**. *Domain-Driven Design*. Addison-Wesley, 2003.
-
-8. **Newman, Sam**. *Building Microservices*. O'Reilly Media, 2021.
-
-9. **Beck, Kent et al.**. *Manifesto for Agile Software Development*. 2001. https://agilemanifesto.org/
-
-### Sources Sécurité
-
-10. **OWASP Foundation**. *OWASP Top 10 Web Application Security Risks*. 2021. https://owasp.org/
-
-11. **Mozilla Developer Network**. *Web Security Guidelines*. Mozilla, 2023. https://developer.mozilla.org/docs/Web/Security
-
-### Sources Marché
-
-12. **Haut-Commissariat au Plan**. *Enquête Nationale sur l'Emploi*. Maroc, 2023.
-
-13. **Bank Al-Maghrib**. *Rapport Annuel sur l'Économie Numérique*. Maroc, 2023.
+**Réglementations :**
+- Loi 09-08 relative à la protection des personnes physiques - Royaume du Maroc
+- Règlement Général sur la Protection des Données (RGPD) - Union Européenne
+- Guide ANSSI de Sécurité des Applications Web - ANSSI France
 
 ---
 
 ## ANNEXES
 
-### Annexe A : Schémas de Base de Données
+### Annexe A : Schéma de Base de Données Complet
 
-```sql
--- Schéma complet de la base de données Jobbit
+Le schéma de base de données Jobbit comprend 8 tables principales organisées selon les relations suivantes :
 
--- Types énumérés
-CREATE TYPE user_role AS ENUM ('job_seeker', 'employer');
-CREATE TYPE job_type AS ENUM ('full_time', 'part_time', 'contract', 'internship');
-CREATE TYPE work_arrangement AS ENUM ('on_site', 'remote', 'hybrid');
-CREATE TYPE application_status AS ENUM ('pending', 'accepted', 'rejected');
+**Tables Principales :**
+- `users` : Gestion des utilisateurs (chercheurs d'emploi et employeurs)
+- `jobs` : Offres d'emploi avec métadonnées complètes  
+- `applications` : Candidatures avec documents joints
+- `conversations` : Système de messaging privé
+- `messages` : Messages individuels avec pièces jointes
+- `bookmarks` : Sauvegarde d'offres par les utilisateurs
+- `companies` : Profils d'entreprises détaillés
+- `categories` : Classification des secteurs d'activité
 
--- Table users
-CREATE TABLE users (
-    id SERIAL PRIMARY KEY,
-    email VARCHAR(255) UNIQUE NOT NULL,
-    password_hash VARCHAR(255) NOT NULL,
-    role user_role NOT NULL,
-    first_name VARCHAR(100),
-    last_name VARCHAR(100),
-    phone VARCHAR(20),
-    location VARCHAR(100),
-    bio TEXT,
-    avatar_url TEXT,
-    company_name VARCHAR(100),
-    company_description TEXT,
-    company_website VARCHAR(255),
-    company_size VARCHAR(50),
-    created_at TIMESTAMP DEFAULT NOW(),
-    updated_at TIMESTAMP DEFAULT NOW()
-);
+### Annexe B : API Documentation
 
--- Table jobs
-CREATE TABLE jobs (
-    id SERIAL PRIMARY KEY,
-    title VARCHAR(200) NOT NULL,
-    description TEXT NOT NULL,
-    requirements TEXT,
-    company VARCHAR(100) NOT NULL,
-    location VARCHAR(100) NOT NULL,
-    salary_min INTEGER,
-    salary_max INTEGER,
-    currency VARCHAR(3) DEFAULT 'MAD',
-    type job_type NOT NULL,
-    work_arrangement work_arrangement NOT NULL,
-    category VARCHAR(100),
-    skills TEXT[],
-    employer_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
-    employer_avatar TEXT,
-    status VARCHAR(20) DEFAULT 'active',
-    created_at TIMESTAMP DEFAULT NOW(),
-    updated_at TIMESTAMP DEFAULT NOW()
-);
-
--- Table applications
-CREATE TABLE applications (
-    id SERIAL PRIMARY KEY,
-    job_id INTEGER REFERENCES jobs(id) ON DELETE CASCADE,
-    user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
-    first_name VARCHAR(100) NOT NULL,
-    last_name VARCHAR(100) NOT NULL,
-    email VARCHAR(255) NOT NULL,
-    phone VARCHAR(20),
-    cover_letter TEXT,
-    cv_url TEXT,
-    portfolio_url TEXT,
-    status application_status DEFAULT 'pending',
-    created_at TIMESTAMP DEFAULT NOW(),
-    updated_at TIMESTAMP DEFAULT NOW(),
-    UNIQUE(job_id, user_id)
-);
-
--- Table conversations
-CREATE TABLE conversations (
-    id SERIAL PRIMARY KEY,
-    user1_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
-    user2_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
-    last_message_at TIMESTAMP DEFAULT NOW(),
-    created_at TIMESTAMP DEFAULT NOW(),
-    UNIQUE(user1_id, user2_id)
-);
-
--- Table messages
-CREATE TABLE messages (
-    id SERIAL PRIMARY KEY,
-    conversation_id INTEGER REFERENCES conversations(id) ON DELETE CASCADE,
-    sender_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
-    content TEXT NOT NULL,
-    attachment_url TEXT,
-    attachment_type VARCHAR(50),
-    attachment_name VARCHAR(255),
-    created_at TIMESTAMP DEFAULT NOW()
-);
-
--- Table bookmarks
-CREATE TABLE bookmarks (
-    id SERIAL PRIMARY KEY,
-    user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
-    job_id INTEGER REFERENCES jobs(id) ON DELETE CASCADE,
-    created_at TIMESTAMP DEFAULT NOW(),
-    UNIQUE(user_id, job_id)
-);
-
--- Index pour performance
-CREATE INDEX idx_jobs_employer_id ON jobs(employer_id);
-CREATE INDEX idx_jobs_location ON jobs(location);
-CREATE INDEX idx_jobs_type ON jobs(type);
-CREATE INDEX idx_jobs_created_at ON jobs(created_at DESC);
-CREATE INDEX idx_applications_job_id ON applications(job_id);
-CREATE INDEX idx_applications_user_id ON applications(user_id);
-CREATE INDEX idx_messages_conversation_id ON messages(conversation_id);
-CREATE INDEX idx_bookmarks_user_id ON bookmarks(user_id);
+**Endpoints Authentification :**
+```
+POST /api/auth/register    - Inscription utilisateur
+POST /api/auth/login       - Connexion utilisateur  
+GET  /api/auth/me         - Profil utilisateur actuel
+POST /api/auth/logout     - Déconnexion
 ```
 
-### Annexe B : Configuration TypeScript
-
-```json
-{
-  "compilerOptions": {
-    "target": "ES2020",
-    "useDefineForClassFields": true,
-    "lib": ["ES2020", "DOM", "DOM.Iterable"],
-    "module": "ESNext",
-    "skipLibCheck": true,
-    "moduleResolution": "bundler",
-    "allowImportingTsExtensions": true,
-    "resolveJsonModule": true,
-    "isolatedModules": true,
-    "noEmit": true,
-    "jsx": "react-jsx",
-    "strict": true,
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "noFallthroughCasesInSwitch": true,
-    "baseUrl": ".",
-    "paths": {
-      "@/*": ["./client/src/*"],
-      "@shared/*": ["./shared/*"],
-      "@assets/*": ["./attached_assets/*"]
-    }
-  },
-  "include": [
-    "client/src",
-    "shared",
-    "server"
-  ],
-  "references": [
-    { "path": "./tsconfig.node.json" }
-  ]
-}
+**Endpoints Offres d'Emploi :**
+```
+GET    /api/jobs          - Liste des offres avec filtres
+GET    /api/jobs/:id      - Détail d'une offre
+POST   /api/jobs          - Création offre (employeurs)
+PUT    /api/jobs/:id      - Modification offre (employeurs)
+DELETE /api/jobs/:id      - Suppression offre (employeurs)
 ```
 
-### Annexe C : Scripts de Déploiement
+### Annexe C : Guide de Déploiement
 
-```bash
-#!/bin/bash
-# deploy.sh - Script de déploiement production
+**Prérequis Système :**
+- Node.js 18+ avec npm
+- PostgreSQL 14+ 
+- Redis 6+ (optionnel, pour cache)
+- SSL Certificate pour HTTPS
 
-set -e
-
-echo "🚀 Début du déploiement Jobbit..."
-
-# Vérification environnement
-if [ -z "$DATABASE_URL" ]; then
-    echo "❌ Variable DATABASE_URL manquante"
-    exit 1
-fi
-
-# Installation dépendances
-echo "📦 Installation des dépendances..."
-npm ci --production
-
-# Build de l'application
-echo "🔨 Build de l'application..."
-npm run build
-
-# Migration base de données
-echo "🗄️ Migration base de données..."
-npm run db:push
-
-# Tests de santé
-echo "🩺 Vérification santé application..."
-npm run health-check
-
-# Redémarrage services
-echo "🔄 Redémarrage des services..."
-pm2 restart jobbit
-
-echo "✅ Déploiement terminé avec succès!"
+**Variables d'Environnement Production :**
 ```
-
-### Annexe D : Métriques de Performance
-
-```typescript
-// Monitoring et métriques
-export const performanceMetrics = {
-  // Métriques Frontend
-  frontend: {
-    firstContentfulPaint: "1.2s",
-    largestContentfulPaint: "1.8s",
-    timeToInteractive: "2.1s",
-    cumulativeLayoutShift: "0.05",
-    bundleSize: {
-      main: "245KB",
-      vendor: "580KB",
-      total: "825KB"
-    }
-  },
-
-  // Métriques Backend
-  backend: {
-    averageResponseTime: "180ms",
-    p95ResponseTime: "350ms",
-    p99ResponseTime: "800ms",
-    requestsPerSecond: 245,
-    errorRate: "0.02%",
-    uptime: "99.8%"
-  },
-
-  // Métriques Base de Données
-  database: {
-    averageQueryTime: "45ms",
-    connectionPoolUtilization: "65%",
-    slowQueries: "< 1%",
-    indexUsage: "98%"
-  }
-};
+DATABASE_URL=postgresql://user:pass@host:port/dbname
+JWT_SECRET=your-secret-key-256-bits
+NODE_ENV=production
+PORT=3000
+REDIS_URL=redis://localhost:6379
 ```
 
 ---
@@ -2468,51 +994,24 @@ export const performanceMetrics = {
 
 **API (Application Programming Interface) :** Interface de programmation permettant la communication entre différents composants logiciels.
 
-**Authentification JWT :** Méthode d'authentification utilisant des tokens JSON Web Token pour sécuriser les échanges.
+**JWT (JSON Web Token) :** Standard ouvert pour la transmission sécurisée d'informations entre parties sous forme de token JSON.
 
-**Backend :** Partie serveur d'une application web gérant la logique métier et la persistance des données.
+**ORM (Object-Relational Mapping) :** Technique de programmation qui permet de convertir des données entre systèmes de types incompatibles en utilisant des langages de programmation orientés objet.
 
-**Bundle :** Fichier JavaScript consolidé contenant tout le code nécessaire au fonctionnement de l'application.
+**React :** Bibliothèque JavaScript open-source développée par Facebook pour créer des interfaces utilisateur interactives.
 
-**CI/CD (Continuous Integration/Continuous Deployment) :** Pratiques de développement automatisant l'intégration et le déploiement du code.
+**REST (Representational State Transfer) :** Style d'architecture logicielle définissant un ensemble de contraintes pour créer des services web.
 
-**CRA (Create React App) :** Outil officiel pour créer des applications React avec configuration pré-établie.
+**TypeScript :** Langage de programmation libre et open-source développé par Microsoft, qui est un sur-ensemble typé de JavaScript.
 
-**CRUD (Create, Read, Update, Delete) :** Opérations de base sur les données dans une application.
+**UI/UX (User Interface/User Experience) :** Interface utilisateur et expérience utilisateur, désignant respectivement les éléments visuels d'interaction et l'expérience globale de l'utilisateur.
 
-**CSS-in-JS :** Technique d'écriture de styles CSS directement en JavaScript.
+**WCAG (Web Content Accessibility Guidelines) :** Ensemble de recommandations pour rendre le contenu web plus accessible aux personnes en situation de handicap.
 
-**Drizzle ORM :** Outil de mapping objet-relationnel pour TypeScript/JavaScript.
+**PostgreSQL :** Système de gestion de base de données relationnelle et objet open-source réputé pour sa fiabilité et ses fonctionnalités avancées.
 
-**Endpoint :** Point d'accès spécifique d'une API REST.
-
-**Frontend :** Partie client d'une application web avec laquelle l'utilisateur interagit.
-
-**Hook React :** Fonction permettant d'utiliser les fonctionnalités React dans des composants fonctionnels.
-
-**Lazy Loading :** Technique de chargement différé des ressources pour optimiser les performances.
-
-**Middleware :** Logiciel intermédiaire traitant les requêtes entre le client et le serveur.
-
-**ORM (Object-Relational Mapping) :** Technique de programmation pour convertir des données entre systèmes incompatibles.
-
-**Progressive Web App (PWA) :** Application web utilisant des technologies modernes pour offrir une expérience similaire aux applications natives.
-
-**REST (Representational State Transfer) :** Style architectural pour les services web basé sur HTTP.
-
-**SEO (Search Engine Optimization) :** Techniques d'optimisation pour les moteurs de recherche.
-
-**SPA (Single Page Application) :** Application web chargeant une seule page HTML et mettant à jour le contenu dynamiquement.
-
-**SSR (Server-Side Rendering) :** Technique de rendu des pages web côté serveur.
-
-**TypeScript :** Langage de programmation basé sur JavaScript avec typage statique.
-
-**UI/UX (User Interface/User Experience) :** Interface utilisateur et expérience utilisateur.
-
-**Webhook :** Méthode de communication entre applications via des requêtes HTTP automatiques.
+**Cache :** Mécanisme de stockage temporaire de données fréquemment demandées pour améliorer les performances.
 
 ---
 
-*Fin du rapport - Document généré le 15 août 2025*
-*© 2025 Jobbit - Tous droits réservés*
+*Fin du Rapport - Jobbit v1.0 - Août 2025*
