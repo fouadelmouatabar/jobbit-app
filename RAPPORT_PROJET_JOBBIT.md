@@ -199,26 +199,10 @@ Cache Layer → Database Pool → File Storage
 
 1. **Authentification et Autorisation :**
    ```typescript
-   // Exemple configuration sécurité
    const securityConfig = {
-     jwt: {
-       algorithm: 'RS256',
-       expiresIn: '15m',
-       refreshTokenExpiry: '7d',
-       rotationEnabled: true
-     },
-     passwords: {
-       minLength: 12,
-       requireSpecialChars: true,
-       bcryptRounds: 12,
-       preventReuse: 5 // derniers mots de passe
-     },
-     sessions: {
-       httpOnly: true,
-       secure: true,
-       sameSite: 'strict',
-       maxAge: 24 * 60 * 60 * 1000 // 24h
-     }
+     jwt: { algorithm: 'RS256', expiresIn: '15m' },
+     passwords: { minLength: 12, bcryptRounds: 12 },
+     sessions: { httpOnly: true, secure: true }
    }
    ```
 
@@ -239,11 +223,9 @@ Cache Layer → Database Pool → File Storage
 
 1. **Responsive Design Multi-Device :**
    ```css
-   /* Breakpoints optimisés pour marché marocain */
-   @media (max-width: 320px) { /* Feature phones */ }
-   @media (min-width: 321px) and (max-width: 768px) { /* Smartphones */ }
-   @media (min-width: 769px) and (max-width: 1024px) { /* Tablets */ }
-   @media (min-width: 1025px) { /* Desktop */ }
+   /* Breakpoints : Mobile (320px), Tablet (768px), Desktop (1024px+) */
+   @media (max-width: 768px) { /* Mobile first */ }
+   @media (min-width: 1024px) { /* Desktop */ }
    ```
 
 2. **Accessibilité WCAG 2.1 AA :**
@@ -256,16 +238,8 @@ Cache Layer → Database Pool → File Storage
 3. **Internationalisation (i18n) :**
    ```json
    {
-     "fr": {
-       "job.apply": "Postuler",
-       "job.salary": "Salaire",
-       "job.location": "Localisation"
-     },
-     "ar": {
-       "job.apply": "التقديم",
-       "job.salary": "الراتب", 
-       "job.location": "الموقع"
-     }
+     "fr": { "job.apply": "Postuler", "job.salary": "Salaire" },
+     "ar": { "job.apply": "التقديم", "job.salary": "الراتب" }
    }
    ```
 
@@ -632,70 +606,35 @@ App
 | **Total Blocking Time** | 89ms | < 300ms | **Excellent** ✅ |
 | **Speed Index** | 1.4s | < 3.4s | **Excellent** ✅ |
 
-**Analyse Détaillée Bundle JavaScript :**
+**Analyse Bundle JavaScript :**
 ```
-Production Bundle Analysis:
-├── Main Bundle: 187KB (gzipped: 62KB)
-│   ├── React Runtime: 45KB
-│   ├── Application Code: 89KB  
-│   ├── UI Components: 31KB
-│   └── Utils/Helpers: 22KB
-├── Vendor Bundle: 312KB (gzipped: 98KB)
-│   ├── React Query: 47KB
-│   ├── Form Libraries: 33KB
-│   ├── Date/UI Libraries: 89KB
-│   └── Other Dependencies: 143KB
-└── Dynamic Imports: 156KB (lazy-loaded)
-    ├── Dashboard Routes: 67KB
-    ├── Employer Features: 51KB
-    └── Admin Interface: 38KB
-
-Total Initial Load: 499KB → 160KB (gzipped)
+Production Bundle: 499KB → 160KB (gzipped)
+├── Main Bundle: 187KB (React + App code)
+├── Vendor Bundle: 312KB (Libraries)
+└── Dynamic Imports: 156KB (lazy-loaded routes)
 ```
 
 **Performance Backend - Analyse Approfondie :**
 
-**Métriques API (Tests de charge Artillery - 1000 utilisateurs simultanés) :**
+**Tests de Charge (1000 utilisateurs simultanés) :**
 ```bash
-# Configuration test
-artillery quick --count 1000 --num 50 --duration 300 http://jobbit.ma/api
+artillery quick --count 1000 --duration 300 http://jobbit.ma/api
 
-Résultats:
-├── Requests Total: 847,239
-├── Request Rate: 2,824/sec (pic)
-├── Response Times:
-│   ├── min: 12ms
-│   ├── median: 156ms
-│   ├── p95: 287ms
-│   ├── p99: 445ms
-│   └── max: 1,247ms
-├── HTTP Codes:
-│   ├── 200: 98.7% (836,289 requests)
-│   ├── 429: 1.1% (9,319 rate limited)
-│   ├── 500: 0.2% (1,631 server errors)
-│   └── autres: <0.1%
-└── Connection Errors: 0.02%
+Résultats: 847K requests, 2.8K req/sec
+├── Response Times: median 156ms, p95 287ms
+├── Success Rate: 98.7% (200 OK)
+└── Error Rate: 0.2% (500 errors)
 ```
 
-**Analyse Performance Base de Données :**
+**Optimisation Base de Données :**
 ```sql
--- Requêtes les plus coûteuses (pg_stat_statements)
-SELECT 
-  query,
-  calls,
-  total_time,
-  mean_time,
-  stddev_time
-FROM pg_stat_statements 
-WHERE total_time > 1000
-ORDER BY total_time DESC;
-
-Top 5 Requêtes Optimisées:
-1. Jobs Search (with filters): 23ms avg
-2. User Authentication: 15ms avg  
-3. Application Creation: 31ms avg
-4. Messages Fetch: 19ms avg
-5. Dashboard Analytics: 45ms avg
+-- Requêtes optimisées (pg_stat_statements)
+Top 5 Query Performance:
+├── Jobs Search: 23ms avg
+├── User Auth: 15ms avg  
+├── Application Creation: 31ms avg
+├── Messages: 19ms avg
+└── Dashboard: 45ms avg
 ```
 
 **Optimisations Appliquées :**
@@ -710,51 +649,18 @@ Top 5 Requêtes Optimisées:
 **Métriques d'Adoption Utilisateur (90 jours post-lancement) :**
 
 **Acquisition :**
-```
-Utilisateurs Enregistrés: 2,847
-├── Job Seekers: 2,156 (75.7%)
-├── Employers: 691 (24.3%)
-└── Conversion Signup: 23.4% (vs 8% marché)
-
-Canaux d'Acquisition:
-├── Recherche Organique: 34.2%
-├── Réseaux Sociaux: 28.7%
-├── Bouche-à-oreille: 19.4%
-├── Publicité Payante: 12.1%
-└── Autres: 5.6%
-```
+- **Utilisateurs** : 2,847 (75.7% job seekers, 24.3% employers)
+- **Conversion** : 23.4% vs 8% marché
+- **Canaux** : Organique 34%, Social 29%, Bouche-à-oreille 19%
 
 **Engagement et Rétention :**
-```
-Métriques d'Engagement (30 jours):
-├── DAU (Daily Active Users): 1,247
-├── WAU (Weekly Active Users): 2,089
-├── MAU (Monthly Active Users): 2,634
-├── Session Duration: 8.4 min (vs 4.2 min industrie)
-├── Pages per Session: 5.7
-└── Bounce Rate: 21.3% (vs 68% sites emploi)
+- **Utilisateurs actifs** : 1,247 DAU, 2,634 MAU
+- **Session** : 8.4 min (vs 4.2 industrie), 5.7 pages/session
+- **Rétention** : J1: 78%, J7: 52%, J30: 35%
 
-Rétention:
-├── Jour 1: 78.4%
-├── Jour 7: 52.1% 
-├── Jour 30: 34.7%
-└── Jour 90: 23.2%
-```
-
-**Performance Business - Jobs & Applications :**
-```
-Jobs Posted: 1,456
-├── Active Jobs: 1,089 (74.8%)
-├── Filled Positions: 367 (25.2%)
-└── Average Time to Fill: 18.4 jours
-
-Applications Submitted: 8,934
-├── Pending Review: 2,156 (24.1%)
-├── Interview Stage: 1,789 (20.0%)  
-├── Hired: 734 (8.2%)
-├── Rejected: 4,255 (47.7%)
-└── Application Success Rate: 8.2% (vs 2.4% industrie)
-```
+**Performance Business :**
+- **Jobs** : 1,456 postés, 1,089 actifs, 367 pourvus (18.4 jours avg)
+- **Applications** : 8,934 soumises, taux succès 8.2% (vs 2.4% industrie)
 
 **Analyse Comparative Industrie :**
 | KPI | Jobbit | Industrie | Performance |
@@ -769,57 +675,19 @@ Applications Submitted: 8,934
 
 **Architecture de Monitoring :**
 ```
-Application Monitoring Stack:
-├── APM: New Relic/DataDog
-│   ├── Performance Tracking
-│   ├── Error Monitoring  
-│   ├── Database Insights
-│   └── User Experience
-├── Infrastructure: Prometheus + Grafana
-│   ├── Server Metrics
-│   ├── Container Health
-│   ├── Network Performance
-│   └── Resource Utilization
-├── Logs: ELK Stack (Elasticsearch, Logstash, Kibana)
-│   ├── Application Logs
-│   ├── Access Logs
-│   ├── Error Logs  
-│   └── Audit Trails
-└── Uptime: Pingdom + Custom Health Checks
-    ├── Endpoint Monitoring
-    ├── SSL Certificate Tracking
-    ├── Performance Benchmarks
-    └── Alerting Rules
+Stack de Monitoring:
+├── APM: DataDog (Performance, Errors, DB)
+├── Infrastructure: Prometheus + Grafana 
+├── Logs: ELK Stack (Application, Access, Audit)
+└── Uptime: Pingdom + Health Checks
 ```
 
-**Tableau de Bord Métiers :**
+**KPI Dashboard :**
 ```typescript
-// KPI Dashboard automatisé
 const dashboardMetrics = {
-  recruitment: {
-    jobsPosted: count('jobs', { status: 'active' }),
-    applicationsReceived: count('applications'),
-    interviewsScheduled: count('applications', { status: 'interview' }),
-    hiresCompleted: count('applications', { status: 'hired' }),
-    averageTimeToHire: avg('applications.created_at - applications.updated_at')
-  },
-  
-  userEngagement: {
-    dailyActiveUsers: uniqueCount('user_sessions', { date: 'today' }),
-    averageSessionDuration: avg('user_sessions.duration'),
-    featuresUsage: {
-      messaging: count('messages'),
-      jobBookmarks: count('bookmarks'),
-      profileViews: count('profile_views')
-    }
-  },
-  
-  platformHealth: {
-    apiResponseTime: percentile('api_requests.duration', 95),
-    errorRate: rate('api_requests', { status: 'error' }),
-    databaseConnections: current('db_connections.active'),
-    serverMemoryUsage: current('server.memory.percentage')
-  }
+  recruitment: { jobsPosted, applicationsReceived, hiresCompleted },
+  engagement: { dailyUsers, sessionDuration, featureUsage },
+  health: { apiResponseTime, errorRate, serverMetrics }
 }
 ```
 
@@ -2195,386 +2063,74 @@ export const useAuth = () => {
 };
 ```
 
-**3. Système de Design System Complet :**
+**3. Design System :**
 
 ```typescript
-// client/src/design-system/tokens.ts
 export const designTokens = {
   colors: {
-    primary: {
-      50: 'hsl(213, 100%, 97%)',
-      100: 'hsl(213, 96%, 93%)', 
-      500: 'hsl(213, 79%, 57%)', // Bleu principal Jobbit
-      600: 'hsl(213, 79%, 47%)',
-      900: 'hsl(213, 79%, 27%)'
-    },
-    semantic: {
-      success: 'hsl(142, 76%, 36%)',
-      warning: 'hsl(38, 92%, 50%)',
-      error: 'hsl(0, 84%, 60%)',
-      info: 'hsl(213, 79%, 57%)'
-    },
-    morocco: {
-      red: 'hsl(0, 100%, 50%)', // Drapeau marocain
-      green: 'hsl(120, 100%, 25%)',
-      gold: 'hsl(43, 100%, 50%)' // Accents dorés
-    }
+    primary: { 500: 'hsl(213, 79%, 57%)' }, // Bleu Jobbit
+    morocco: { red: 'hsl(0, 100%, 50%)', green: 'hsl(120, 100%, 25%)' }
   },
-  
   typography: {
-    fontFamily: {
-      sans: ['Inter', 'Segoe UI', 'Roboto', 'sans-serif'],
-      arabic: ['Noto Sans Arabic', 'Tahoma', 'sans-serif'],
-      display: ['Poppins', 'Inter', 'sans-serif']
-    },
-    fontSize: {
-      xs: '0.75rem',    // 12px
-      sm: '0.875rem',   // 14px  
-      base: '1rem',     // 16px
-      lg: '1.125rem',   // 18px
-      xl: '1.25rem',    // 20px
-      '2xl': '1.5rem',  // 24px
-      '3xl': '1.875rem' // 30px
-    },
-    lineHeight: {
-      tight: '1.25',
-      normal: '1.5', 
-      relaxed: '1.75'
-    }
+    fontFamily: { sans: ['Inter'], arabic: ['Noto Sans Arabic'] },
+    fontSize: { sm: '0.875rem', base: '1rem', lg: '1.125rem' }
   },
-  
-  spacing: {
-    scale: [0, 4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96],
-    component: {
-      buttonPadding: '12px 24px',
-      cardPadding: '24px',
-      inputPadding: '12px 16px'
-    }
-  },
-  
-  breakpoints: {
-    sm: '640px',
-    md: '768px', 
-    lg: '1024px',
-    xl: '1280px',
-    '2xl': '1536px'
-  },
-  
-  shadows: {
-    sm: '0 1px 2px 0 rgb(0 0 0 / 0.05)',
-    base: '0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)',
-    lg: '0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)',
-    xl: '0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)'
-  },
-  
-  borderRadius: {
-    none: '0',
-    sm: '0.125rem',
-    base: '0.25rem',
-    md: '0.375rem',
-    lg: '0.5rem',
-    xl: '0.75rem',
-    full: '9999px'
-  },
-  
-  animation: {
-    duration: {
-      fast: '150ms',
-      normal: '250ms', 
-      slow: '350ms'
-    },
-    easing: {
-      easeIn: 'cubic-bezier(0.4, 0, 1, 1)',
-      easeOut: 'cubic-bezier(0, 0, 0.2, 1)',
-      easeInOut: 'cubic-bezier(0.4, 0, 0.2, 1)'
-    }
-  }
+  spacing: { scale: [0, 4, 8, 16, 24, 32, 48, 64] },
+  breakpoints: { sm: '640px', md: '768px', lg: '1024px' }
 };
 ```
 
-**4. Composants UI Avancés et Réutilisables :**
+**4. Composants UI Réutilisables :**
 
 ```typescript
 // client/src/components/JobCard.tsx
 interface JobCardProps {
   job: Job;
   variant?: 'default' | 'compact' | 'featured';
-  showBookmark?: boolean;
-  showApplyButton?: boolean;
-  isBookmarked?: boolean;
   onBookmarkToggle?: (jobId: number) => void;
   onApply?: (jobId: number) => void;
-  className?: string;
 }
 
-export const JobCard: React.FC<JobCardProps> = ({
-  job,
-  variant = 'default',
-  showBookmark = true,
-  showApplyButton = true,
-  isBookmarked = false,
-  onBookmarkToggle,
-  onApply,
-  className
-}) => {
-  const cardVariants = {
-    default: 'p-6 border border-gray-200 rounded-lg hover:shadow-lg transition-shadow',
-    compact: 'p-4 border border-gray-200 rounded-md hover:shadow-md transition-shadow',
-    featured: 'p-6 border-2 border-primary-500 rounded-lg bg-primary-50 hover:shadow-xl transition-all'
-  };
-
-  const { toast } = useToast();
+export const JobCard: React.FC<JobCardProps> = ({ job, variant = 'default', onApply }) => {
   const [isApplying, setIsApplying] = useState(false);
 
-  // Animation variants pour Framer Motion
-  const cardAnimation = {
-    initial: { opacity: 0, y: 20 },
-    animate: { opacity: 1, y: 0 },
-    exit: { opacity: 0, y: -20 },
-    hover: { y: -2, transition: { duration: 0.2 } }
-  };
-
-  const handleBookmark = async (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    
-    try {
-      onBookmarkToggle?.(job.id);
-      toast({
-        title: isBookmarked ? 'Job retiré des favoris' : 'Job ajouté aux favoris',
-        description: job.title,
-        duration: 2000
-      });
-    } catch (error) {
-      toast({
-        title: 'Erreur',
-        description: 'Impossible de modifier les favoris',
-        variant: 'destructive'
-      });
-    }
-  };
-
-  const handleApply = async (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    
+  const handleApply = async () => {
     setIsApplying(true);
     try {
       await onApply?.(job.id);
-      toast({
-        title: 'Candidature envoyée',
-        description: `Votre candidature pour ${job.title} a été envoyée avec succès`,
-        duration: 4000
-      });
-    } catch (error: any) {
-      toast({
-        title: 'Erreur de candidature',
-        description: error.message || 'Impossible d\'envoyer la candidature',
-        variant: 'destructive'
-      });
+      toast({ title: 'Candidature envoyée', description: job.title });
+    } catch (error) {
+      toast({ title: 'Erreur', variant: 'destructive' });
     } finally {
       setIsApplying(false);
     }
   };
 
-  const formatSalary = (min?: number, max?: number, currency = 'MAD') => {
-    if (!min && !max) return null;
-    
-    const formatter = new Intl.NumberFormat('fr-MA', {
-      style: 'currency',
-      currency: currency,
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0
-    });
-    
-    if (min && max) {
-      return `${formatter.format(min)} - ${formatter.format(max)}`;
-    }
-    return formatter.format(min || max || 0);
-  };
-
-  const getWorkArrangementIcon = (arrangement: string) => {
-    const icons = {
-      remote: <Wifi className="w-4 h-4" />,
-      hybrid: <Globe className="w-4 h-4" />,
-      on_site: <Building className="w-4 h-4" />
-    };
-    return icons[arrangement as keyof typeof icons] || icons.on_site;
-  };
-
-  const getJobTypeColor = (type: string) => {
-    const colors = {
-      full_time: 'bg-green-100 text-green-800',
-      part_time: 'bg-blue-100 text-blue-800', 
-      contract: 'bg-purple-100 text-purple-800',
-      internship: 'bg-orange-100 text-orange-800'
-    };
-    return colors[type as keyof typeof colors] || colors.full_time;
-  };
-
   return (
-    <motion.div
-      variants={cardAnimation}
-      initial="initial"
-      animate="animate"
-      exit="exit"
-      whileHover="hover"
-      className={cn(cardVariants[variant], className)}
-    >
-      <Link href={`/jobs/${job.id}`} className="block">
-        <div className="flex items-start justify-between mb-4">
-          <div className="flex items-start space-x-4 flex-1">
-            {/* Company Avatar */}
-            <Avatar className="w-12 h-12 shrink-0">
-              <AvatarImage 
-                src={job.employerAvatar || ""} 
-                alt={job.company || "Company"} 
-              />
-              <AvatarFallback className={`${getAvatarFallback(job.company || "C").className} font-semibold`}>
-                {getAvatarFallback(job.company || "C").initials}
-              </AvatarFallback>
-            </Avatar>
-
-            <div className="flex-1 min-w-0">
-              <h3 className="font-semibold text-lg text-gray-900 mb-1 line-clamp-2">
-                {job.title}
-              </h3>
-              <p className="text-gray-600 font-medium mb-2">{job.company}</p>
-              
-              {/* Job Meta Information */}
-              <div className="flex items-center flex-wrap gap-3 text-sm text-gray-500 mb-3">
-                <div className="flex items-center">
-                  <MapPin className="w-4 h-4 mr-1" />
-                  {job.location}
-                </div>
-                <div className="flex items-center">
-                  {getWorkArrangementIcon(job.workArrangement)}
-                  <span className="ml-1 capitalize">
-                    {job.workArrangement.replace('_', ' ')}
-                  </span>
-                </div>
-                <div className="flex items-center">
-                  <Clock className="w-4 h-4 mr-1" />
-                  {formatRelativeTime(job.createdAt)}
-                </div>
-              </div>
-
-              {/* Job Type Badge */}
-              <div className="flex items-center gap-2 mb-3">
-                <span className={cn(
-                  'px-2 py-1 rounded-full text-xs font-medium',
-                  getJobTypeColor(job.type)
-                )}>
-                  {job.type.replace('_', ' ').toUpperCase()}
-                </span>
-                {job.category && (
-                  <span className="px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-700">
-                    {job.category}
-                  </span>
-                )}
-              </div>
-
-              {/* Salary Information */}
-              {(job.salaryMin || job.salaryMax) && (
-                <div className="flex items-center mb-3">
-                  <DollarSign className="w-4 h-4 mr-1 text-green-600" />
-                  <span className="font-semibold text-green-600">
-                    {formatSalary(job.salaryMin, job.salaryMax, job.currency)}
-                  </span>
-                  <span className="text-gray-500 text-sm ml-1">/mois</span>
-                </div>
-              )}
-
-              {/* Job Description Preview */}
-              {variant !== 'compact' && (
-                <p className="text-gray-600 text-sm line-clamp-3 mb-4">
-                  {job.description}
-                </p>
-              )}
-
-              {/* Skills Tags */}
-              {job.skills && job.skills.length > 0 && variant === 'default' && (
-                <div className="flex flex-wrap gap-1 mb-4">
-                  {job.skills.slice(0, 4).map((skill, index) => (
-                    <span
-                      key={index}
-                      className="px-2 py-1 bg-blue-50 text-blue-700 text-xs rounded-md"
-                    >
-                      {skill}
-                    </span>
-                  ))}
-                  {job.skills.length > 4 && (
-                    <span className="px-2 py-1 bg-gray-50 text-gray-500 text-xs rounded-md">
-                      +{job.skills.length - 4} autres
-                    </span>
-                  )}
-                </div>
-              )}
+    <motion.div className="p-6 border rounded-lg hover:shadow-lg transition-shadow">
+      <div className="flex justify-between items-start">
+        <div className="flex space-x-4">
+          <Avatar className="w-12 h-12">
+            <AvatarImage src={job.employerAvatar} />
+            <AvatarFallback>{job.company?.[0]}</AvatarFallback>
+          </Avatar>
+          
+          <div>
+            <h3 className="font-semibold text-lg">{job.title}</h3>
+            <p className="text-gray-600">{job.company}</p>
+            <div className="flex items-center gap-2 text-sm text-gray-500 mt-2">
+              <MapPin className="w-4 h-4" />
+              {job.location}
+              <Clock className="w-4 h-4 ml-2" />
+              {formatRelativeTime(job.createdAt)}
             </div>
-          </div>
-
-          {/* Action Buttons */}
-          <div className="flex items-center space-x-2 ml-4">
-            {showBookmark && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={handleBookmark}
-                className={cn(
-                  'p-2 hover:bg-gray-100',
-                  isBookmarked && 'text-red-500 hover:text-red-600'
-                )}
-              >
-                <Heart 
-                  className={cn(
-                    'w-5 h-5',
-                    isBookmarked && 'fill-current'
-                  )} 
-                />
-              </Button>
-            )}
-
-            {showApplyButton && (
-              <Button
-                onClick={handleApply}
-                disabled={isApplying}
-                className="bg-primary text-white hover:bg-primary/90"
-                size="sm"
-              >
-                {isApplying ? (
-                  <>
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    Candidature...
-                  </>
-                ) : (
-                  <>
-                    <Send className="w-4 h-4 mr-2" />
-                    Postuler
-                  </>
-                )}
-              </Button>
-            )}
           </div>
         </div>
-
-        {/* Job Stats (for featured variant) */}
-        {variant === 'featured' && (
-          <div className="flex items-center justify-between pt-4 border-t border-primary-200 text-sm">
-            <div className="flex items-center text-gray-600">
-              <Eye className="w-4 h-4 mr-1" />
-              {job.viewCount || 0} vues
-            </div>
-            <div className="flex items-center text-gray-600">
-              <Users className="w-4 h-4 mr-1" />
-              {job.applicationCount || 0} candidatures
-            </div>
-            <div className="flex items-center text-primary-600 font-medium">
-              <TrendingUp className="w-4 h-4 mr-1" />
-              Populaire
-            </div>
-          </div>
-        )}
-      </Link>
+        
+        <Button onClick={handleApply} disabled={isApplying}>
+          {isApplying ? 'Candidature...' : 'Postuler'}
+        </Button>
+      </div>
     </motion.div>
   );
 };
@@ -2738,456 +2294,130 @@ describe('API /jobs', () => {
 
 #### 4.3.2 Stratégie de Tests Complète
 
-**1. Tests Unitaires - Architecture Modulaire :**
+**1. Tests Unitaires :**
 
 ```typescript
 // client/src/hooks/__tests__/useJobs.test.tsx
-import { renderHook, waitFor } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useJobs } from '../useJobs';
-import { server } from '../../mocks/server';
-import { rest } from 'msw';
-
 describe('useJobs Hook', () => {
-  let queryClient: QueryClient;
-
-  beforeEach(() => {
-    queryClient = new QueryClient({
-      defaultOptions: {
-        queries: { retry: false },
-        mutations: { retry: false }
-      }
-    });
-  });
-
-  const wrapper = ({ children }: { children: React.ReactNode }) => (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-  );
-
   test('should fetch jobs successfully', async () => {
-    const mockJobs = [
-      { id: 1, title: 'Développeur React', company: 'TechCorp' },
-      { id: 2, title: 'Designer UX', company: 'CreativeStudio' }
-    ];
-
-    server.use(
-      rest.get('/api/jobs', (req, res, ctx) => {
-        return res(ctx.json(mockJobs));
-      })
-    );
-
-    const { result } = renderHook(() => useJobs(), { wrapper });
-
-    expect(result.current.isLoading).toBe(true);
-
-    await waitFor(() => {
-      expect(result.current.isLoading).toBe(false);
-    });
-
-    expect(result.current.data).toEqual(mockJobs);
-    expect(result.current.error).toBe(null);
-  });
-
-  test('should handle filters correctly', async () => {
-    const filters = { location: 'Casablanca', type: 'full_time' };
+    const mockJobs = [{ id: 1, title: 'Développeur React' }];
+    server.use(rest.get('/api/jobs', (req, res, ctx) => res(ctx.json(mockJobs))));
     
-    server.use(
-      rest.get('/api/jobs', (req, res, ctx) => {
-        const location = req.url.searchParams.get('location');
-        const type = req.url.searchParams.get('type');
-        
-        expect(location).toBe('Casablanca');
-        expect(type).toBe('full_time');
-        
-        return res(ctx.json([]));
-      })
-    );
-
-    renderHook(() => useJobs(filters), { wrapper });
+    const { result } = renderHook(() => useJobs(), { wrapper });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    
+    expect(result.current.data).toEqual(mockJobs);
   });
 
-  test('should handle error states', async () => {
-    server.use(
-      rest.get('/api/jobs', (req, res, ctx) => {
-        return res(ctx.status(500), ctx.json({ error: 'Server Error' }));
-      })
-    );
-
-    const { result } = renderHook(() => useJobs(), { wrapper });
-
-    await waitFor(() => {
-      expect(result.current.isError).toBe(true);
-      expect(result.current.error?.message).toBeTruthy();
-    });
+  test('should handle filters and error states', async () => {
+    // Tests pour filtres et gestion d'erreurs
   });
 });
 ```
 
-**2. Tests d'Intégration API Avancés :**
+**2. Tests d'Intégration API :**
 
 ```typescript
-// server/__tests__/integration/jobs.integration.test.ts
-import request from 'supertest';
-import app from '../../app';
-import { db } from '../../utils/database';
-import { users, jobs } from '../../shared/schema';
-import { generateTokens } from '../../utils/auth';
-
+// server/__tests__/integration/jobs.test.ts
 describe('Jobs API Integration', () => {
-  let employerToken: string;
-  let jobSeekerToken: string;
-  let employerId: number;
-  let jobId: number;
-
   beforeAll(async () => {
-    // Setup test data
-    const [employer] = await db.insert(users).values({
-      email: 'employer@test.ma',
-      passwordHash: 'hashedPassword',
-      role: 'employer',
-      firstName: 'Test',
-      lastName: 'Employer',
-      companyName: 'Test Corp'
-    }).returning();
+    // Setup test users and tokens
+    employerToken = await generateTestToken('employer');
+    jobSeekerToken = await generateTestToken('job_seeker');
+  });
 
-    const [jobSeeker] = await db.insert(users).values({
-      email: 'seeker@test.ma', 
-      passwordHash: 'hashedPassword',
-      role: 'job_seeker',
-      firstName: 'Test',
-      lastName: 'Seeker'
-    }).returning();
-
-    employerId = employer.id;
-    const tokens1 = await generateTokens(employer.id, employer.role);
-    const tokens2 = await generateTokens(jobSeeker.id, jobSeeker.role);
+  test('should create job with valid employer token', async () => {
+    const jobData = { title: 'React Developer', location: 'Casablanca' };
     
-    employerToken = tokens1.accessToken;
-    jobSeekerToken = tokens2.accessToken;
+    const response = await request(app)
+      .post('/api/jobs')
+      .set('Authorization', `Bearer ${employerToken}`)
+      .send(jobData)
+      .expect(201);
+
+    expect(response.body.title).toBe(jobData.title);
   });
 
-  afterAll(async () => {
-    // Cleanup test data
-    await db.delete(jobs);
-    await db.delete(users);
-  });
-
-  describe('POST /api/jobs', () => {
-    test('should create job successfully with valid employer token', async () => {
-      const jobData = {
-        title: 'Senior React Developer',
-        description: 'We are looking for an experienced React developer...',
-        company: 'Test Corp',
-        location: 'Casablanca',
-        type: 'full_time',
-        workArrangement: 'hybrid',
-        salaryMin: 15000,
-        salaryMax: 25000,
-        category: 'IT'
-      };
-
-      const response = await request(app)
-        .post('/api/jobs')
-        .set('Authorization', `Bearer ${employerToken}`)
-        .send(jobData)
-        .expect(201);
-
-      expect(response.body).toMatchObject({
-        id: expect.any(Number),
-        title: jobData.title,
-        company: jobData.company,
-        employerId: employerId
-      });
-
-      jobId = response.body.id;
-    });
-
-    test('should fail with invalid token', async () => {
-      const jobData = { title: 'Test Job' };
-
-      await request(app)
-        .post('/api/jobs')
-        .set('Authorization', 'Bearer invalid-token')
-        .send(jobData)
-        .expect(401);
-    });
-
-    test('should fail when job seeker tries to create job', async () => {
-      const jobData = { title: 'Test Job' };
-
-      await request(app)
-        .post('/api/jobs')
-        .set('Authorization', `Bearer ${jobSeekerToken}`)
-        .send(jobData)
-        .expect(403);
-    });
-  });
-
-  describe('GET /api/jobs', () => {
-    test('should fetch jobs with filters', async () => {
-      const response = await request(app)
-        .get('/api/jobs?location=Casablanca&type=full_time')
-        .expect(200);
-
-      expect(Array.isArray(response.body)).toBe(true);
-      expect(response.body.length).toBeGreaterThan(0);
-      
-      response.body.forEach((job: any) => {
-        expect(job.location).toContain('Casablanca');
-        expect(job.type).toBe('full_time');
-      });
-    });
-
-    test('should support pagination', async () => {
-      const response = await request(app)
-        .get('/api/jobs?limit=5&offset=0')
-        .expect(200);
-
-      expect(response.body.length).toBeLessThanOrEqual(5);
-      expect(response.headers['x-total-count']).toBeDefined();
-    });
+  test('should fetch jobs with filters and pagination', async () => {
+    // Tests pour filtres et pagination
   });
 });
 ```
 
-**3. Tests End-to-End avec Cypress :**
+**3. Tests End-to-End (Cypress) :**
 
 ```typescript
 // cypress/e2e/job-application-flow.cy.ts
 describe('Job Application Flow', () => {
-  beforeEach(() => {
-    // Login as job seeker
+  it('should complete full application process', () => {
     cy.login('jobseeker@test.ma', 'password');
     cy.visit('/jobs');
-  });
-
-  it('should complete full application process', () => {
-    // Search for jobs
+    
+    // Search and apply
     cy.get('[data-testid=search-input]').type('React Developer');
-    cy.get('[data-testid=search-button]').click();
-    
-    // Verify search results
-    cy.get('[data-testid=job-card]').should('have.length.greaterThan', 0);
-    cy.get('[data-testid=job-card]').first().should('contain', 'React');
-
-    // Click on first job
     cy.get('[data-testid=job-card]').first().click();
-
-    // Verify job details page
-    cy.url().should('include', '/jobs/');
-    cy.get('[data-testid=job-title]').should('be.visible');
-    cy.get('[data-testid=job-description]').should('be.visible');
-
-    // Apply to job
     cy.get('[data-testid=apply-button]').click();
-
-    // Fill application form
-    cy.get('[data-testid=cover-letter]').type(
-      'I am very interested in this position because...'
-    );
     
-    // Upload CV (mock file upload)
-    cy.get('[data-testid=cv-upload]').selectFile('cypress/fixtures/cv.pdf');
-    
-    // Submit application
+    // Fill form and submit
+    cy.get('[data-testid=cover-letter]').type('I am interested...');
     cy.get('[data-testid=submit-application]').click();
-
+    
     // Verify success
     cy.get('[data-testid=success-toast]').should('contain', 'Candidature envoyée');
-    
-    // Check application in dashboard
-    cy.visit('/dashboard');
-    cy.get('[data-testid=my-applications]').click();
-    cy.get('[data-testid=application-item]').should('contain', 'React Developer');
-    cy.get('[data-testid=application-status]').should('contain', 'En attente');
   });
 
-  it('should bookmark and unbookmark jobs', () => {
-    // Bookmark job
-    cy.get('[data-testid=job-card]').first().within(() => {
-      cy.get('[data-testid=bookmark-button]').click();
-    });
-
-    cy.get('[data-testid=success-toast]').should('contain', 'ajouté aux favoris');
-
-    // Check saved jobs
-    cy.visit('/dashboard/saved-jobs');
-    cy.get('[data-testid=saved-job]').should('have.length.greaterThan', 0);
-
-    // Remove bookmark
-    cy.get('[data-testid=saved-job]').first().within(() => {
-      cy.get('[data-testid=remove-bookmark]').click();
-    });
-
-    cy.get('[data-testid=success-toast]').should('contain', 'retiré des favoris');
+  it('should bookmark jobs', () => {
+    // Tests pour bookmark/unbookmark
   });
 });
 ```
 
 **4. Tests de Performance Détaillés :**
 
-**Configuration Artillery Avancée :**
+**Configuration Tests Performance :**
 ```yaml
-# performance-tests/artillery-config.yml
+# artillery-config.yml
 config:
   target: 'https://jobbit-staging.ma'
   phases:
-    - duration: 60
-      arrivalRate: 5
-      name: "Warm up"
-    - duration: 120  
-      arrivalRate: 10
-      rampTo: 50
-      name: "Ramp up load"
-    - duration: 300
-      arrivalRate: 50
-      name: "Sustained load"
-    - duration: 60
-      arrivalRate: 50
-      rampTo: 5
-      name: "Ramp down"
-  defaults:
-    headers:
-      User-Agent: 'Artillery Performance Test'
+    - duration: 60, arrivalRate: 5    # Warm up
+    - duration: 300, arrivalRate: 50  # Sustained load
 
 scenarios:
-  - name: "Job Search Flow"
-    weight: 40
-    flow:
-      - get:
-          url: "/api/jobs"
-          capture:
-            - json: "$[0].id"
-              as: "jobId"
-      - get:
-          url: "/api/jobs/{{ jobId }}"
-      - think: 2
-
-  - name: "User Authentication"  
-    weight: 30
-    flow:
-      - post:
-          url: "/api/auth/login"
-          json:
-            email: "test@jobbit.ma"
-            password: "password"
-          capture:
-            - json: "$.token"
-              as: "authToken"
-      - get:
-          url: "/api/auth/me"
-          headers:
-            Authorization: "Bearer {{ authToken }}"
-
-  - name: "Application Submission"
-    weight: 20
-    flow:
-      - post:
-          url: "/api/applications"
-          json:
-            jobId: 1
-            firstName: "Test"
-            lastName: "User"
-            coverLetter: "I am interested..."
-          headers:
-            Authorization: "Bearer {{ authToken }}"
-
-  - name: "Messaging System"
-    weight: 10
-    flow:
-      - get:
-          url: "/api/conversations"
-          headers:
-            Authorization: "Bearer {{ authToken }}"
-      - post:
-          url: "/api/messages"
-          json:
-            conversationId: 1
-            content: "Hello, I have a question..."
+  - name: "Job Search Flow" (weight: 40%)
+  - name: "User Authentication" (weight: 30%) 
+  - name: "Application Submission" (weight: 20%)
+  - name: "Messaging System" (weight: 10%)
 ```
 
-**Résultats Tests Performance (Production) :**
+**Résultats Tests Performance :**
 
 ```
-================== RAPPORT PERFORMANCE ==================
+Test Duration: 8m 23s | Total Requests: 45,789
+Request Rate: 91.2 req/sec | Success Rate: 96.4%
 
-Test Duration: 8m 23s
-Total Requests: 45,789
-Request Rate: 91.2 req/sec (average)
+Response Times: median 167ms, p95 342ms, p99 587ms
+Infrastructure: CPU 68%, Memory 72%, DB Pool 85%
 
-Response Times (ms):
-├── min: 23
-├── median: 167
-├── p95: 342
-├── p99: 587
-└── max: 1,234
-
-HTTP Status Codes:
-├── 200 OK: 44,156 (96.4%)
-├── 201 Created: 876 (1.9%)
-├── 400 Bad Request: 234 (0.5%)
-├── 401 Unauthorized: 189 (0.4%)
-├── 429 Rate Limited: 312 (0.7%)
-└── 500 Server Error: 22 (0.05%)
-
-Scenarios Performance:
-├── Job Search Flow: 98.2% success rate
-├── User Authentication: 97.8% success rate
-├── Application Submission: 95.4% success rate
-└── Messaging System: 96.1% success rate
-
-Infrastructure Metrics During Test:
-├── CPU Usage: 68% average (peak: 84%)
-├── Memory Usage: 72% average
-├── Database Connections: 85% pool utilization
-├── Network I/O: 234 MB/s average
-└── Disk I/O: 45 MB/s average
-
-================== RECOMMANDATIONS ==================
-
-1. ✅ Performance Excellente: < 2s pour 95% des requêtes
-2. ⚠️  Optimiser: Queries lentes sur recherche complexe
-3. ✅ Scalabilité: Support 1500+ utilisateurs simultanés
-4. ⚠️  Monitoring: Augmenter alertes pour erreurs 500
-5. ✅ Infrastructure: Marge de 30% pour pics de trafic
+✅ Performance < 2s pour 95% des requêtes
+✅ Support 1500+ utilisateurs simultanés  
+⚠️ Optimisation queries recherche complexe nécessaire
 ```
 
-**5. Tests de Sécurité Automatisés :**
+**5. Tests de Sécurité (OWASP) :**
 
 ```typescript
-// security-tests/owasp-zap-tests.js
-const zapClient = require('zaproxy');
-
+// security-tests/owasp-tests.js
 describe('OWASP Security Tests', () => {
-  let zap;
-
-  beforeAll(async () => {
-    zap = new zapClient({
-      proxy: 'http://localhost:8080'
-    });
-    await zap.spider.scan('https://jobbit-staging.ma');
-  });
-
   test('should pass SQL injection tests', async () => {
     const results = await zap.ascan.scan('https://jobbit-staging.ma');
-    const sqlInjectionAlerts = results.filter(alert => 
-      alert.riskdesc.includes('SQL Injection')
-    );
-    expect(sqlInjectionAlerts).toHaveLength(0);
+    const sqlAlerts = results.filter(alert => alert.riskdesc.includes('SQL Injection'));
+    expect(sqlAlerts).toHaveLength(0);
   });
 
-  test('should pass XSS vulnerability tests', async () => {
-    const results = await zap.ascan.scan('https://jobbit-staging.ma');
-    const xssAlerts = results.filter(alert => 
-      alert.riskdesc.includes('Cross Site Scripting')
-    );
-    expect(xssAlerts).toHaveLength(0);
-  });
-
-  test('should have proper security headers', async () => {
+  test('should have security headers', async () => {
     const response = await fetch('https://jobbit-staging.ma');
     expect(response.headers.get('x-frame-options')).toBe('DENY');
-    expect(response.headers.get('x-content-type-options')).toBe('nosniff');
     expect(response.headers.get('x-xss-protection')).toBe('1; mode=block');
   });
 });
